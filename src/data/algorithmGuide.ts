@@ -132466,4 +132466,93 @@ ORDER BY ctr DESC, ad_id ASC;`,
       },
     ],
   },
+  {
+    id: 'list-the-products-ordered-in-a-period',
+    label: '1327. LeetCode 1327. 列出指定时间段内所有的下单产品',
+    difficulty: '简单',
+    description:
+      '统计 2020 年 2 月每种产品的下单总量，只保留总量不少于一百的产品。连接两张表后按产品分组求和，再用 HAVING 过滤。',
+    outcome: '你能把日期范围过滤、分组聚合和聚合后再过滤写进一条查询。',
+    sections: [
+      {
+        id: 'list-the-products-ordered-in-a-period-summary',
+        title: '题目在问什么',
+        summary:
+          'Products 表记录产品编号和名称，Orders 表记录产品编号、下单日期和数量。要求找出 2020 年 2 月内下单总量不少于一百的产品，输出产品名称和总量。结果按总量降序排列。',
+        bullets: [
+          'Products 表有产品编号和名称。',
+          'Orders 表有产品编号、日期和数量。',
+          '只统计 2020 年 2 月的订单。',
+          '同一产品可能有多笔订单。',
+          '总量是数量字段之和。',
+          '只保留总量不少于一百的产品。',
+          '输出两列：名称和总量。',
+          '结果按总量降序。',
+          '没有满足条件的产品时返回空结果。',
+          '输出顺序只要求按总量降序。',
+        ],
+      },
+      {
+        id: 'list-the-products-ordered-in-a-period-model',
+        title: '先过滤再聚合',
+        summary:
+          '先用日期范围把二月的订单筛出来，再和产品表连接拿到名称，然后按产品分组把数量加起来，最后用 HAVING 过滤总量。日期条件写在连接前或 WHERE 里，效果相同。',
+        bullets: [
+          '两表通过产品编号连接。',
+          '日期条件只保留二月。',
+          '按产品分组。',
+          '数量求和得到总量。',
+          'HAVING 过滤聚合结果。',
+          '先过滤再聚合更高效。',
+          '名称来自产品表。',
+          '结果按总量降序。',
+        ],
+        callout:
+          '为什么用 HAVING 而不是 WHERE？总量是分组之后才有的聚合值，WHERE 在分组前执行，拿不到 SUM 的结果。',
+      },
+      {
+        id: 'list-the-products-ordered-in-a-period-solution',
+        title: '解法：连接加分组聚合',
+        summary:
+          '把 Products 和 Orders 按产品编号连接，在 WHERE 里限定二月日期，按产品分组求数量总和，再用 HAVING 保留不少于一百的行，最后按总量降序输出。',
+        bullets: [
+          '连接 Products 和 Orders。',
+          'WHERE 限定日期范围。',
+          '按产品编号和名称分组。',
+          'SUM 求总量。',
+          'HAVING 过滤不少于一百。',
+          '按总量降序排列。',
+          '输出名称和总量。',
+          '日期覆盖二月全月。',
+        ],
+        code: `SELECT
+  p.product_name,
+  SUM(o.unit) AS unit
+FROM Products AS p
+JOIN Orders AS o ON p.product_id = o.product_id
+WHERE o.order_date BETWEEN '2020-02-01' AND '2020-02-29'
+GROUP BY p.product_id, p.product_name
+HAVING SUM(o.unit) >= 100
+ORDER BY unit DESC;`,
+        callout:
+          '2020 年是闰年，二月有 29 天；用 BETWEEN 写闭区间，不要把结束日期写成 28 号。',
+      },
+      {
+        id: 'list-the-products-ordered-in-a-period-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在日期边界、聚合过滤和连接写法上。',
+        bullets: [
+          '易错点 1：日期范围漏掉 2 月 29 日。',
+          '易错点 2：用 WHERE 过滤总量而不是 HAVING。',
+          '易错点 3：忘记按产品分组。',
+          '易错点 4：连接条件写反或漏写。',
+          '易错点 5：把 SUM 写在 WHERE 里。',
+          '易错点 6：输出总量而不是产品名称。',
+          '易错点 7：排序方向写反。',
+          '易错点 8：连接后没有按产品编号分组，导致同名产品被合并。',
+          '延伸方向：多表连接、日期过滤和分组聚合。',
+        ],
+      },
+    ],
+  },
 ];
