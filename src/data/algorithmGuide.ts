@@ -132767,4 +132767,123 @@ ORDER BY unit DESC;`,
       },
     ],
   },
+  {
+    id: 'reverse-subarray-to-maximize-array-value',
+    label: '1330. LeetCode 1330. 翻转子数组得到最大的数组值',
+    difficulty: '困难',
+    description:
+      '数组值定义为相邻元素差的绝对值之和。翻转一个子数组只会改变边界两条边，分前缀、后缀和内部三种情况取最大增益。',
+    outcome: '你能把翻转的收益拆成边界变化，并用一次线性扫描求出全局最大增益。',
+    sections: [
+      {
+        id: 'reverse-subarray-to-maximize-array-value-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个整数数组 nums。数组值定义为所有相邻元素之差的绝对值之和。可以选择一个子数组把它翻转，也可以不翻转。要求返回操作后可能得到的最大数组值。',
+        bullets: [
+          '数组值只和相邻元素有关。',
+          '翻转会改变子数组内部的顺序。',
+          '内部相邻差值的绝对值不变。',
+          '只有子数组两端的边界会变化。',
+          '可以不翻转。',
+          '子数组长度可以为一。',
+          '元素值可能为负。',
+          '返回最大数组值。',
+          '翻转不改变元素集合。',
+          '数组长度至少为一。',
+        ],
+      },
+      {
+        id: 'reverse-subarray-to-maximize-array-value-model',
+        title: '只看边界变化',
+        summary:
+          '先算原始数组值作为基准。翻转区间只影响它与左右邻居相接的两条边；如果翻转的是前缀或后缀，只影响一条边。内部情况的最大增益可以写成关于各边端点极值的表达式，前缀和后缀情况直接枚举边界。三类取最大就是答案。',
+        bullets: [
+          '原始值作为基准。',
+          '翻转内部只改两条边。',
+          '翻转前缀只改一条边。',
+          '翻转后缀只改一条边。',
+          '内部增益由端点极值决定。',
+          '前缀增益逐个枚举。',
+          '后缀增益逐个枚举。',
+          '增益与零取最大。',
+          '三类情况覆盖全部翻转。',
+        ],
+        callout:
+          '为什么不用枚举所有区间？数组长度可达十万，区间数量是平方级；而翻转的收益只取决于边界，把边界可能性压缩成三类后就能线性求解。',
+      },
+      {
+        id: 'reverse-subarray-to-maximize-array-value-solution',
+        title: '解法：分类计算最大增益',
+        summary:
+          '先求出原始数组值。扫描所有相邻边，维护每条边较小端点的最大值和较大端点的最小值，用它们算出内部翻转的候选增益；同时枚举翻转前缀和翻转后缀的收益。所有增益与零取最大后加到基准上。',
+        bullets: [
+          '计算原始数组值。',
+          '维护每段最小端点的最大值。',
+          '维护每段最大端点的最小值。',
+          '内部增益用两者差值乘二。',
+          '枚举翻转前缀的增益。',
+          '枚举翻转后缀的增益。',
+          '所有增益与零取最大。',
+          '基准加增益返回。',
+        ],
+        code: `function maxValueAfterReverse(nums: number[]): number {
+  const length = nums.length
+
+  if (length <= 1) {
+    return 0
+  }
+
+  let base = 0
+
+  for (let index = 0; index + 1 < length; index += 1) {
+    base += Math.abs(nums[index] - nums[index + 1])
+  }
+
+  let gain = 0
+  let maxMin = -Infinity
+  let minMax = Infinity
+
+  for (let index = 0; index + 1 < length; index += 1) {
+    const left = nums[index]
+    const right = nums[index + 1]
+
+    maxMin = Math.max(maxMin, Math.min(left, right))
+    minMax = Math.min(minMax, Math.max(left, right))
+
+    gain = Math.max(
+      gain,
+      Math.abs(nums[0] - nums[index + 1]) - Math.abs(left - right),
+    )
+    gain = Math.max(
+      gain,
+      Math.abs(nums[index] - nums[length - 1]) - Math.abs(left - right),
+    )
+  }
+
+  gain = Math.max(gain, 2 * (maxMin - minMax))
+
+  return base + gain
+}`,
+        callout:
+          'maxMin 是每条边较小端点的最大值，minMax 是每条边较大端点的最小值；两者差值乘二，表示把两条边拆开重新连接后能多出来的距离。',
+      },
+      {
+        id: 'reverse-subarray-to-maximize-array-value-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在情况遗漏、极值方向和增益取零上。',
+        bullets: [
+          '易错点 1：只考虑翻转内部，漏掉前缀和后缀。',
+          '易错点 2：把增益直接相加却不与零取最大。',
+          '易错点 3：认为翻转后所有相邻边都会变化。',
+          '易错点 4：把最小端点和最大端点的极值写反。',
+          '易错点 5：内部增益忘记乘二。',
+          '易错点 6：翻转长度为一的子数组重复计算增益。',
+          '易错点 7：数组长度为一时没有单独处理。',
+          '易错点 8：用平方级枚举导致超时。',
+          '延伸方向：相邻差值、区间翻转和贪心极值。',
+        ],
+      },
+    ],
+  },
 ];
