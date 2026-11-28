@@ -132652,4 +132652,119 @@ ORDER BY unit DESC;`,
       },
     ],
   },
+  {
+    id: 'sort-the-matrix-diagonally',
+    label: '1329. LeetCode 1329. 将矩阵按对角线排序',
+    difficulty: '中等',
+    description:
+      '把每条从左上到右下的对角线分别升序排序，其他位置保持不动。按行列差分组，排序后按行优先顺序写回即可。',
+    outcome: '你能用行列差标识对角线，并保证排序结果按从左上到右下的顺序回填。',
+    sections: [
+      {
+        id: 'sort-the-matrix-diagonally-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个 m 行 n 列的整数矩阵 mat。把每条从左上方向右下方延伸的对角线单独拿出来，把上面的元素升序排序，再放回原来的位置。不同对角线之间互不影响，返回排序后的矩阵。',
+        bullets: [
+          '输入是二维整数矩阵。',
+          '对角线方向是从左上到右下。',
+          '每条对角线独立排序。',
+          '排序顺序是升序。',
+          '元素只在原对角线内移动。',
+          '不同对角线不交换元素。',
+          '返回同样大小的矩阵。',
+          '行数和列数可以不同。',
+          '对角线由行号减列号相同确定。',
+          '其他位置不受影响。',
+        ],
+      },
+      {
+        id: 'sort-the-matrix-diagonally-model',
+        title: '按行列差分组',
+        summary:
+          '同一对角线上的格子满足行号减列号相等，所以可以用这个差值作为分组键。第一遍按行优先把元素收进对应的组，第二遍把每组排序，再按行优先顺序把值写回原位置。行优先遍历时，同一条对角线正好是从左上到右下依次出现。',
+        bullets: [
+          '行列差相同就在同一条对角线。',
+          '分组键是行号减列号。',
+          '第一遍收集元素。',
+          '每组单独排序。',
+          '第二遍按行优先写回。',
+          '行优先保证左上到右下。',
+          '原地修改矩阵。',
+          '组数最多是行数加列数减一。',
+        ],
+        callout:
+          '为什么行号减列号能唯一标识对角线？沿着左上到右下移动时，行号和列号同时加一，差值保持不变；换一条对角线差值必然不同。',
+      },
+      {
+        id: 'sort-the-matrix-diagonally-solution',
+        title: '解法：分组收集再回填',
+        summary:
+          '用映射保存每条对角线的元素列表，按行优先遍历矩阵收集。对每个列表排序后，再用行优先遍历把元素按顺序写回矩阵，返回原矩阵。',
+        bullets: [
+          '建立分组映射。',
+          '行优先遍历所有格子。',
+          '按行列差收集元素。',
+          '对每组排序。',
+          '记录每组写回位置。',
+          '再次行优先遍历。',
+          '按组内顺序写回。',
+          '返回原矩阵。',
+        ],
+        code: `function diagonalSort(mat: number[][]): number[][] {
+  const rows = mat.length
+  const cols = mat[0].length
+  const diagonals = new Map<number, number[]>()
+
+  for (let row = 0; row < rows; row += 1) {
+    for (let col = 0; col < cols; col += 1) {
+      const key = row - col
+
+      if (!diagonals.has(key)) {
+        diagonals.set(key, [])
+      }
+
+      diagonals.get(key)!.push(mat[row][col])
+    }
+  }
+
+  for (const values of diagonals.values()) {
+    values.sort((a, b) => a - b)
+  }
+
+  const position = new Map<number, number>()
+
+  for (let row = 0; row < rows; row += 1) {
+    for (let col = 0; col < cols; col += 1) {
+      const key = row - col
+      const index = position.get(key) ?? 0
+
+      mat[row][col] = diagonals.get(key)![index]
+      position.set(key, index + 1)
+    }
+  }
+
+  return mat
+}`,
+        callout:
+          '先收集再写回是必要的：如果边收集边排序边覆盖，后面还没读取的格子可能已经被改掉。',
+      },
+      {
+        id: 'sort-the-matrix-diagonally-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在分组键、遍历顺序和覆盖时机上。',
+        bullets: [
+          '易错点 1：用行号加列号分组，得到的是另一方向的对角线。',
+          '易错点 2：按列优先收集或写回，顺序错了。',
+          '易错点 3：没有对每组排序。',
+          '易错点 4：把整行或整列拿来排序。',
+          '易错点 5：边排序边覆盖，覆盖了未读取的值。',
+          '易错点 6：只处理主对角线。',
+          '易错点 7：矩阵行列不等时数组越界。',
+          '易错点 8：写回下标与原位置不一致。',
+          '延伸方向：矩阵分组、对角遍历和桶排序。',
+        ],
+      },
+    ],
+  },
 ];
