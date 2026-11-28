@@ -132357,4 +132357,113 @@ ORDER BY ctr DESC, ad_id ASC;`,
       },
     ],
   },
+  {
+    id: 'minimum-number-of-taps-to-open-to-water-a-garden',
+    label: '1326. LeetCode 1326. 灌溉花园的最少水龙头数目',
+    difficulty: '困难',
+    description:
+      '每个水龙头覆盖一段区间，要求覆盖整个花园且用的水龙头最少。把每个水龙头转换成最远覆盖点，再用跳跃游戏的贪心扫描。',
+    outcome:
+      '你能把区间覆盖问题转换成最远可达位置，并用贪心证明每步选最远覆盖是最优的。',
+    sections: [
+      {
+        id: 'minimum-number-of-taps-to-open-to-water-a-garden-summary',
+        title: '题目在问什么',
+        summary:
+          '花园是区间从零到 n 的一维线段，共有 n 加一个水龙头，第 i 个水龙头位于位置 i，能覆盖从 i 减 ranges[i] 到 i 加 ranges[i] 的区间，超出花园的部分无效。打开一个水龙头算一次操作，要求用最少的水龙头覆盖整个花园；覆盖不了时返回负一。',
+        bullets: [
+          '花园范围是零到 n。',
+          '水龙头数量是 n 加一。',
+          '第 i 个水龙头位置在 i。',
+          '覆盖范围由半径决定。',
+          '超出花园的部分截断。',
+          '可以选择打开任意多个水龙头。',
+          '要求覆盖整个花园。',
+          '目标是打开数量最少。',
+          '覆盖不了返回负一。',
+          '一个水龙头可以覆盖一段连续区间。',
+        ],
+      },
+      {
+        id: 'minimum-number-of-taps-to-open-to-water-a-garden-model',
+        title: '转换成最远跳跃',
+        summary:
+          '每个水龙头只在它最左能覆盖的位置上有意义：记录从每个位置出发最远能到达哪里。之后问题变成从零出发，每次在当前能到达的范围内选一个跳得最远的水龙头，直到越过 n。每一步都选最远覆盖，是因为更近的选择不会带来额外好处。',
+        bullets: [
+          '把水龙头转成区间。',
+          '只记录区间左端点对应的最远右端点。',
+          '同一左端点取最大右端点。',
+          '问题变成最远跳跃。',
+          '当前层能到的范围是已知的。',
+          '在范围内选最远覆盖点。',
+          '每选一次操作数加一。',
+          '无法前进时返回负一。',
+        ],
+        callout:
+          '为什么贪心正确？假设某一步没有选最远覆盖的水龙头，那么最远覆盖的那个能在不增加操作数的情况下到达更右的位置，后续只会更好；因此每层选最远不会错过最优解。',
+      },
+      {
+        id: 'minimum-number-of-taps-to-open-to-water-a-garden-solution',
+        title: '解法：最远覆盖数组加贪心扫描',
+        summary:
+          '先建一个长度 n 加一的数组，记录每个左端点能覆盖到的最远右端点。然后像跳跃游戏一样扫描：维护当前层的右边界和下一层的右边界，走到边界时结算一次，无法扩展就返回负一。',
+        bullets: [
+          '建最远覆盖数组。',
+          '遍历每个水龙头。',
+          '计算左右端点并截断。',
+          '更新左端点对应的最远右端点。',
+          '维护当前层和下一层的边界。',
+          '扫描位置更新下一层边界。',
+          '走到当前层边界时结算一次。',
+          '无法扩展时返回负一。',
+        ],
+        code: `function minTaps(n: number, ranges: number[]): number {
+  const farthest = new Array<number>(n + 1).fill(0)
+
+  for (let tap = 0; tap <= n; tap += 1) {
+    const left = Math.max(0, tap - ranges[tap])
+    const right = Math.min(n, tap + ranges[tap])
+    farthest[left] = Math.max(farthest[left], right)
+  }
+
+  let taps = 0
+  let currentEnd = 0
+  let nextEnd = 0
+
+  for (let position = 0; position < n; position += 1) {
+    nextEnd = Math.max(nextEnd, farthest[position])
+
+    if (position === currentEnd) {
+      if (nextEnd === currentEnd) {
+        return -1
+      }
+
+      taps += 1
+      currentEnd = nextEnd
+    }
+  }
+
+  return taps
+}`,
+        callout:
+          'farthest[left] 只记录最远右端点，是因为同一起点下覆盖更近的水龙头被完全包含，永远不会是更优选择；这样每个位置只需要一个数。',
+      },
+      {
+        id: 'minimum-number-of-taps-to-open-to-water-a-garden-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在区间转换、边界维护和无法覆盖的判断上。',
+        bullets: [
+          '易错点 1：把水龙头按位置排序后直接选相邻的。',
+          '易错点 2：只记录覆盖长度不记录左右端点。',
+          '易错点 3：没有截断到花园边界。',
+          '易错点 4：忘记同一左端点取最大右端点。',
+          '易错点 5：走到当前边界没有及时更新。',
+          '易错点 6：无法扩展时继续循环导致死循环。',
+          '易错点 7：返回打开数时多算或少算一次。',
+          '易错点 8：漏掉覆盖到整个花园的判断。',
+          '延伸方向：区间覆盖、跳跃游戏和贪心最远可达。',
+        ],
+      },
+    ],
+  },
 ];
