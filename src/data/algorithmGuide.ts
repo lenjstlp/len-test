@@ -133076,4 +133076,110 @@ ORDER BY unit DESC;`,
       },
     ],
   },
+  {
+    id: 'filter-restaurants-by-vegan-friendly-price-and-distance',
+    label: '1333. LeetCode 1333. 餐厅过滤器',
+    difficulty: '中等',
+    description:
+      '按素食友好、价格和距离三个条件筛选餐厅，再按评分降序、编号降序输出。逐条过滤后排序即可。',
+    outcome: '你能把多条件筛选写清楚，并理解多关键字排序的比较顺序。',
+    sections: [
+      {
+        id: 'filter-restaurants-by-vegan-friendly-price-and-distance-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个餐厅数组 restaurants，每个元素包含编号、评分、是否素食友好、价格和距离五个字段。再给定三个过滤条件：veganFriendly、maxPrice 和 maxDistance。要求筛选出满足条件的餐厅，返回它们的编号，按评分从高到低排列，评分相同时按编号从高到低排列。',
+        bullets: [
+          '每个餐厅有五个字段。',
+          '素食友好用零和一表示。',
+          'veganFriendly 为一时只保留素食餐厅。',
+          'veganFriendly 为零时不限制素食。',
+          '价格必须不超过 maxPrice。',
+          '距离必须不超过 maxDistance。',
+          '返回餐厅编号数组。',
+          '评分高的排前面。',
+          '评分相同按编号降序。',
+          '不满足条件的餐厅直接丢弃。',
+        ],
+      },
+      {
+        id: 'filter-restaurants-by-vegan-friendly-price-and-distance-model',
+        title: '三个并列条件加两关键字排序',
+        summary:
+          '三个条件是并列的过滤条件，全部满足才保留。素食条件要注意零表示「不筛选」而不是「只要非素食」。筛选完后按两个关键字排序：先比评分，评分相等再比编号。',
+        bullets: [
+          '三个条件同时成立才保留。',
+          '素食条件为一才额外限制。',
+          '价格为上限，含等号。',
+          '距离为上限，含等号。',
+          '评分降序是第一关键字。',
+          '编号降序是第二关键字。',
+          '过滤和排序互不依赖。',
+          '先过滤可以减少排序元素。',
+        ],
+        callout:
+          '为什么 veganFriendly 为零时不能只保留非素食餐厅？题目把它定义为「是否只要素食」，零表示不做素食限制，荤素都可以保留。',
+      },
+      {
+        id: 'filter-restaurants-by-vegan-friendly-price-and-distance-solution',
+        title: '解法：过滤加多关键字排序',
+        summary:
+          '先遍历所有餐厅，依次检查素食条件、价格上限和距离上限，把通过的餐厅收集起来。然后按评分降序排序，评分相同按编号降序，最后只取编号返回。',
+        bullets: [
+          '遍历每个餐厅。',
+          '先检查素食条件。',
+          '再检查价格上限。',
+          '再检查距离上限。',
+          '全部通过就收集。',
+          '按评分降序排序。',
+          '评分相同按编号降序。',
+          '只返回编号。',
+        ],
+        code: `function filterRestaurants(
+  restaurants: number[][],
+  veganFriendly: number,
+  maxPrice: number,
+  maxDistance: number,
+): number[] {
+  const filtered = restaurants.filter((restaurant) => {
+    const [, , isVeganFriendly, price, distance] = restaurant
+
+    if (veganFriendly === 1 && isVeganFriendly !== 1) {
+      return false
+    }
+
+    return price <= maxPrice && distance <= maxDistance
+  })
+
+  filtered.sort((left, right) => {
+    if (right[1] !== left[1]) {
+      return right[1] - left[1]
+    }
+
+    return right[0] - left[0]
+  })
+
+  return filtered.map((restaurant) => restaurant[0])
+}`,
+        callout:
+          '排序比较函数里先比较评分，相等再比较编号；两个比较都写成右边减左边，才能得到降序。',
+      },
+      {
+        id: 'filter-restaurants-by-vegan-friendly-price-and-distance-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在素食语义、边界等号和排序方向。',
+        bullets: [
+          '易错点 1：把 veganFriendly 为零理解成只要非素食。',
+          '易错点 2：价格或距离条件漏掉等号。',
+          '易错点 3：评分升序排序。',
+          '易错点 4：评分相同时没有按编号降序。',
+          '易错点 5：返回整个餐厅对象而不是编号。',
+          '易错点 6：先排序后过滤，逻辑变复杂。',
+          '易错点 7：比较函数返回布尔值导致排序结果异常。',
+          '易错点 8：解构字段顺序写错。',
+          '延伸方向：多条件筛选、多关键字排序和数组方法链。',
+        ],
+      },
+    ],
+  },
 ];
