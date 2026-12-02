@@ -134068,4 +134068,432 @@ UNION ALL
       },
     ],
   },
+  {
+    id: 'number-of-steps-to-reduce-a-number-to-zero',
+    label: '1342. LeetCode 1342. 将数字变成 0 的操作次数',
+    difficulty: '简单',
+    description:
+      '偶数除以二，奇数减一，直到变成零。直接模拟即可，每一步都在缩小数字。',
+    outcome: '你能写出无分支遗漏的模拟循环，并说明为什么这个过程一定会结束。',
+    sections: [
+      {
+        id: 'number-of-steps-to-reduce-a-number-to-zero-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个非负整数 num。每一步如果当前数是偶数，就把它除以二；如果是奇数，就把它减一。要求返回把 num 变成零需要多少步。',
+        bullets: [
+          '输入是非负整数。',
+          '偶数除以二。',
+          '奇数减一。',
+          '每一步只能执行其中一种。',
+          '零不需要操作。',
+          '返回总步数。',
+          '数字每步都会变小。',
+          '过程一定会在有限步结束。',
+          '不需要考虑负数。',
+          '只要求步数，不要求过程。',
+        ],
+      },
+      {
+        id: 'number-of-steps-to-reduce-a-number-to-zero-model',
+        title: '直接模拟',
+        summary:
+          '直接按规则循环：当前数大于零时，偶数和奇数分别处理，步数加一。因为偶数除以二、奇数减一都会让数字严格变小，循环必然终止。',
+        bullets: [
+          '当前数为零就停止。',
+          '偶数执行除以二。',
+          '奇数执行减一。',
+          '每步步数加一。',
+          '数字单调递减。',
+          '终止性由递减保证。',
+          '不需要额外数据结构。',
+          '时间与步数成正比。',
+        ],
+        callout:
+          '为什么一定会结束？每一步都把当前数严格变小，而非负整数不可能无限变小，所以最多经过有限步就会到达零。',
+      },
+      {
+        id: 'number-of-steps-to-reduce-a-number-to-zero-solution',
+        title: '解法：循环模拟',
+        summary:
+          '用 while 循环处理当前数，偶数除以二，奇数减一，每次循环步数加一，直到当前数变成零，返回步数。',
+        bullets: [
+          '步数从零开始。',
+          '循环条件是数字大于零。',
+          '判断奇偶用取模二。',
+          '偶数除以二。',
+          '奇数减一。',
+          '每步计数加一。',
+          '循环结束后返回步数。',
+          '零输入自然返回零。',
+        ],
+        code: `function numberOfSteps(num: number): number {
+  let steps = 0
+  let current = num
+
+  while (current > 0) {
+    if (current % 2 === 0) {
+      current /= 2
+    } else {
+      current -= 1
+    }
+
+    steps += 1
+  }
+
+  return steps
+}`,
+        callout:
+          '零输入时循环一次都不会执行，直接返回零，不需要额外判断；循环条件写成大于等于零反而会死循环。',
+      },
+      {
+        id: 'number-of-steps-to-reduce-a-number-to-zero-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在奇偶分支、循环条件和计数位置上。',
+        bullets: [
+          '易错点 1：奇数时除以二。',
+          '易错点 2：偶数时减一。',
+          '易错点 3：循环条件写成大于等于零，导致死循环。',
+          '易错点 4：零输入返回一。',
+          '易错点 5：步数在循环外才加。',
+          '易错点 6：用浮点除法产生小数。',
+          '易错点 7：把减一和除以二顺序颠倒。',
+          '易错点 8：递归没有终止条件。',
+          '延伸方向：模拟、二进制位计数和递归改写。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold',
+    label: '1343. LeetCode 1343. 大小为 K 且平均值大于等于阈值的子数组数目',
+    difficulty: '中等',
+    description:
+      '统计长度恰好为 k 且平均值不小于阈值的连续子数组。用定长滑动窗口维护窗口和，避免每个窗口重新求和。',
+    outcome:
+      '你能把平均值条件转换成窗口和条件，并用滑动窗口把平方级枚举降到线性。',
+    sections: [
+      {
+        id: 'number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个整数数组 arr、窗口长度 k 和阈值 threshold。要求统计长度恰好为 k 的连续子数组中，平均值大于等于 threshold 的个数。',
+        bullets: [
+          '子数组必须连续。',
+          '长度必须恰好为 k。',
+          '比较的是平均值。',
+          '平均值大于等于阈值才算。',
+          '返回满足条件的个数。',
+          '数组长度至少为 k。',
+          '元素为正整数。',
+          '平均值等于总和除以 k。',
+          '条件可以转换成总和比较。',
+          '不同窗口可以重叠。',
+        ],
+      },
+      {
+        id: 'number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold-model',
+        title: '窗口和代替平均值',
+        summary:
+          '平均值不小于阈值，等价于窗口和不少于 k 乘 threshold，避免浮点除法。先用第一个窗口求和，之后每向右移动一格，加上新元素、减去离开窗口的元素，保持窗口和始终是最新窗口的总和。',
+        bullets: [
+          '平均值条件转成总和条件。',
+          '避免浮点比较。',
+          '第一个窗口单独求和。',
+          '每次右移一格。',
+          '加入右侧新元素。',
+          '减去左侧离开元素。',
+          '用总和与 k 乘阈值比较。',
+          '统计满足条件的窗口。',
+        ],
+        callout:
+          '为什么转换成总和比较更稳？浮点平均值可能因为精度问题在边界上误判，而总和和 k 乘阈值都是整数，比较结果精确。',
+      },
+      {
+        id: 'number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold-solution',
+        title: '解法：滑动窗口',
+        summary:
+          '先求前 k 个元素的和并统计一次，然后从第 k 个元素开始向右滑动，每次更新窗口和，与 k 乘阈值比较，满足就把计数加一。',
+        bullets: [
+          '先求第一个窗口的和。',
+          '判断第一个窗口是否满足。',
+          '从下标 k 开始滑动。',
+          '加入新元素。',
+          '减去离开窗口的元素。',
+          '每次与 k 乘阈值比较。',
+          '满足就计数加一。',
+          '返回计数。',
+        ],
+        code: `function numOfSubarrays(
+  arr: number[],
+  k: number,
+  threshold: number,
+): number {
+  let sum = 0
+
+  for (let index = 0; index < k; index += 1) {
+    sum += arr[index]
+  }
+
+  let count = sum >= k * threshold ? 1 : 0
+
+  for (let index = k; index < arr.length; index += 1) {
+    sum += arr[index] - arr[index - k]
+
+    if (sum >= k * threshold) {
+      count += 1
+    }
+  }
+
+  return count
+}`,
+        callout:
+          '第一个窗口要在循环外单独统计，否则滑动循环从下标 k 开始，会漏掉从零开始的那个窗口。',
+      },
+      {
+        id: 'number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在浮点比较、窗口维护和边界窗口上。',
+        bullets: [
+          '易错点 1：用平均值做浮点比较。',
+          '易错点 2：窗口长度不是 k。',
+          '易错点 3：滑动时忘记减去离开的元素。',
+          '易错点 4：第一个窗口没有统计。',
+          '易错点 5：阈值乘以 k 写成除以 k。',
+          '易错点 6：把子数组当成子序列。',
+          '易错点 7：循环边界少算一个窗口。',
+          '易错点 8：把大于等于写成严格大于。',
+          '延伸方向：滑动窗口、前缀和和定长区间统计。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'angle-between-hands-of-a-clock',
+    label: '1344. LeetCode 1344. 时钟指针的夹角',
+    difficulty: '中等',
+    description:
+      '分别算分针和时针相对十二点的角度，取差的绝对值，再和三百六十减它比较取较小值。',
+    outcome:
+      '你能把时钟问题拆成两个独立角度，并用最小夹角处理超过一百八十度的情况。',
+    sections: [
+      {
+        id: 'angle-between-hands-of-a-clock-summary',
+        title: '题目在问什么',
+        summary:
+          '给定小时数 hour 和分钟数 minutes，要求返回时钟上时针与分针之间较小的夹角。夹角以度为单位，结果允许小数。',
+        bullets: [
+          '输入是小时和分钟。',
+          '小时范围从一到十二。',
+          '分钟范围从零到五十九。',
+          '返回两个指针的最小夹角。',
+          '夹角范围零到一百八十度。',
+          '指针连续移动。',
+          '分针每分钟走六度。',
+          '时针每分钟走零点五度。',
+          '结果允许小数。',
+          '不需要取整。',
+        ],
+      },
+      {
+        id: 'angle-between-hands-of-a-clock-model',
+        title: '两个角度相减',
+        summary:
+          '分针角度等于分钟乘六。时针角度等于小时对十二取模乘三十，再加上分钟乘零点五，因为时针在小时内也会缓慢移动。两个角度差的绝对值如果超过一百八十度，就用三百六十度减去它，得到较小夹角。',
+        bullets: [
+          '分针角度是分钟乘六。',
+          '时针整点是小时乘三十。',
+          '小时要对十二取模。',
+          '分钟还要给时针加零点五度。',
+          '先求角度差的绝对值。',
+          '差值超过一半就取补角。',
+          '返回较小夹角。',
+          '不需要考虑方向。',
+        ],
+        callout:
+          '为什么时针要加上分钟乘零点五？时针不是整点跳动的，分钟每走一分钟，时针会前进三十分钟角度里的三十分之一，也就是零点五度。',
+      },
+      {
+        id: 'angle-between-hands-of-a-clock-solution',
+        title: '解法：分别求角度',
+        summary:
+          '先算分针角度为分钟乘六，时针角度为小时对十二取模乘三十再加分钟乘零点五。求两者差的绝对值，返回它和三百六十度减它之间的较小值。',
+        bullets: [
+          '分针角度等于分钟乘六。',
+          '小时先对十二取模。',
+          '时针角度加分钟乘零点五。',
+          '求角度差并取绝对值。',
+          '比较差值和补角。',
+          '返回较小值。',
+          '结果保留小数。',
+          '不需要方向信息。',
+        ],
+        code: `function angleClock(hour: number, minutes: number): number {
+  const minuteAngle = minutes * 6
+  const hourAngle = (hour % 12) * 30 + minutes * 0.5
+  const difference = Math.abs(minuteAngle - hourAngle)
+
+  return Math.min(difference, 360 - difference)
+}`,
+        callout:
+          '十二点对应零度，所以小时要先对十二取模；如果直接乘三十，十二点会被当成三百六十度，虽然取补角后结果可能仍然正确，但语义容易混淆。',
+      },
+      {
+        id: 'angle-between-hands-of-a-clock-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在时针分钟偏移、取模和补角上。',
+        bullets: [
+          '易错点 1：时针角度忽略分钟的影响。',
+          '易错点 2：分针角度换算写错。',
+          '易错点 3：忘记对十二取模。',
+          '易错点 4：只返回角度差，没有取最小夹角。',
+          '易错点 5：把补角算成一百八十度减。',
+          '易错点 6：结果强制取整。',
+          '易错点 7：小时和分钟参数顺序写反。',
+          '易错点 8：把指针夹角当成顺时针方向的角度。',
+          '延伸方向：几何角度、模运算和浮点边界处理。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'jump-game-iv',
+    label: '1345. LeetCode 1345. 跳跃游戏 IV',
+    difficulty: '困难',
+    description:
+      '每次可以走到相邻下标或任意相同值的位置，求从首到尾的最少步数。把下标当节点做 BFS，相同值的位置用完后整组删除。',
+    outcome:
+      '你能把隐式图建模成 BFS，并用「用完即删」避免相同值造成的平方级枚举。',
+    sections: [
+      {
+        id: 'jump-game-iv-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个整数数组 arr。从下标零出发，每一步可以走到相邻的下标，或者走到任意一个值与当前位置相同的位置。要求返回到达最后一个下标所需的最少步数。',
+        bullets: [
+          '起点是下标零。',
+          '终点是最后一个下标。',
+          '每步可以走左右相邻。',
+          '每步也可以跳到任意相同值。',
+          '相同值的跳跃不消耗额外代价。',
+          '要求最少步数。',
+          '数组长度至少为一。',
+          '首尾下标算在路径里。',
+          '元素可能为负。',
+          '允许重复进入值相同的组。',
+        ],
+      },
+      {
+        id: 'jump-game-iv-model',
+        title: '把下标看成图做 BFS',
+        summary:
+          '把每个下标看成一个节点，相邻关系和相同值关系看成边，问题就是无权图上的最短路，用广度优先搜索。对相同值的位置，第一次到达这个值时把整组都加入队列，然后从映射里删掉这个值，因为以后任何同值位置再展开都只会得到已经访问过的节点。',
+        bullets: [
+          '下标是图的节点。',
+          '相邻下标之间有无向边。',
+          '相同值的下标之间也有边。',
+          '无权图最短路用 BFS。',
+          '用队列按层推进。',
+          '每个下标只入队一次。',
+          '相同值组只展开一次。',
+          '到达终点立即返回步数。',
+        ],
+        callout:
+          '为什么相同值的组可以整组删除？第一次处理这个值时，组内所有下标都已经入队或已访问；之后再从别的同值位置展开，只会重复访问这些下标，删掉映射能避免大量重复枚举。',
+      },
+      {
+        id: 'jump-game-iv-solution',
+        title: '解法：分层 BFS 加组删除',
+        summary:
+          '先用映射记录每个值出现的所有下标。从零开始按层 BFS，每层把相邻下标和同值下标加入下一层队列，同值组展开后从映射中删除。第一次到达终点时返回当前步数。',
+        bullets: [
+          '用映射收集同值下标。',
+          '队列从零开始。',
+          '访问数组防止重复入队。',
+          '每层遍历当前队列。',
+          '先处理左右相邻。',
+          '再处理同值下标。',
+          '同值组用完就删除。',
+          '到达终点返回当前步数。',
+        ],
+        code: `function minJumps(arr: number[]): number {
+  const n = arr.length
+
+  if (n <= 1) {
+    return 0
+  }
+
+  const positions = new Map<number, number[]>()
+
+  for (let index = 0; index < n; index += 1) {
+    const value = arr[index]
+
+    if (!positions.has(value)) {
+      positions.set(value, [])
+    }
+
+    positions.get(value)!.push(index)
+  }
+
+  const visited = new Array<boolean>(n).fill(false)
+  visited[0] = true
+  let frontier = [0]
+  let steps = 0
+
+  while (frontier.length > 0) {
+    const next: number[] = []
+
+    for (const index of frontier) {
+      if (index === n - 1) {
+        return steps
+      }
+
+      for (const neighbor of [index - 1, index + 1]) {
+        if (neighbor >= 0 && neighbor < n && !visited[neighbor]) {
+          visited[neighbor] = true
+          next.push(neighbor)
+        }
+      }
+
+      const sameValue = positions.get(arr[index])
+
+      if (sameValue !== undefined) {
+        for (const neighbor of sameValue) {
+          if (!visited[neighbor]) {
+            visited[neighbor] = true
+            next.push(neighbor)
+          }
+        }
+
+        positions.delete(arr[index])
+      }
+    }
+
+    frontier = next
+    steps += 1
+  }
+
+  return steps
+}`,
+        callout:
+          '删除映射后再次查到 undefined 是正常情况：说明这个值之前已经被整组处理过，跳过即可，不需要报错。',
+      },
+      {
+        id: 'jump-game-iv-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在搜索方式、去重优化和边界处理上。',
+        bullets: [
+          '易错点 1：用深度优先搜索，得到的不是最少步数。',
+          '易错点 2：相同值组没有标记删除，导致超时。',
+          '易错点 3：访问标记没有覆盖所有入队方式。',
+          '易错点 4：到达终点后继续搜索。',
+          '易错点 5：相邻下标越界。',
+          '易错点 6：把相同值跳跃算成额外代价。',
+          '易错点 7：数组长度为一时返回一。',
+          '易错点 8：删除映射后没有处理空值，程序报错。',
+          '延伸方向：BFS、隐式图建模和去重优化。',
+        ],
+      },
+    ],
+  },
 ];
