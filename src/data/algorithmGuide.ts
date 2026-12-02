@@ -134356,4 +134356,144 @@ UNION ALL
       },
     ],
   },
+  {
+    id: 'jump-game-iv',
+    label: '1345. LeetCode 1345. 跳跃游戏 IV',
+    difficulty: '困难',
+    description:
+      '每次可以走到相邻下标或任意相同值的位置，求从首到尾的最少步数。把下标当节点做 BFS，相同值的位置用完后整组删除。',
+    outcome:
+      '你能把隐式图建模成 BFS，并用「用完即删」避免相同值造成的平方级枚举。',
+    sections: [
+      {
+        id: 'jump-game-iv-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个整数数组 arr。从下标零出发，每一步可以走到相邻的下标，或者走到任意一个值与当前位置相同的位置。要求返回到达最后一个下标所需的最少步数。',
+        bullets: [
+          '起点是下标零。',
+          '终点是最后一个下标。',
+          '每步可以走左右相邻。',
+          '每步也可以跳到任意相同值。',
+          '相同值的跳跃不消耗额外代价。',
+          '要求最少步数。',
+          '数组长度至少为一。',
+          '首尾下标算在路径里。',
+          '元素可能为负。',
+          '允许重复进入值相同的组。',
+        ],
+      },
+      {
+        id: 'jump-game-iv-model',
+        title: '把下标看成图做 BFS',
+        summary:
+          '把每个下标看成一个节点，相邻关系和相同值关系看成边，问题就是无权图上的最短路，用广度优先搜索。对相同值的位置，第一次到达这个值时把整组都加入队列，然后从映射里删掉这个值，因为以后任何同值位置再展开都只会得到已经访问过的节点。',
+        bullets: [
+          '下标是图的节点。',
+          '相邻下标之间有无向边。',
+          '相同值的下标之间也有边。',
+          '无权图最短路用 BFS。',
+          '用队列按层推进。',
+          '每个下标只入队一次。',
+          '相同值组只展开一次。',
+          '到达终点立即返回步数。',
+        ],
+        callout:
+          '为什么相同值的组可以整组删除？第一次处理这个值时，组内所有下标都已经入队或已访问；之后再从别的同值位置展开，只会重复访问这些下标，删掉映射能避免大量重复枚举。',
+      },
+      {
+        id: 'jump-game-iv-solution',
+        title: '解法：分层 BFS 加组删除',
+        summary:
+          '先用映射记录每个值出现的所有下标。从零开始按层 BFS，每层把相邻下标和同值下标加入下一层队列，同值组展开后从映射中删除。第一次到达终点时返回当前步数。',
+        bullets: [
+          '用映射收集同值下标。',
+          '队列从零开始。',
+          '访问数组防止重复入队。',
+          '每层遍历当前队列。',
+          '先处理左右相邻。',
+          '再处理同值下标。',
+          '同值组用完就删除。',
+          '到达终点返回当前步数。',
+        ],
+        code: `function minJumps(arr: number[]): number {
+  const n = arr.length
+
+  if (n <= 1) {
+    return 0
+  }
+
+  const positions = new Map<number, number[]>()
+
+  for (let index = 0; index < n; index += 1) {
+    const value = arr[index]
+
+    if (!positions.has(value)) {
+      positions.set(value, [])
+    }
+
+    positions.get(value)!.push(index)
+  }
+
+  const visited = new Array<boolean>(n).fill(false)
+  visited[0] = true
+  let frontier = [0]
+  let steps = 0
+
+  while (frontier.length > 0) {
+    const next: number[] = []
+
+    for (const index of frontier) {
+      if (index === n - 1) {
+        return steps
+      }
+
+      for (const neighbor of [index - 1, index + 1]) {
+        if (neighbor >= 0 && neighbor < n && !visited[neighbor]) {
+          visited[neighbor] = true
+          next.push(neighbor)
+        }
+      }
+
+      const sameValue = positions.get(arr[index])
+
+      if (sameValue !== undefined) {
+        for (const neighbor of sameValue) {
+          if (!visited[neighbor]) {
+            visited[neighbor] = true
+            next.push(neighbor)
+          }
+        }
+
+        positions.delete(arr[index])
+      }
+    }
+
+    frontier = next
+    steps += 1
+  }
+
+  return steps
+}`,
+        callout:
+          '删除映射后再次查到 undefined 是正常情况：说明这个值之前已经被整组处理过，跳过即可，不需要报错。',
+      },
+      {
+        id: 'jump-game-iv-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在搜索方式、去重优化和边界处理上。',
+        bullets: [
+          '易错点 1：用深度优先搜索，得到的不是最少步数。',
+          '易错点 2：相同值组没有标记删除，导致超时。',
+          '易错点 3：访问标记没有覆盖所有入队方式。',
+          '易错点 4：到达终点后继续搜索。',
+          '易错点 5：相邻下标越界。',
+          '易错点 6：把相同值跳跃算成额外代价。',
+          '易错点 7：数组长度为一时返回一。',
+          '易错点 8：删除映射后没有处理空值，程序报错。',
+          '延伸方向：BFS、隐式图建模和去重优化。',
+        ],
+      },
+    ],
+  },
 ];
