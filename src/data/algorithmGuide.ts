@@ -133740,4 +133740,112 @@ ORDER BY numbers.transactions_count;`,
       },
     ],
   },
+  {
+    id: 'maximum-product-of-splitted-binary-tree',
+    label: '1339. LeetCode 1339. 分裂二叉树的最大乘积',
+    difficulty: '中等',
+    description:
+      '删掉一条边把二叉树分成两部分，求两部分和的乘积最大值。先求整棵树总和，再遍历所有子树和，用 s 乘总和减 s。',
+    outcome:
+      '你能用一次后序遍历收集所有子树和，并注意大数乘法在 JavaScript 中的精度问题。',
+    sections: [
+      {
+        id: 'maximum-product-of-splitted-binary-tree-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一棵每个节点值为正整数的二叉树。选择一条边把它删除，整棵树就分成两棵子树。要求让两棵子树节点值之和的乘积尽可能大，返回乘积对一亿零七取模后的结果。',
+        bullets: [
+          '节点值都是正整数。',
+          '只能删除一条边。',
+          '删除后得到两棵子树。',
+          '两部分的节点集合互不重叠。',
+          '两部分的节点和都包含各自子树全部节点。',
+          '目标是两部分和的乘积最大。',
+          '结果需要对一亿零七取模。',
+          '树至少有两个节点。',
+          '不同边对应不同的划分。',
+          '子树和可以由后序遍历得到。',
+        ],
+      },
+      {
+        id: 'maximum-product-of-splitted-binary-tree-model',
+        title: '枚举子树和',
+        summary:
+          '所有划分的乘积只取决于被切开的那棵子树的和 s，另一部分是总和减 s，乘积是 s 乘（总和减 s）。因此先求整棵树的总和，再在遍历中收集每个节点的子树和，逐一计算乘积取最大，最后取模。',
+        bullets: [
+          '划分由一条边决定。',
+          '切开后下方子树的和记为 s。',
+          '另一部分和是总和减 s。',
+          '乘积只和 s 有关。',
+          '后序遍历得到所有子树和。',
+          '根节点的和就是总和。',
+          '枚举所有 s 取最大乘积。',
+          '最后统一取模。',
+        ],
+        callout:
+          '为什么乘积最大值等价于让 s 尽量接近总和的一半？函数 s 乘（总和减 s）是开口向下的抛物线，在 s 等于一半时最大；整数情况下最接近一半的子树和给出最大乘积。',
+      },
+      {
+        id: 'maximum-product-of-splitted-binary-tree-solution',
+        title: '解法：后序遍历加 BigInt 比较',
+        summary:
+          '后序遍历求每个节点的子树和并收集到数组里。根节点的和就是整棵树总和。枚举每个子树和，用 BigInt 计算乘积并记录最大值，最后对一亿零七取模并转回数字。',
+        bullets: [
+          '后序递归求子树和。',
+          '把每个子树和放进数组。',
+          '根的和是整棵树总和。',
+          '枚举每个子树和。',
+          '乘积用大整数计算。',
+          '记录最大乘积。',
+          '对一亿零七取模。',
+          '返回数字类型。',
+        ],
+        code: `function maxProduct(root: TreeNode | null): number {
+  const MOD = BigInt(1_000_000_007)
+  const sums: number[] = []
+
+  const sumOf = (node: TreeNode | null): number => {
+    if (node === null) {
+      return 0
+    }
+
+    const total = node.val + sumOf(node.left) + sumOf(node.right)
+    sums.push(total)
+    return total
+  }
+
+  const total = sumOf(root)
+  let best = 0n
+
+  for (const part of sums) {
+    const product = BigInt(part) * BigInt(total - part)
+
+    if (product > best) {
+      best = product
+    }
+  }
+
+  return Number(best % MOD)
+}`,
+        callout:
+          '总和最大可达五亿，乘积可达六点二五乘十的十六次方，超过 JavaScript 安全整数范围；用 BigInt 比较再转回数字，避免精度丢失。',
+      },
+      {
+        id: 'maximum-product-of-splitted-binary-tree-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在取模时机、精度和子树和定义上。',
+        bullets: [
+          '易错点 1：把子树和先取模再乘，比较结果错误。',
+          '易错点 2：用普通数字计算大乘积，精度丢失。',
+          '易错点 3：只计算左右孩子而不包含当前节点。',
+          '易错点 4：把整棵树总和当成 s。',
+          '易错点 5：枚举边时漏掉某些子树。',
+          '易错点 6：最后忘记取模。',
+          '易错点 7：递归没有处理空节点。',
+          '易错点 8：把乘积与取模混在同一层比较。',
+          '延伸方向：树形 DP、后序遍历和模运算。',
+        ],
+      },
+    ],
+  },
 ];
