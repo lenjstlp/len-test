@@ -133967,4 +133967,105 @@ ORDER BY numbers.transactions_count;`,
       },
     ],
   },
+  {
+    id: 'movie-rating',
+    label: '1341. LeetCode 1341. 电影评分',
+    difficulty: '中等',
+    description:
+      '分别取评分次数最多的用户和二月份平均分最高的电影，两个子查询各取一行后用 UNION 合并。',
+    outcome:
+      '你能在一条查询里组合两个独立的排名需求，并处理并列时的字典序规则。',
+    sections: [
+      {
+        id: 'movie-rating-summary',
+        title: '题目在问什么',
+        summary:
+          '有三张表：Movies 记录电影编号和名称，Users 记录用户编号和姓名，MovieRating 记录电影编号、用户编号、评分和评分日期。要求输出两行结果：第一行是评分次数最多的用户名，并列时取字典序更小的；第二行是 2020 年 2 月平均评分最高的电影名，并列时取字典序更小的。',
+        bullets: [
+          '三张表通过编号关联。',
+          '第一行统计用户的评分次数。',
+          '评分次数最多者获胜。',
+          '并列时用户名升序。',
+          '第二行只统计 2020 年 2 月。',
+          '按电影平均评分排序。',
+          '平均分最高者获胜。',
+          '并列时电影名升序。',
+          '两行共用一个结果列。',
+          '每部分只取一行。',
+        ],
+      },
+      {
+        id: 'movie-rating-model',
+        title: '两个独立排名拼接',
+        summary:
+          '这是两个独立排名问题的拼接。第一部分按用户分组数评分条数，按条数降序、姓名升序取第一行。第二部分先过滤二月的评分，按电影分组求平均分，按平均分降序、名称升序取第一行。两部分用 UNION ALL 纵向拼起来。',
+        bullets: [
+          '两部分互相独立。',
+          '用户部分按条数排名。',
+          '电影部分先过滤日期。',
+          '电影部分按平均分排名。',
+          '两个排序都带字典序兜底。',
+          '每部分限制一行。',
+          '用 UNION ALL 拼接。',
+          '结果列名保持一致。',
+        ],
+        callout:
+          '为什么用 UNION ALL 而不是 UNION？两部分的结果语义不同，理论上可能出现同名值，用 UNION 会错误地去重，把两行合并成一行。',
+      },
+      {
+        id: 'movie-rating-solution',
+        title: '解法：两个子查询加 UNION ALL',
+        summary:
+          '第一个子查询连接用户和评分表，按用户分组，统计评分条数，按条数降序和姓名升序取一行。第二个子查询连接电影和评分表，过滤二月，按电影分组求平均分，按平均分降序和名称升序取一行。最后用 UNION ALL 合并。',
+        bullets: [
+          '用户子查询连接两张表。',
+          '按用户分组计数。',
+          '按次数降序、姓名升序。',
+          '电影子查询过滤二月。',
+          '按电影分组求平均分。',
+          '按平均分降序、名称升序。',
+          '两个子查询各限制一行。',
+          '用 UNION ALL 合并。',
+        ],
+        code: `(
+  SELECT
+    u.name AS results
+  FROM Users AS u
+  JOIN MovieRating AS mr ON u.user_id = mr.user_id
+  GROUP BY u.user_id, u.name
+  ORDER BY COUNT(*) DESC, u.name ASC
+  LIMIT 1
+)
+UNION ALL
+(
+  SELECT
+    m.title AS results
+  FROM Movies AS m
+  JOIN MovieRating AS mr ON m.movie_id = mr.movie_id
+  WHERE mr.created_at BETWEEN '2020-02-01' AND '2020-02-29'
+  GROUP BY m.movie_id, m.title
+  ORDER BY AVG(mr.rating) DESC, m.title ASC
+  LIMIT 1
+);`,
+        callout:
+          '每个括号里的 ORDER BY 只在对应子查询内生效，配合 LIMIT 一取出该部分的冠军；两列都命名为 results，UNION ALL 才能正确对齐。',
+      },
+      {
+        id: 'movie-rating-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在去重、日期过滤和并列规则上。',
+        bullets: [
+          '易错点 1：两部分用 UNION 导致去重。',
+          '易错点 2：用户部分按姓名排序而不是先按次数。',
+          '易错点 3：电影部分忘记过滤二月。',
+          '易错点 4：平均分用总评分而不是 AVG。',
+          '易错点 5：并列时顺序写反。',
+          '易错点 6：没有限制一行，返回多行。',
+          '易错点 7：结果列名不一致。',
+          '易错点 8：日期范围漏掉二月的最后一天。',
+          '延伸方向：多表连接、分组排名和 UNION 的语义。',
+        ],
+      },
+    ],
+  },
 ];
