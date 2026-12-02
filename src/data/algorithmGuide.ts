@@ -133848,4 +133848,123 @@ ORDER BY numbers.transactions_count;`,
       },
     ],
   },
+  {
+    id: 'jump-game-v',
+    label: '1340. LeetCode 1340. 跳跃游戏 V',
+    difficulty: '困难',
+    description:
+      '在数组里跳跃，最远距离为 d，且不能越过或落到不低于当前高度的位置。记忆化搜索枚举左右可跳点，取最长路径。',
+    outcome: '你能把跳跃条件翻译成扫描时的提前终止，并用记忆化避免重复子问题。',
+    sections: [
+      {
+        id: 'jump-game-v-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个整数数组 arr 和一个整数 d。从任意下标出发，每次可以向左或向右跳到距离不超过 d 的下标，前提是目标位置的值严格小于当前位置，并且中间经过的所有位置的值也要严格小于当前位置。要求返回最多可以访问多少个下标。',
+        bullets: [
+          '可以从任意下标开始。',
+          '每次最多跳 d 步。',
+          '目标值必须严格更小。',
+          '中间经过的值也必须严格更小。',
+          '不能跳过比当前高的位置。',
+          '相等的高度也不能越过。',
+          '统计访问过的下标数量。',
+          '起点也算一个下标。',
+          '要求数量最大。',
+          '数组长度至少为一。',
+        ],
+      },
+      {
+        id: 'jump-game-v-model',
+        title: '记忆化搜索加提前停止',
+        summary:
+          '从某个位置出发的最长路径只和这个位置有关，适合记忆化搜索。向左右扫描最多 d 步，一旦遇到不低于当前高度的位置就停止，因为再远的位置都被它挡住了；对每个合法落点递归求最长路径，取最大值加一。',
+        bullets: [
+          '状态是一个下标。',
+          '记忆化记录从该下标出发的最长路径。',
+          '向左扫描最多 d 步。',
+          '向右扫描最多 d 步。',
+          '遇到不低于当前值就停止。',
+          '对合法落点递归。',
+          '结果取最大再加一。',
+          '对所有起点取最大值。',
+        ],
+        callout:
+          '为什么遇到不低于当前高度的位置可以直接停止？跳跃要求中间所有位置都严格更低，这个位置既不能落上去，也不能越过，所以它另一侧更远的地方都不能从当前下标到达。',
+      },
+      {
+        id: 'jump-game-v-solution',
+        title: '解法：递归加记忆化',
+        summary:
+          '用数组 memo 保存每个下标的最长路径。向左右分别扫描，遇到不低于当前值的下标就跳出循环，否则递归子问题并用一加子结果更新答案。最后对所有下标取最大值。',
+        bullets: [
+          'memo 初始为零表示未计算。',
+          '向右扫描到距离上限。',
+          '遇到更高或相等的值就跳出。',
+          '向左扫描同理。',
+          '递归求落点的最长路径。',
+          '取最大值加一。',
+          '保存结果到 memo。',
+          '所有起点取最大值。',
+        ],
+        code: `function maxJumps(arr: number[], d: number): number {
+  const n = arr.length
+  const memo = new Array<number>(n).fill(0)
+
+  const jump = (from: number): number => {
+    if (memo[from] > 0) {
+      return memo[from]
+    }
+
+    let best = 1
+
+    for (let to = from + 1; to <= Math.min(n - 1, from + d); to += 1) {
+      if (arr[to] >= arr[from]) {
+        break
+      }
+
+      best = Math.max(best, 1 + jump(to))
+    }
+
+    for (let to = from - 1; to >= Math.max(0, from - d); to -= 1) {
+      if (arr[to] >= arr[from]) {
+        break
+      }
+
+      best = Math.max(best, 1 + jump(to))
+    }
+
+    memo[from] = best
+    return best
+  }
+
+  let answer = 0
+
+  for (let index = 0; index < n; index += 1) {
+    answer = Math.max(answer, jump(index))
+  }
+
+  return answer
+}`,
+        callout:
+          '递归方向是向更小的值跳，高度严格下降，所以递归不会成环，也不需要用访问标记。',
+      },
+      {
+        id: 'jump-game-v-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在跳跃条件、扫描终止和记忆化上。',
+        bullets: [
+          '易错点 1：允许跳到相等高度的位置。',
+          '易错点 2：遇到更高位置后仍然继续扫描。',
+          '易错点 3：只向一个方向跳。',
+          '易错点 4：把跳跃步长限制理解成路径总长度。',
+          '易错点 5：没有记忆化导致指数级重复计算。',
+          '易错点 6：答案少算起点本身。',
+          '易错点 7：数组长度为一时返回零。',
+          '易错点 8：递归时没有加一。',
+          '延伸方向：记忆化搜索、单调性和图上的最长路径。',
+        ],
+      },
+    ],
+  },
 ];
