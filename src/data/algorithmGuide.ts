@@ -133182,4 +133182,136 @@ ORDER BY unit DESC;`,
       },
     ],
   },
+  {
+    id: 'find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance',
+    label: '1334. LeetCode 1334. 阈值距离内邻居最少的城市',
+    difficulty: '中等',
+    description:
+      '对所有城市两两求最短路径，统计每个城市在阈值内能到达的其它城市数量。数量最少的获胜，并列时编号大的获胜。',
+    outcome:
+      '你能用 Floyd 算法一次求出全源最短路，并把邻居计数和并列规则写清楚。',
+    sections: [
+      {
+        id: 'find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance-summary',
+        title: '题目在问什么',
+        summary:
+          '有 n 个城市，编号从零到 n 减一，edges 中每个三元组表示一条双向道路的起点、终点和权重。给定距离阈值 distanceThreshold。对每个城市，统计在阈值内可以到达的其它城市数量。要求返回邻居数量最少的城市；数量相同时返回编号更大的城市。',
+        bullets: [
+          '城市编号从零到 n 减一。',
+          '道路是双向的。',
+          '每条边有正权重。',
+          '两个城市之间可能有多条路。',
+          '阈值是距离上限，含等号。',
+          '邻居指阈值内可达的其它城市。',
+          '自己不算自己的邻居。',
+          '邻居最少者获胜。',
+          '并列时取编号更大的。',
+          '图不一定连通。',
+        ],
+      },
+      {
+        id: 'find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance-model',
+        title: '全源最短路加邻居计数',
+        summary:
+          '需要知道任意两个城市之间的最短距离，用 Floyd 算法在三重循环里不断用中转点松弛。完成后对每个城市数一遍距离不超过阈值的其它城市，得到邻居数量。最后按「数量更少优先，数量相同编号更大优先」选出答案。',
+        bullets: [
+          '任意两点最短距离用 Floyd。',
+          '距离矩阵初始为无穷大。',
+          '自己到自己设为零。',
+          '每条边更新双向距离。',
+          '枚举中转点松弛。',
+          '完成后逐行统计邻居。',
+          '自己那一格不计数。',
+          '并列时比较编号。',
+        ],
+        callout:
+          '为什么用 Floyd 而不是对每个城市跑一次 Dijkstra？城市数量只有一百，Floyd 的三重循环足够快，而且一次就能拿到所有两两距离，统计阶段非常直接。',
+      },
+      {
+        id: 'find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance-solution',
+        title: '解法：Floyd 加一次扫描',
+        summary:
+          '先初始化距离矩阵，自己到自己为零，其余为无穷大，再把每条边写入双向距离。用三层循环枚举中转点做松弛。最后逐城市统计阈值内邻居数，按规则更新最优城市。',
+        bullets: [
+          '初始化距离矩阵。',
+          '自己到自己为零。',
+          '边直接写入矩阵。',
+          '三层循环枚举中转点。',
+          '能松弛就更新距离。',
+          '逐城市统计邻居。',
+          '数量更少就替换答案。',
+          '数量相同比较编号。',
+          '返回最终城市编号。',
+        ],
+        code: `function findTheCity(
+  n: number,
+  edges: number[][],
+  distanceThreshold: number,
+): number {
+  const distance = Array.from({ length: n }, (_, row) =>
+    Array.from({ length: n }, (_, col) => (row === col ? 0 : Infinity)),
+  )
+
+  for (const [from, to, weight] of edges) {
+    distance[from][to] = Math.min(distance[from][to], weight)
+    distance[to][from] = Math.min(distance[to][from], weight)
+  }
+
+  for (let middle = 0; middle < n; middle += 1) {
+    for (let from = 0; from < n; from += 1) {
+      if (distance[from][middle] === Infinity) {
+        continue
+      }
+
+      for (let to = 0; to < n; to += 1) {
+        const candidate = distance[from][middle] + distance[middle][to]
+
+        if (candidate < distance[from][to]) {
+          distance[from][to] = candidate
+        }
+      }
+    }
+  }
+
+  let bestCity = -1
+  let bestCount = Infinity
+
+  for (let city = 0; city < n; city += 1) {
+    let count = 0
+
+    for (let other = 0; other < n; other += 1) {
+      if (other !== city && distance[city][other] <= distanceThreshold) {
+        count += 1
+      }
+    }
+
+    if (count < bestCount || (count === bestCount && city > bestCity)) {
+      bestCount = count
+      bestCity = city
+    }
+  }
+
+  return bestCity
+}`,
+        callout:
+          '计数时距离要小于等于阈值；自己到自己的距离是零，必须用 other !== city 排除，否则每个城市都会多算一个邻居。',
+      },
+      {
+        id: 'find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在邻居定义、边写入和并列规则上。',
+        bullets: [
+          '易错点 1：统计邻居时把自己也算进去。',
+          '易错点 2：并列时返回编号更小的城市。',
+          '易错点 3：只更新单向边。',
+          '易错点 4：距离矩阵对角线没有初始化为零。',
+          '易错点 5：Floyd 三层循环顺序写错。',
+          '易错点 6：重复边没有取最小值。',
+          '易错点 7：用严格小于阈值而不是小于等于。',
+          '易错点 8：把不可达的城市当成长度为无穷的邻居。',
+          '延伸方向：Floyd 算法、全源最短路和图的连通性统计。',
+        ],
+      },
+    ],
+  },
 ];
