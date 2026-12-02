@@ -133314,4 +133314,115 @@ ORDER BY unit DESC;`,
       },
     ],
   },
+  {
+    id: 'minimum-difficulty-of-a-job-schedule',
+    label: '1335. LeetCode 1335. 工作计划的最低难度',
+    difficulty: '困难',
+    description:
+      '把按顺序排列的工作分到 d 天里，每天至少做一件，每天的难度是当天工作的最大值。用区间 DP 枚举最后一天的工作区间。',
+    outcome:
+      '你能把「按顺序分组取最值」建模成前缀 DP，并写出 O(d n²) 的区间转移。',
+    sections: [
+      {
+        id: 'minimum-difficulty-of-a-job-schedule-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个表示工作难度的数组 jobDifficulty，工作必须按原顺序完成，并且要分成 d 天。每天至少完成一件工作，一天的难度等于当天所有工作难度的最大值。要求安排每天的工作区间，使所有天的难度之和最小；无法安排时返回负一。',
+        bullets: [
+          '工作必须按原顺序完成。',
+          '一共要分成 d 天。',
+          '每天至少完成一件工作。',
+          '同一天的工作必须连续。',
+          '一天的难度是当天最大值。',
+          '目标是最小化难度总和。',
+          '天数多于工作数时无解。',
+          '工作难度为正整数。',
+          '返回最小总难度。',
+          '无解返回负一。',
+        ],
+      },
+      {
+        id: 'minimum-difficulty-of-a-job-schedule-model',
+        title: '按最后一天切分',
+        summary:
+          '把「前 i 件工作分给前 k 天」作为状态。最后一天负责一段连续工作，从某处切到第 i 件；这一段的花费是区间最大值，前面部分交给 k 减一天。枚举切点取最小值。第一天的边界从只有一件工作开始，逐渐放宽。',
+        bullets: [
+          '状态是前 i 件工作分 k 天。',
+          '最后一天负责一段连续工作。',
+          '枚举最后一天的起点。',
+          '区间最大值可以边扩展边更新。',
+          '前面部分复用更小规模的状态。',
+          '天数从一到 d 递推。',
+          '工作数至少等于天数。',
+          '最终答案是 dp[d][n]。',
+        ],
+        callout:
+          '为什么可以按「最后一天」切分？因为每天必须连续，任何合法方案的最后一天都对应一个连续区间；枚举这个区间的起点，就覆盖了所有可能的划分。',
+      },
+      {
+        id: 'minimum-difficulty-of-a-job-schedule-solution',
+        title: '解法：区间动态规划',
+        summary:
+          '工作数小于天数直接返回负一。dp[k][i] 表示前 i 件工作分 k 天的最小总难度，零天零件为零，其余为无穷大。枚举天数、结束位置和当天起点，用前一天的状态加当天最大值更新。',
+        bullets: [
+          '工作数小于天数返回负一。',
+          '初始化 dp 为无穷大。',
+          '零天零件工作代价为零。',
+          '外层枚举天数。',
+          '内层枚举结束位置。',
+          '从结束位置向前扩展起点。',
+          '边扩展边维护区间最大值。',
+          '用前一天的状态加当天最大值更新。',
+          '返回 dp[d][n]。',
+        ],
+        code: `function minDifficulty(jobDifficulty: number[], d: number): number {
+  const n = jobDifficulty.length
+
+  if (n < d) {
+    return -1
+  }
+
+  const dp = Array.from({ length: d + 1 }, () =>
+    new Array<number>(n + 1).fill(Infinity),
+  )
+  dp[0][0] = 0
+
+  for (let day = 1; day <= d; day += 1) {
+    for (let end = day; end <= n; end += 1) {
+      let dayMax = 0
+
+      for (let start = end; start >= day; start -= 1) {
+        dayMax = Math.max(dayMax, jobDifficulty[start - 1])
+        const candidate = dp[day - 1][start - 1] + dayMax
+
+        if (candidate < dp[day][end]) {
+          dp[day][end] = candidate
+        }
+      }
+    }
+  }
+
+  return dp[d][n] === Infinity ? -1 : dp[d][n]
+}`,
+        callout:
+          '内层从后往前扩展时，dayMax 会不断把更左边的工作纳入当天，正好一次性枚举所有可能的当天区间起点。',
+      },
+      {
+        id: 'minimum-difficulty-of-a-job-schedule-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在连续划分、最大值语义和无解判断上。',
+        bullets: [
+          '易错点 1：忘记每天至少一件工作的限制。',
+          '易错点 2：允许工作顺序被打乱。',
+          '易错点 3：当天的难度取总和而不是最大值。',
+          '易错点 4：工作数少于天数时没有返回负一。',
+          '易错点 5：dp 初值用零导致不可达状态被当成合法。',
+          '易错点 6：枚举起点时越过了天数下限。',
+          '易错点 7：区间最大值没有随起点扩展更新。',
+          '易错点 8：答案状态取 dp[0][n] 而不是 dp[d][n]。',
+          '延伸方向：划分型动态规划、区间最值和前缀状态。',
+        ],
+      },
+    ],
+  },
 ];
