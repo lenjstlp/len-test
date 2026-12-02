@@ -133636,4 +133636,108 @@ ORDER BY numbers.transactions_count;`,
       },
     ],
   },
+  {
+    id: 'reduce-array-size-to-the-half',
+    label: '1338. LeetCode 1338. 数组大小减半',
+    difficulty: '中等',
+    description:
+      '每次删除一个数值的所有出现，问最少删几次能让数组长度减半。统计频次后从大到小删，贪心就是最优。',
+    outcome:
+      '你能把删除数值转换成频次排序，并说明为什么优先删高频值不会错过最优解。',
+    sections: [
+      {
+        id: 'reduce-array-size-to-the-half-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个整数数组 arr。每次可以选择一个整数，把数组里所有等于它的元素都删掉。要求用最少的操作次数，让数组长度至少减少一半，返回这个最少次数。',
+        bullets: [
+          '每次删除一个数值的全部出现。',
+          '不能只删部分相同元素。',
+          '目标是长度减少至少一半。',
+          '要求操作次数最少。',
+          '数组长度是偶数。',
+          '不同元素的频次可能相同。',
+          '相同数值只算一次操作。',
+          '返回最少次数。',
+          '数组长度至少为二。',
+          '删除顺序可以任意。',
+        ],
+      },
+      {
+        id: 'reduce-array-size-to-the-half-model',
+        title: '频次降序贪心',
+        summary:
+          '每次操作相当于从总长度里减去一个频次，目标是在最少的个数内让减去的总和达到一半。显然先删频次最大的元素代价最小，所以把频次降序排列，从大到小累加，第一次达到目标时的个数就是答案。',
+        bullets: [
+          '每个数值对应一个频次。',
+          '一次操作减去一个频次。',
+          '目标是累加达到长度的一半。',
+          '优先选频次最大的。',
+          '频次降序排列。',
+          '依次累加并计数。',
+          '达到目标立即停止。',
+          '交换选择顺序不会得到更少次数。',
+        ],
+        callout:
+          '为什么贪心一定最优？假设最优解用了更少次数，那么它选中的频次和一定更大；把其中最小的频次换成未选的更大频次，总和不减、次数不变，所以总存在一个只选最大频次的方案。',
+      },
+      {
+        id: 'reduce-array-size-to-the-half-solution',
+        title: '解法：统计频次再累加',
+        summary:
+          '用哈希表统计每个数值出现的次数，把频次取出来降序排序，然后从大到小累加，累计删除数量达到数组长度的一半时返回已选个数。',
+        bullets: [
+          '用哈希表统计频次。',
+          '取出所有频次。',
+          '按降序排序。',
+          '目标设为数组长度的一半。',
+          '从大到小累加频次。',
+          '每选一个计数加一。',
+          '达到目标立即返回。',
+          '结果就是最少操作次数。',
+        ],
+        code: `function minSetSize(arr: number[]): number {
+  const counts = new Map<number, number>()
+
+  for (const value of arr) {
+    counts.set(value, (counts.get(value) ?? 0) + 1)
+  }
+
+  const frequencies = Array.from(counts.values()).sort((a, b) => b - a)
+  const target = arr.length / 2
+  let removed = 0
+  let chosen = 0
+
+  for (const frequency of frequencies) {
+    removed += frequency
+    chosen += 1
+
+    if (removed >= target) {
+      break
+    }
+  }
+
+  return chosen
+}`,
+        callout:
+          '题目要求减少至少一半，所以比较时用大于等于；数组长度是偶数，目标正好是整数，不需要向上取整。',
+      },
+      {
+        id: 'reduce-array-size-to-the-half-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在删除粒度、排序方向和目标判断上。',
+        bullets: [
+          '易错点 1：按频次升序删除。',
+          '易错点 2：只删除一个元素而不是该数值的所有出现。',
+          '易错点 3：目标写成严格大于一半。',
+          '易错点 4：频次统计用了不同的键。',
+          '易错点 5：达到目标后继续删除。',
+          '易错点 6：把操作次数当成删除的元素个数。',
+          '易错点 7：没有对频次排序直接遍历。',
+          '易错点 8：数组长度一半用了向上取整。',
+          '延伸方向：频次统计、贪心选择和堆排序。',
+        ],
+      },
+    ],
+  },
 ];
