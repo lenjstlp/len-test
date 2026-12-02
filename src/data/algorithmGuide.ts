@@ -133425,4 +133425,121 @@ ORDER BY unit DESC;`,
       },
     ],
   },
+  {
+    id: 'number-of-transactions-per-visit',
+    label: '1336. LeetCode 1336. 每次访问的交易次数',
+    difficulty: '困难',
+    description:
+      '先按用户和访问日期统计每次访问的交易数，再做直方图统计每种交易次数出现多少次访问。缺失的交易次数要补零，用递归 CTE 生成完整序列。',
+    outcome:
+      '你能把两层聚合和补零序列组合成一条查询，并理解每条访问只对应一个交易次数。',
+    sections: [
+      {
+        id: 'number-of-transactions-per-visit-summary',
+        title: '题目在问什么',
+        summary:
+          'Visits 表记录用户编号和访问日期，Transactions 表记录用户编号、交易日期和金额。对每一次访问，统计当天该用户发生的交易笔数。然后按交易笔数从零开始统计：每种笔数对应多少次访问。结果需要包含从零到最大笔数的每个值，没有访问的笔数也要输出零。',
+        bullets: [
+          'Visits 表每行一次访问。',
+          'Transactions 表每行一笔交易。',
+          '交易和访问按用户与日期对应。',
+          '先统计每次访问的交易笔数。',
+          '没有交易的访问笔数为零。',
+          '再统计每种笔数出现的次数。',
+          '结果从零开始连续输出。',
+          '缺失的笔数要补零。',
+          '结果按笔数升序。',
+          '输出两列：笔数和访问次数。',
+        ],
+      },
+      {
+        id: 'number-of-transactions-per-visit-model',
+        title: '三层聚合加补零',
+        summary:
+          '分三层处理：第一层把访问和交易按用户加日期连接，用左连接保证零交易的访问不丢失，按访问分组数出笔数；第二层按笔数分组统计访问次数；第三层生成从零到最大笔数的连续数字，左连接第二层结果，缺失处补零。',
+        bullets: [
+          '左连接保证零交易访问保留。',
+          '按用户和日期分组计数。',
+          '没有匹配行时计数为零。',
+          '第二层按笔数做直方图。',
+          '用递归生成零到最大值。',
+          '左连接补齐缺失笔数。',
+          '缺失计数用 COALESCE 补零。',
+          '按笔数升序输出。',
+        ],
+        callout:
+          '为什么必须用左连接连接访问和交易？如果只用内连接，没有交易的访问会整行消失，但它们恰恰要计入「零笔交易」这个桶。',
+      },
+      {
+        id: 'number-of-transactions-per-visit-solution',
+        title: '解法：递归 CTE 补零',
+        summary:
+          '用两个 CTE 分别得到每次访问的笔数和每个笔数的访问次数，再用递归 CTE 生成零到最大笔数的数字序列，最后把数字序列与频次表左连接并排序。',
+        bullets: [
+          '第一层统计每次访问的笔数。',
+          '第二层统计每个笔数的频次。',
+          '求最大笔数。',
+          '递归生成零到最大值。',
+          '把数字表与频次表左连接。',
+          '缺失频次补零。',
+          '按笔数排序。',
+          '输出两列。',
+        ],
+        code: `WITH RECURSIVE
+visit_stats AS (
+  SELECT
+    v.user_id,
+    v.visit_date,
+    COUNT(t.amount) AS transactions_count
+  FROM Visits AS v
+  LEFT JOIN Transactions AS t
+    ON v.user_id = t.user_id
+   AND v.visit_date = t.transaction_date
+  GROUP BY v.user_id, v.visit_date
+),
+visit_counts AS (
+  SELECT
+    transactions_count,
+    COUNT(*) AS visits_count
+  FROM visit_stats
+  GROUP BY transactions_count
+),
+numbers AS (
+  SELECT 0 AS transactions_count
+  UNION ALL
+  SELECT transactions_count + 1
+  FROM numbers
+  WHERE transactions_count < (
+    SELECT COALESCE(MAX(transactions_count), 0)
+    FROM visit_counts
+  )
+)
+SELECT
+  numbers.transactions_count,
+  COALESCE(visit_counts.visits_count, 0) AS visits_count
+FROM numbers
+LEFT JOIN visit_counts
+  ON visit_counts.transactions_count = numbers.transactions_count
+ORDER BY numbers.transactions_count;`,
+        callout:
+          'COUNT(t.amount) 在没有匹配交易时返回零，正好代表零笔交易；不要用 COUNT(*)，那样会把左连接产生的空行也算成一条。',
+      },
+      {
+        id: 'number-of-transactions-per-visit-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在连接方式、聚合粒度和补零上。',
+        bullets: [
+          '易错点 1：用内连接，零交易访问丢失。',
+          '易错点 2：按用户分组而不是按访问分组，把多次访问合并。',
+          '易错点 3：没有补零，缺失笔数不出现。',
+          '易错点 4：笔数从一开始。',
+          '易错点 5：用 COUNT(*) 统计笔数，空行被算成一条。',
+          '易错点 6：结果没有按笔数排序。',
+          '易错点 7：把交易金额求和而不是计笔数。',
+          '易错点 8：日期连接漏掉条件，导致跨日期匹配。',
+          '延伸方向：递归 CTE、直方图统计和多层聚合。',
+        ],
+      },
+    ],
+  },
 ];
