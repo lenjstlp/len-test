@@ -134690,4 +134690,118 @@ UNION ALL
       },
     ],
   },
+  {
+    id: 'tweet-counts-per-frequency',
+    label: '1348. LeetCode 1348. 推文计数',
+    difficulty: '中等',
+    description:
+      '记录每条推文的发布时间，查询时按分钟、小时或天划分时间桶统计数量。用映射保存时间列表，再逐个时间落到对应桶。',
+    outcome: '你能把时间区间离散成等长桶，并把字符串频率转换成桶大小。',
+    sections: [
+      {
+        id: 'tweet-counts-per-frequency-summary',
+        title: '题目在问什么',
+        summary:
+          '需要实现一个推文计数器，支持两种操作。recordTweet 记录某条推文在一个时间点发布；getTweetCountsPerFrequency 给定频率、推文名、开始时间和结束时间，返回这段时间内按频率划分的每个时间桶里的推文数量。频率只可能是分钟、小时或天。',
+        bullets: [
+          '记录操作按推文名保存时间点。',
+          '同一推文可以有多个时间点。',
+          '查询按频率划分等长时间桶。',
+          '分钟桶大小是六十秒。',
+          '小时桶大小是三千六百秒。',
+          '天桶大小是八万六千四百秒。',
+          '开始和结束时间都包含在内。',
+          '返回数组长度等于桶数。',
+          '桶数由区间长度决定。',
+          '没有推文的时间桶输出零。',
+        ],
+      },
+      {
+        id: 'tweet-counts-per-frequency-model',
+        title: '哈希映射加成等长桶',
+        summary:
+          '用哈希映射把推文名映射到时间点列表。查询时先根据频率确定桶宽度，桶数等于区间长度除以桶宽向下取整再加一。遍历该推文的所有时间点，落在区间内的就计算它属于哪个桶，并把该桶计数加一。',
+        bullets: [
+          '推文名作为映射的键。',
+          '时间点用数组保存。',
+          '频率决定桶宽。',
+          '桶数由区间和桶宽计算。',
+          '时间点减去开始时间再除以桶宽。',
+          '落在区间外的时间点忽略。',
+          '每个时间点只进一个桶。',
+          '返回预先分配好的计数数组。',
+        ],
+        callout:
+          '为什么桶数要加一？因为开始时间本身占一个桶；即使开始和结束相差不足一个桶宽，也应该返回长度为一的数组。',
+      },
+      {
+        id: 'tweet-counts-per-frequency-solution',
+        title: '解法：记录列表加桶统计',
+        summary:
+          '记录时把时间点追加到对应推文的数组。查询时把频率换成桶宽，算好桶数并初始化结果数组，遍历时间列表，把区间内的时间点落到对应桶并计数。',
+        bullets: [
+          '记录时把时间追加到列表。',
+          '查询时先把频率换成桶宽。',
+          '计算桶数量。',
+          '初始化全零结果数组。',
+          '取出该推文的时间列表。',
+          '逐个判断是否在区间内。',
+          '计算桶下标并累加。',
+          '返回结果数组。',
+        ],
+        code: `class TweetCounts {
+  private records = new Map<string, number[]>()
+
+  recordTweet(tweetName: string, time: number): void {
+    if (!this.records.has(tweetName)) {
+      this.records.set(tweetName, [])
+    }
+
+    this.records.get(tweetName)!.push(time)
+  }
+
+  getTweetCountsPerFrequency(
+    freq: string,
+    tweetName: string,
+    startTime: number,
+    endTime: number,
+  ): number[] {
+    const size = freq === 'minute' ? 60 : freq === 'hour' ? 3600 : 86400
+    const bucketCount = Math.floor((endTime - startTime) / size) + 1
+    const result = new Array<number>(bucketCount).fill(0)
+    const times = this.records.get(tweetName) ?? []
+
+    for (const time of times) {
+      if (time < startTime || time > endTime) {
+        continue
+      }
+
+      const bucket = Math.floor((time - startTime) / size)
+      result[bucket] += 1
+    }
+
+    return result
+  }
+}`,
+        callout:
+          '桶下标用时间减开始时间再除以桶宽，整数除法向下取整；不要用时间除以桶宽，否则桶的边界会对齐到零点而不是开始时间。',
+      },
+      {
+        id: 'tweet-counts-per-frequency-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在桶下标、桶数和边界处理上。',
+        bullets: [
+          '易错点 1：桶下标直接用时间除以桶宽。',
+          '易错点 2：桶数忘记加一。',
+          '易错点 3：结束时间被排除。',
+          '易错点 4：分钟、小时、天的秒数记错。',
+          '易错点 5：记录时覆盖了同一推文的旧时间。',
+          '易错点 6：查询不存在的推文时报错。',
+          '易错点 7：把频率字符串当成桶宽。',
+          '易错点 8：返回的数组长度与桶数不一致。',
+          '延伸方向：设计类题目、时间分桶和哈希映射。',
+        ],
+      },
+    ],
+  },
 ];
