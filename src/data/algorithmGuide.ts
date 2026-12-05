@@ -135409,4 +135409,506 @@ function maxEvents(events: number[][]): number {
       },
     ],
   },
+  {
+    id: 'construct-target-array-with-multiple-sums',
+    label: '1354. LeetCode 1354. 多次求和构造目标数组',
+    difficulty: '困难',
+    description:
+      '从全一数组出发，每次把一个元素替换成当前总和，问能否得到目标数组。反向用最大堆：最大元素减去其余元素之和，配合取模加速。',
+    outcome:
+      '你能把正向构造反转成逆向归约，并用堆和取模避免超大数值的逐步减法。',
+    sections: [
+      {
+        id: 'construct-target-array-with-multiple-sums-summary',
+        title: '题目在问什么',
+        summary:
+          '从长度为 n、元素全为一的数组开始，每次操作选择一个下标，把该位置替换成操作前的数组总和。给定目标数组 target，判断是否能通过若干次操作得到它。',
+        bullets: [
+          '初始数组全是一。',
+          '每次替换一个元素。',
+          '替换成操作前的总和。',
+          '长度始终不变。',
+          '可以操作任意多次。',
+          '目标元素为正整数。',
+          '只能得到特定数组。',
+          '判断是否可达。',
+          '目标长度至少为一。',
+          '返回布尔值。',
+        ],
+      },
+      {
+        id: 'construct-target-array-with-multiple-sums-model',
+        title: '逆向归约最大值',
+        summary:
+          '正向每次把某个元素变大，逆向看，目标数组里最大的元素一定是最后一次被替换的，它减去其余元素之和就是替换前的值。不断用最大元素做这个减法，直到所有元素都变成一。为了处理很大的值，一次减去多份其余元素之和，用取模代替逐步减法。',
+        bullets: [
+          '最大值一定是最后被替换的。',
+          '替换前它等于最大值减其余和。',
+          '其余元素保持不变。',
+          '反复逆向归约。',
+          '直到最大值变成一。',
+          '最大堆维护当前最大值。',
+          '大数用取模加速。',
+          '中途出现非正数就失败。',
+        ],
+        callout:
+          '为什么一次减去多份更快？如果最大值远大于其余元素之和，逐步减会重复很多次；先算出需要减多少份才能落到不超过其余和，等价于取模，一步完成。',
+      },
+      {
+        id: 'construct-target-array-with-multiple-sums-solution',
+        title: '解法：最大堆加取模',
+        summary:
+          '长度为一直接判断是否等于一。把目标元素放进最大堆并维护总和。反复取最大值，其余和为一说明已经可归约成功；最大值不大于其余和则失败；否则用取模得到新值，新值为零也失败，最后放回堆并更新总和。',
+        bullets: [
+          '长度为一直接判断是否为一。',
+          '把所有元素放进最大堆。',
+          '维护数组总和。',
+          '最大值等于一就成功。',
+          '弹出最大值并求其余和。',
+          '其余和为一说明只剩两个数。',
+          '最大值不大于其余和就失败。',
+          '用取模得到新值。',
+          '新值为零就失败。',
+          '放回堆并更新总和。',
+        ],
+        code: `class MaxHeap {
+  private data: number[] = []
+
+  peek(): number {
+    return this.data[0]
+  }
+
+  push(value: number): void {
+    this.data.push(value)
+    let index = this.data.length - 1
+
+    while (index > 0) {
+      const parent = (index - 1) >> 1
+
+      if (this.data[parent] >= this.data[index]) {
+        break
+      }
+
+      const temp = this.data[parent]
+      this.data[parent] = this.data[index]
+      this.data[index] = temp
+      index = parent
+    }
+  }
+
+  pop(): number {
+    const top = this.data[0]
+    const last = this.data.pop()!
+
+    if (this.data.length > 0) {
+      this.data[0] = last
+      let index = 0
+
+      while (true) {
+        const left = index * 2 + 1
+        const right = left + 1
+        let largest = index
+
+        if (left < this.data.length && this.data[left] > this.data[largest]) {
+          largest = left
+        }
+
+        if (right < this.data.length && this.data[right] > this.data[largest]) {
+          largest = right
+        }
+
+        if (largest === index) {
+          break
+        }
+
+        const temp = this.data[largest]
+        this.data[largest] = this.data[index]
+        this.data[index] = temp
+        index = largest
+      }
+    }
+
+    return top
+  }
+}
+
+function isPossible(target: number[]): boolean {
+  const length = target.length
+
+  if (length === 1) {
+    return target[0] === 1
+  }
+
+  const heap = new MaxHeap()
+  let total = 0
+
+  for (const value of target) {
+    total += value
+    heap.push(value)
+  }
+
+  while (heap.peek() !== 1) {
+    const largest = heap.pop()
+    const rest = total - largest
+
+    if (rest === 1) {
+      return true
+    }
+
+    if (rest <= 0 || largest <= rest) {
+      return false
+    }
+
+    const next = largest % rest
+
+    if (next === 0) {
+      return false
+    }
+
+    heap.push(next)
+    total = rest + next
+  }
+
+  return true
+}`,
+        callout:
+          '其余和为一的快速成功不能省略：此时最大值的取模结果会是零，按后面的通用逻辑会被误判为失败。',
+      },
+      {
+        id: 'construct-target-array-with-multiple-sums-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在反向操作、取模细节和堆的方向上。',
+        bullets: [
+          '易错点 1：正向模拟，数字增长失控。',
+          '易错点 2：用最小值归约而不是最大值。',
+          '易错点 3：逐步减法导致超时。',
+          '易错点 4：取模结果为零时直接接受。',
+          '易错点 5：漏掉其余和为一的快速成功条件。',
+          '易错点 6：总和没有随归约更新。',
+          '易错点 7：长度为一时没有单独处理。',
+          '易错点 8：堆比较方向写成小根堆。',
+          '延伸方向：逆向思维、堆和贪心归约。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'activity-participants',
+    label: '1355. LeetCode 1355. 活动参与者',
+    difficulty: '中等',
+    description:
+      '统计每个活动的参与人数，排除人数最多和最少的活动。分组计数后与全局最小值和最大值比较即可。',
+    outcome:
+      '你能在分组聚合的基础上再引用聚合结果做过滤，理解 HAVING 里可以嵌套子查询。',
+    sections: [
+      {
+        id: 'activity-participants-summary',
+        title: '题目在问什么',
+        summary:
+          'Friends 表记录参与者的编号、姓名和参加的活动。要求找出参与人数既不是最多也不是最少的活动名称。结果只需要输出活动名称。',
+        bullets: [
+          'Friends 表每行一个参与者。',
+          '每行包含参加的活动名称。',
+          '同一个活动可能有多人。',
+          '需要按活动分组计数。',
+          '排除人数最多的活动。',
+          '排除人数最少的活动。',
+          '输出活动名称。',
+          '人数相同也算最多或最少。',
+          '结果顺序不限定。',
+          '只需要活动名称一列。',
+        ],
+      },
+      {
+        id: 'activity-participants-model',
+        title: '先分组计数再比较极值',
+        summary:
+          '先按活动分组，用 COUNT 得到每个活动的人数。再把这个人数与所有活动人数的最小值和最大值比较，严格大于最小并且严格小于最大的活动就是答案。比较放在 HAVING 里，因为人数是聚合结果。',
+        bullets: [
+          '按活动分组。',
+          '计数得到参与人数。',
+          '求全局最小人数。',
+          '求全局最大人数。',
+          'HAVING 比较当前人数。',
+          '严格大于最小才保留。',
+          '严格小于最大才保留。',
+          '两个条件同时成立。',
+        ],
+        callout:
+          '为什么不能把计数条件写在 WHERE？WHERE 在分组前执行，拿不到每个活动的人数；人数是聚合值，必须用 HAVING。',
+      },
+      {
+        id: 'activity-participants-solution',
+        title: '解法：分组计数加子查询',
+        summary:
+          '从 Friends 表按活动分组计数。再用两个子查询分别求出所有活动人数的最大值和最小值，在 HAVING 中同时限制当前人数严格大于最小、严格小于最大，最后输出活动名称。',
+        bullets: [
+          '按活动分组。',
+          'COUNT 统计人数。',
+          '子查询求最小人数。',
+          '子查询求最大人数。',
+          'HAVING 同时限制上下界。',
+          '输出活动名称。',
+          '不需要排序。',
+          '不需要其他列。',
+        ],
+        code: `SELECT activity
+FROM Friends
+GROUP BY activity
+HAVING COUNT(*) > (
+  SELECT MIN(participant_count)
+  FROM (
+    SELECT COUNT(*) AS participant_count
+    FROM Friends
+    GROUP BY activity
+  ) AS minimum_counts
+)
+AND COUNT(*) < (
+  SELECT MAX(participant_count)
+  FROM (
+    SELECT COUNT(*) AS participant_count
+    FROM Friends
+    GROUP BY activity
+  ) AS maximum_counts
+);`,
+        callout:
+          '如果所有活动人数相同，最小和最大相等，两个条件无法同时满足，结果为空，这是正确语义。',
+      },
+      {
+        id: 'activity-participants-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在聚合过滤、边界比较和分组键上。',
+        bullets: [
+          '易错点 1：用 WHERE 过滤人数。',
+          '易错点 2：把严格大于写成大于等于。',
+          '易错点 3：只排除最大值，没排除最小值。',
+          '易错点 4：按姓名分组而不是活动。',
+          '易错点 5：用人数排序取中间行，忽略了并列。',
+          '易错点 6：子查询没有重新分组计数。',
+          '易错点 7：输出人数而不是活动名。',
+          '易错点 8：统计人数时用了 DISTINCT，同名参与者被合并。',
+          '延伸方向：分组聚合、聚合后的过滤和子查询。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sort-integers-by-the-number-of-1-bits',
+    label: '1356. LeetCode 1356. 根据数字二进制下 1 的数目排序',
+    difficulty: '简单',
+    description:
+      '按二进制中一的个数升序排序，个数相同再按数值升序。统计每个数的位数后多关键字排序即可。',
+    outcome: '你能把位计数和多关键字排序组合起来，并保持相等元素的相对顺序。',
+    sections: [
+      {
+        id: 'sort-integers-by-the-number-of-1-bits-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个正整数数组 arr。要求按照每个数字二进制表示中一的个数从少到多排序；一的个数相同时，按数字本身从小到大排序。返回排序后的数组。',
+        bullets: [
+          '输入是正整数数组。',
+          '按二进制一的个数升序。',
+          '个数相同按数值升序。',
+          '返回新数组。',
+          '元素范围不大。',
+          '数值可能相同。',
+          '一的个数可能相同。',
+          '排序结果唯一确定。',
+          '不需要修改二进制表示。',
+          '数组长度至少为一。',
+        ],
+      },
+      {
+        id: 'sort-integers-by-the-number-of-1-bits-model',
+        title: '两个关键字的比较器',
+        summary:
+          '排序的比较函数先比较两个数的一的个数，个数不同就按个数升序；个数相同再比较数值。一的个数可以每次现算，也可以提前算好映射，规模小直接现算就够。',
+        bullets: [
+          '比较函数有两个关键字。',
+          '第一关键字是一的个数。',
+          '第二关键字是数值。',
+          '计数用移位加与一。',
+          '个数相同才比较数值。',
+          '返回升序结果。',
+          '不修改原数组。',
+          '复杂度由排序主导。',
+        ],
+        callout:
+          '为什么第二关键字是数值而不是原下标？题目明确要求一的个数相同时按数字大小排序；如果写成原下标，就会得到与题目不同的顺序。',
+      },
+      {
+        id: 'sort-integers-by-the-number-of-1-bits-solution',
+        title: '解法：位计数加排序',
+        summary:
+          '复制一份数组，写一个统计一的个数的函数，用比较函数先比个数、再比数值，排序后返回。',
+        bullets: [
+          '复制数组避免修改原数组。',
+          '写一个统计一的个数的函数。',
+          '比较函数先比个数。',
+          '个数不同返回差值。',
+          '个数相同返回数值差。',
+          '排序后返回。',
+          '不需要额外映射。',
+          '结果保持升序。',
+        ],
+        code: `function sortByBits(arr: number[]): number[] {
+  const countBits = (value: number): number => {
+    let count = 0
+    let current = value
+
+    while (current > 0) {
+      count += current & 1
+      current >>= 1
+    }
+
+    return count
+  }
+
+  return arr
+    .slice()
+    .sort((left, right) => {
+      const difference = countBits(left) - countBits(right)
+
+      return difference !== 0 ? difference : left - right
+    })
+}`,
+        callout:
+          '时间复杂度大致是排序乘上位计数，数值最大一万，位计数最多十几步，常数很小，不需要额外优化。',
+      },
+      {
+        id: 'sort-integers-by-the-number-of-1-bits-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在比较关键字、位计数和返回值上。',
+        bullets: [
+          '易错点 1：按数值排序而不是按一的个数。',
+          '易错点 2：个数相同时按数值降序。',
+          '易错点 3：把零也计入一的个数。',
+          '易错点 4：位计数循环条件写成大于等于零，死循环。',
+          '易错点 5：用字符串长度代替一的个数。',
+          '易错点 6：比较函数返回布尔值。',
+          '易错点 7：对负数做位计数。',
+          '易错点 8：忘记处理个数相同的第二关键字。',
+          '延伸方向：位运算、排序比较器和计数排序。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'apply-discount-every-n-orders',
+    label: '1357. LeetCode 1357. 每隔 n 个顾客打折',
+    difficulty: '中等',
+    description:
+      '每次结账按商品数量计算总价，每第 n 位顾客享受折扣。维护顾客计数和价格映射即可。',
+    outcome:
+      '你能把「每第 n 次」的条件转换成计数取模，并正确保存商品价格映射。',
+    sections: [
+      {
+        id: 'apply-discount-every-n-orders-summary',
+        title: '题目在问什么',
+        summary:
+          '需要实现一个收银台。构造时给定 n、折扣百分比、商品编号数组和对应价格数组。每次 getBill 传入购买的商品编号和数量，返回这一单的应付金额；每第 n 位顾客的整单享受一次折扣。',
+        bullets: [
+          '构造时给定折扣频率 n。',
+          '折扣是百分比。',
+          '商品编号和价格一一对应。',
+          '每次结账传入商品列表和数量列表。',
+          '应付金额是各商品单价乘数量之和。',
+          '每第 n 位顾客整单打折。',
+          '其他顾客原价。',
+          '顾客按结账顺序计数。',
+          '返回金额。',
+          '价格和数量都是整数。',
+        ],
+      },
+      {
+        id: 'apply-discount-every-n-orders-model',
+        title: '价格映射加顾客计数',
+        summary:
+          '用一个映射保存商品编号到单价的对应关系，用一个计数器记录已经结账的顾客人数。每次结账先按商品累加原价，计数器加一；如果计数器能被 n 整除，就把总额乘以折扣后的比例。',
+        bullets: [
+          '构造时建立价格映射。',
+          '商品编号是映射的键。',
+          '每次结账先算原价。',
+          '顾客计数每次加一。',
+          '计数整除 n 时打折。',
+          '折扣比例是百分之百减折扣。',
+          '打折作用于整单。',
+          '返回折扣后的金额。',
+        ],
+        callout:
+          '为什么用顾客计数而不是商品数量判断折扣？折扣的触发条件是「第 n 位顾客」，与这一单买了多少商品无关；每个顾客只算一次。',
+      },
+      {
+        id: 'apply-discount-every-n-orders-solution',
+        title: '解法：映射加取模判断',
+        summary:
+          '构造时保存 n、折扣和价格映射，顾客计数初始为零。每次结账遍历商品和数量，累加原价，然后顾客计数加一，能被 n 整除就乘以折扣比例并返回。',
+        bullets: [
+          '保存 n 和折扣。',
+          '保存商品价格映射。',
+          '顾客计数初始为零。',
+          '遍历商品列表累加金额。',
+          '用数量列表相乘。',
+          '顾客计数加一。',
+          '整除 n 时乘折扣比例。',
+          '返回金额。',
+        ],
+        code: `class Cashier {
+  private readonly n: number
+  private readonly discount: number
+  private readonly prices: Map<number, number>
+  private customerCount = 0
+
+  constructor(
+    n: number,
+    discount: number,
+    products: number[],
+    prices: number[],
+  ) {
+    this.n = n
+    this.discount = discount
+    this.prices = new Map<number, number>()
+
+    products.forEach((product, index) => {
+      this.prices.set(product, prices[index])
+    })
+  }
+
+  getBill(product: number[], amount: number[]): number {
+    let total = 0
+
+    product.forEach((id, index) => {
+      total += (this.prices.get(id) ?? 0) * amount[index]
+    })
+
+    this.customerCount += 1
+
+    if (this.customerCount % this.n === 0) {
+      total *= (100 - this.discount) / 100
+    }
+
+    return total
+  }
+}`,
+        callout:
+          '判断用 customerCount % n === 0；计数器从零开始，第一次加一后是第一位顾客，第三次加一后正好整除三。',
+      },
+      {
+        id: 'apply-discount-every-n-orders-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在折扣触发、比例计算和下标对应上。',
+        bullets: [
+          '易错点 1：按商品件数判断折扣。',
+          '易错点 2：折扣比例写成折扣本身。',
+          '易错点 3：第一单就打折。',
+          '易错点 4：商品编号和数量下标错位。',
+          '易错点 5：没有保存价格映射。',
+          '易错点 6：折扣只应用在部分商品上。',
+          '易错点 7：顾客计数在判断之后才加一，差一位。',
+          '易错点 8：用整数除法把价格截断。',
+          '延伸方向：设计类题目、计数取模和价格累加。',
+        ],
+      },
+    ],
+  },
 ];
