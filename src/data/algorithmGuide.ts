@@ -135793,4 +135793,122 @@ AND COUNT(*) < (
       },
     ],
   },
+  {
+    id: 'apply-discount-every-n-orders',
+    label: '1357. LeetCode 1357. 每隔 n 个顾客打折',
+    difficulty: '中等',
+    description:
+      '每次结账按商品数量计算总价，每第 n 位顾客享受折扣。维护顾客计数和价格映射即可。',
+    outcome:
+      '你能把「每第 n 次」的条件转换成计数取模，并正确保存商品价格映射。',
+    sections: [
+      {
+        id: 'apply-discount-every-n-orders-summary',
+        title: '题目在问什么',
+        summary:
+          '需要实现一个收银台。构造时给定 n、折扣百分比、商品编号数组和对应价格数组。每次 getBill 传入购买的商品编号和数量，返回这一单的应付金额；每第 n 位顾客的整单享受一次折扣。',
+        bullets: [
+          '构造时给定折扣频率 n。',
+          '折扣是百分比。',
+          '商品编号和价格一一对应。',
+          '每次结账传入商品列表和数量列表。',
+          '应付金额是各商品单价乘数量之和。',
+          '每第 n 位顾客整单打折。',
+          '其他顾客原价。',
+          '顾客按结账顺序计数。',
+          '返回金额。',
+          '价格和数量都是整数。',
+        ],
+      },
+      {
+        id: 'apply-discount-every-n-orders-model',
+        title: '价格映射加顾客计数',
+        summary:
+          '用一个映射保存商品编号到单价的对应关系，用一个计数器记录已经结账的顾客人数。每次结账先按商品累加原价，计数器加一；如果计数器能被 n 整除，就把总额乘以折扣后的比例。',
+        bullets: [
+          '构造时建立价格映射。',
+          '商品编号是映射的键。',
+          '每次结账先算原价。',
+          '顾客计数每次加一。',
+          '计数整除 n 时打折。',
+          '折扣比例是百分之百减折扣。',
+          '打折作用于整单。',
+          '返回折扣后的金额。',
+        ],
+        callout:
+          '为什么用顾客计数而不是商品数量判断折扣？折扣的触发条件是「第 n 位顾客」，与这一单买了多少商品无关；每个顾客只算一次。',
+      },
+      {
+        id: 'apply-discount-every-n-orders-solution',
+        title: '解法：映射加取模判断',
+        summary:
+          '构造时保存 n、折扣和价格映射，顾客计数初始为零。每次结账遍历商品和数量，累加原价，然后顾客计数加一，能被 n 整除就乘以折扣比例并返回。',
+        bullets: [
+          '保存 n 和折扣。',
+          '保存商品价格映射。',
+          '顾客计数初始为零。',
+          '遍历商品列表累加金额。',
+          '用数量列表相乘。',
+          '顾客计数加一。',
+          '整除 n 时乘折扣比例。',
+          '返回金额。',
+        ],
+        code: `class Cashier {
+  private readonly n: number
+  private readonly discount: number
+  private readonly prices: Map<number, number>
+  private customerCount = 0
+
+  constructor(
+    n: number,
+    discount: number,
+    products: number[],
+    prices: number[],
+  ) {
+    this.n = n
+    this.discount = discount
+    this.prices = new Map<number, number>()
+
+    products.forEach((product, index) => {
+      this.prices.set(product, prices[index])
+    })
+  }
+
+  getBill(product: number[], amount: number[]): number {
+    let total = 0
+
+    product.forEach((id, index) => {
+      total += (this.prices.get(id) ?? 0) * amount[index]
+    })
+
+    this.customerCount += 1
+
+    if (this.customerCount % this.n === 0) {
+      total *= (100 - this.discount) / 100
+    }
+
+    return total
+  }
+}`,
+        callout:
+          '判断用 customerCount % n === 0；计数器从零开始，第一次加一后是第一位顾客，第三次加一后正好整除三。',
+      },
+      {
+        id: 'apply-discount-every-n-orders-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在折扣触发、比例计算和下标对应上。',
+        bullets: [
+          '易错点 1：按商品件数判断折扣。',
+          '易错点 2：折扣比例写成折扣本身。',
+          '易错点 3：第一单就打折。',
+          '易错点 4：商品编号和数量下标错位。',
+          '易错点 5：没有保存价格映射。',
+          '易错点 6：折扣只应用在部分商品上。',
+          '易错点 7：顾客计数在判断之后才加一，差一位。',
+          '易错点 8：用整数除法把价格截断。',
+          '延伸方向：设计类题目、计数取模和价格累加。',
+        ],
+      },
+    ],
+  },
 ];
