@@ -135035,4 +135035,102 @@ ORDER BY s.id;`,
       },
     ],
   },
+  {
+    id: 'count-negative-numbers-in-a-sorted-matrix',
+    label: '1351. LeetCode 1351. 统计有序矩阵中的负数',
+    difficulty: '简单',
+    description:
+      '矩阵每行每列都按非递增排列，从左下角出发：负数就整行右侧都算，否则向右移动。一次扫描即可统计。',
+    outcome: '你能利用行列有序性，用阶梯式移动把统计降到 O(m+n)。',
+    sections: [
+      {
+        id: 'count-negative-numbers-in-a-sorted-matrix-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个 m 行 n 列的整数矩阵 grid，每一行从左到右非递增，每一列从上到下也非递增。要求统计矩阵中负数的个数。',
+        bullets: [
+          '行内非递增。',
+          '列内非递增。',
+          '负数集中在右上角。',
+          '要求统计负数个数。',
+          '矩阵至少一行一列。',
+          '元素可能为零。',
+          '零不是负数。',
+          '可以利用有序性跳过整段。',
+          '不需要修改矩阵。',
+          '返回整数计数。',
+        ],
+      },
+      {
+        id: 'count-negative-numbers-in-a-sorted-matrix-model',
+        title: '从左下角阶梯移动',
+        summary:
+          '从左下角出发，当前位置如果是负数，那么它右边的整行都非递增，必然也是负数，可以一次加一整段；然后向上移动。如果不是负数，就向右移动寻找更小的数。每一步要么上移要么右移，最多走 m 加 n 步。',
+        bullets: [
+          '起点选左下角。',
+          '当前位置为负，整行右侧都负。',
+          '一次加上右侧剩余列数。',
+          '然后向上一行。',
+          '当前位置非负，向右移动。',
+          '每一步排除一行或一列。',
+          '最多移动行数加列数。',
+          '边界外停止。',
+        ],
+        callout:
+          '为什么选左下角？从这里看，向上数值不增、向右数值不增，两个方向都能帮助判断；选左上角或右下角就没有这种单调性。',
+      },
+      {
+        id: 'count-negative-numbers-in-a-sorted-matrix-solution',
+        title: '解法：双指针阶梯扫描',
+        summary:
+          '行指针从最后一行开始，列指针从零开始。当前格子为负就把右侧剩余列数一次性计入，然后上移；非负就右移。直到指针越界，返回累计计数。',
+        bullets: [
+          '行指针从最后一行开始。',
+          '列指针从零开始。',
+          '循环直到越界。',
+          '当前值为负就累加剩余列数。',
+          '行指针上移。',
+          '当前值非负就列指针右移。',
+          '循环结束返回计数。',
+          '每个格子不会被重复检查。',
+        ],
+        code: `function countNegatives(grid: number[][]): number {
+  const rows = grid.length
+  const cols = grid[0].length
+  let row = rows - 1
+  let col = 0
+  let count = 0
+
+  while (row >= 0 && col < cols) {
+    if (grid[row][col] < 0) {
+      count += cols - col
+      row -= 1
+    } else {
+      col += 1
+    }
+  }
+
+  return count
+}`,
+        callout:
+          '累加的是 cols 减 col，包含当前格子本身；行指针上移后同一列可能仍然是负数，会在下一轮继续累加。',
+      },
+      {
+        id: 'count-negative-numbers-in-a-sorted-matrix-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在起点、累加数量和指针移动上。',
+        bullets: [
+          '易错点 1：逐行逐列遍历，复杂度平方级。',
+          '易错点 2：把零算成负数。',
+          '易错点 3：从左下角出发却向下移动。',
+          '易错点 4：累加时写成 cols 减 col 减一，漏掉当前格。',
+          '易错点 5：负数时忘记上移导致死循环。',
+          '易错点 6：非负数时上移而不是右移。',
+          '易错点 7：行列指针边界写反。',
+          '易错点 8：认为矩阵必须正方形。',
+          '延伸方向：有序矩阵搜索、阶梯遍历和二分查找。',
+        ],
+      },
+    ],
+  },
 ];
