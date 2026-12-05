@@ -134589,4 +134589,105 @@ UNION ALL
       },
     ],
   },
+  {
+    id: 'minimum-number-of-steps-to-make-two-strings-anagram',
+    label: '1347. LeetCode 1347. 制造字母异位词的最小步骤数',
+    difficulty: '中等',
+    description:
+      '把 s 变成 t 的字母异位词，每次可以替换一个字符。统计每个字母的频次差，所有正差的和就是最少步数。',
+    outcome: '你能用频次差把「替换」问题转换成计数，并理解为什么只累加正差。',
+    sections: [
+      {
+        id: 'minimum-number-of-steps-to-make-two-strings-anagram-summary',
+        title: '题目在问什么',
+        summary:
+          '给定两个长度相同的字符串 s 和 t，都只含小写英文字母。每一步可以把 s 中的任意一个字符替换成另一个字符。要求把 s 变成 t 的字母异位词，也就是两个字符串的字符频次完全相同。返回最少需要多少步。',
+        bullets: [
+          '两个字符串长度相同。',
+          '只含小写英文字母。',
+          '每次可以替换一个字符。',
+          '目标是成为字母异位词。',
+          '字母异位词指频次完全一致。',
+          '替换不改变长度。',
+          '要求最少替换次数。',
+          '字符位置不重要。',
+          '只关心每种字母的数量。',
+          '多出来的字母必须被替换掉。',
+        ],
+      },
+      {
+        id: 'minimum-number-of-steps-to-make-two-strings-anagram-model',
+        title: '频次差就是替换次数',
+        summary:
+          '两个字符串最终要拥有相同的字母频次。统计 s 中每个字母比 t 多出的数量；这些多出来的字母必须被替换成 t 中缺少的字母，每替换一个就消除一个多出的字符。所有正差的和就是答案。',
+        bullets: [
+          '逐字母比较频次。',
+          's 多出的字母需要被替换。',
+          't 缺少的字母正好接收这些替换。',
+          '正差之和等于替换次数。',
+          '负差不需要单独统计。',
+          '正差和负差绝对值相等。',
+          '替换可以一对一配对。',
+          '位置不影响结果。',
+        ],
+        callout:
+          '为什么只累加正差？s 中每种字母多出来的部分总和，正好等于 t 中缺少的部分总和；每替换一个多出的字母就能补上一个空缺，所以正差之和就是最少步数。',
+      },
+      {
+        id: 'minimum-number-of-steps-to-make-two-strings-anagram-solution',
+        title: '解法：计数数组求正差',
+        summary:
+          '建一个长度二十六的计数数组，遍历 s 时对应字母加一，遍历 t 时对应字母减一。最后把数组中所有正数加起来返回，就是最少替换次数。',
+        bullets: [
+          '建长度二十六的计数数组。',
+          '遍历 s 时计数加一。',
+          '遍历 t 时计数减一。',
+          '差值为正表示 s 多出。',
+          '累加所有正值。',
+          '返回累加结果。',
+          '不需要真正修改字符串。',
+          '时间与字符串长度成正比。',
+        ],
+        code: `function minSteps(s: string, t: string): number {
+  const counts = new Array<number>(26).fill(0)
+
+  for (const char of s) {
+    counts[char.charCodeAt(0) - 97] += 1
+  }
+
+  for (const char of t) {
+    counts[char.charCodeAt(0) - 97] -= 1
+  }
+
+  let steps = 0
+
+  for (const count of counts) {
+    if (count > 0) {
+      steps += count
+    }
+  }
+
+  return steps
+}`,
+        callout:
+          '数组下标用字符编码减 a，避免用哈希表带来额外开销；两个长度相同的字符串保证了正差总和与负差总和相等。',
+      },
+      {
+        id: 'minimum-number-of-steps-to-make-two-strings-anagram-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在差值符号、统计范围和位置语义上。',
+        bullets: [
+          '易错点 1：累计负差，结果符号错误。',
+          '易错点 2：累计所有差值的绝对值，重复计数。',
+          '易错点 3：比较字符位置而不是频次。',
+          '易错点 4：只统计一个字符串的频次。',
+          '易错点 5：把替换次数当成不同字母的种数。',
+          '易错点 6：使用大写字母的编码范围。',
+          '易错点 7：没有考虑长度相同的前提。',
+          '易错点 8：每次替换后重新统计，复杂度变高。',
+          '延伸方向：频次统计、字母异位词和计数排序。',
+        ],
+      },
+    ],
+  },
 ];
