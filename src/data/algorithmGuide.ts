@@ -134948,4 +134948,91 @@ UNION ALL
       },
     ],
   },
+  {
+    id: 'students-with-invalid-departments',
+    label: '1350. LeetCode 1350. 院系无效的学生',
+    difficulty: '简单',
+    description:
+      '找出不在 Departments 表中出现的院系编号对应的学生。用左连接后筛出右表为空的行即可。',
+    outcome: '你能用左连接加空值判断表达「不存在于另一张表」的语义。',
+    sections: [
+      {
+        id: 'students-with-invalid-departments-summary',
+        title: '题目在问什么',
+        summary:
+          'Students 表记录学生编号、姓名和院系编号，Departments 表记录院系编号和名称。要求找出所有院系编号在 Departments 表中不存在的学生，输出学生编号和姓名，按学生编号升序排列。',
+        bullets: [
+          'Students 表有学生编号和姓名。',
+          'Students 表还有院系编号。',
+          'Departments 表有院系编号。',
+          '要找出院系无效的学生。',
+          '无效指院系编号不在院系表里。',
+          '输出学生编号和姓名。',
+          '按学生编号升序。',
+          '院系名称不需要输出。',
+          '可能有多个学生属于同一个无效院系。',
+          '院系编号是整数。',
+        ],
+      },
+      {
+        id: 'students-with-invalid-departments-model',
+        title: '左连接加空值判断',
+        summary:
+          '判断一个学生是否有效，等价于用他的院系编号去院系表里找对应行。用左连接保留所有学生，找不到匹配时右表的列会是空值；把这些行筛出来就是院系无效的学生。',
+        bullets: [
+          '左连接以学生表为主。',
+          '匹配条件用院系编号。',
+          '匹配不上时右表为空。',
+          '空值判断筛出无效行。',
+          '只需要学生编号和姓名。',
+          '最后按编号排序。',
+          '左连接不会丢学生。',
+          '内连接会丢掉要找的行。',
+        ],
+        callout:
+          '为什么不用 NOT IN 子查询？两种写法结果相同，但左连接加空值判断在院系表较大时通常更容易走索引，也更直接地表达「没有匹配」的语义。',
+      },
+      {
+        id: 'students-with-invalid-departments-solution',
+        title: '解法：左连接后筛空',
+        summary:
+          '把 Students 作为左表连接 Departments，连接键是院系编号。在 WHERE 里判断院系表的编号为空，选择学生编号和姓名，最后按学生编号升序输出。',
+        bullets: [
+          'Students 左连接 Departments。',
+          '连接键是院系编号。',
+          'WHERE 判断右表编号为空。',
+          '选择学生编号和姓名。',
+          '按学生编号升序。',
+          '返回结果。',
+          '不需要分组。',
+          '不需要去重。',
+        ],
+        code: `SELECT
+  s.id,
+  s.name
+FROM Students AS s
+LEFT JOIN Departments AS d ON s.department_id = d.id
+WHERE d.id IS NULL
+ORDER BY s.id;`,
+        callout:
+          '空值判断要写在连接之后的 WHERE 里；如果写在 ON 里，左连接会保留不匹配行但不会过滤，结果就不对了。',
+      },
+      {
+        id: 'students-with-invalid-departments-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在连接方式、空值位置和输出列上。',
+        bullets: [
+          '易错点 1：用内连接，无效院系的学生被丢掉。',
+          '易错点 2：空值判断写在 ON 而不是 WHERE。',
+          '易错点 3：输出院系名称。',
+          '易错点 4：按姓名排序。',
+          '易错点 5：用等值比较判断空值。',
+          '易错点 6：忘记连接条件。',
+          '易错点 7：把院系表当左表。',
+          '易错点 8：对结果做了去重导致学生丢失。',
+          '延伸方向：左连接、反连接和空值语义。',
+        ],
+      },
+    ],
+  },
 ];
