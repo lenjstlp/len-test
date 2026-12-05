@@ -135237,4 +135237,176 @@ ORDER BY s.id;`,
       },
     ],
   },
+  {
+    id: 'maximum-number-of-events-that-can-be-attended',
+    label: '1353. LeetCode 1353. 最多可以参加的会议数目',
+    difficulty: '中等',
+    description:
+      '每天最多参加一个会议，会议有开始和结束日期。按天推进，用小根堆保存当天可参加的结束日期，每天选最早结束的。',
+    outcome:
+      '你能用「按天加堆」处理区间调度，并理解为什么优先选最早结束的会议。',
+    sections: [
+      {
+        id: 'maximum-number-of-events-that-can-be-attended-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个会议数组 events，每个元素是开始日期和结束日期，表示这段时间内任意一天都可以参加该会议。每天最多参加一个会议，一个会议最多参加一次。要求返回最多可以参加的会议数量。',
+        bullets: [
+          '每个会议有开始和结束日期。',
+          '开始和结束都包含。',
+          '每天最多参加一个会议。',
+          '每个会议最多参加一次。',
+          '会议可以在区间内任选一天。',
+          '目标是参加数量最多。',
+          '会议之间可以重叠。',
+          '日期范围有限。',
+          '不能在同一天参加两个会议。',
+          '返回最多数量。',
+        ],
+      },
+      {
+        id: 'maximum-number-of-events-that-can-be-attended-model',
+        title: '每天选最早结束的会议',
+        summary:
+          '按时间推进，每天先把当天开始的会议加入候选，再把已经过期的会议丢掉，然后从候选里选结束最早的那个参加。结束最早的会议如果不参加，后面只会更快过期，所以这个贪心不会更差。',
+        bullets: [
+          '会议按开始日期排序。',
+          '每天把新开始的会议加入堆。',
+          '堆按结束日期排序。',
+          '丢掉结束日期早于今天的。',
+          '当天选结束最早的一个。',
+          '参加后计数加一。',
+          '每天最多消费一个会议。',
+          '直到所有会议处理完。',
+        ],
+        callout:
+          '为什么选结束最早的？如果当天不参加它，它的截止日期更近，之后更不可能参加；把机会留给截止更晚的会议不会减少总数量。',
+      },
+      {
+        id: 'maximum-number-of-events-that-can-be-attended-solution',
+        title: '解法：按天推进加小根堆',
+        summary:
+          '先把会议按开始日期排序。用一个最小堆保存当前可选会议的结束日期。从第一天推进到最后一天，每天加入所有已开始的会议，弹出已过期的，然后如果有候选就参加一个。',
+        bullets: [
+          '会议按开始日期升序排序。',
+          '准备小根堆。',
+          '从第一天推进到最后一天。',
+          '加入所有已开始的会议。',
+          '清除已过期的会议。',
+          '堆非空就取一个参加。',
+          '计数加一。',
+          '返回计数。',
+        ],
+        code: `class MinHeap {
+  private data: number[] = []
+
+  size(): number {
+    return this.data.length
+  }
+
+  peek(): number {
+    return this.data[0]
+  }
+
+  push(value: number): void {
+    this.data.push(value)
+    let index = this.data.length - 1
+
+    while (index > 0) {
+      const parent = (index - 1) >> 1
+
+      if (this.data[parent] <= this.data[index]) {
+        break
+      }
+
+      const temp = this.data[parent]
+      this.data[parent] = this.data[index]
+      this.data[index] = temp
+      index = parent
+    }
+  }
+
+  pop(): number {
+    const top = this.data[0]
+    const last = this.data.pop()!
+
+    if (this.data.length > 0) {
+      this.data[0] = last
+      let index = 0
+
+      while (true) {
+        const left = index * 2 + 1
+        const right = left + 1
+        let smallest = index
+
+        if (left < this.data.length && this.data[left] < this.data[smallest]) {
+          smallest = left
+        }
+
+        if (right < this.data.length && this.data[right] < this.data[smallest]) {
+          smallest = right
+        }
+
+        if (smallest === index) {
+          break
+        }
+
+        const temp = this.data[smallest]
+        this.data[smallest] = this.data[index]
+        this.data[index] = temp
+        index = smallest
+      }
+    }
+
+    return top
+  }
+}
+
+function maxEvents(events: number[][]): number {
+  events.sort((left, right) => left[0] - right[0])
+
+  const heap = new MinHeap()
+  const lastDay = Math.max(...events.map((event) => event[1]))
+  let index = 0
+  let attended = 0
+
+  for (let day = 1; day <= lastDay; day += 1) {
+    while (index < events.length && events[index][0] <= day) {
+      heap.push(events[index][1])
+      index += 1
+    }
+
+    while (heap.size() > 0 && heap.peek() < day) {
+      heap.pop()
+    }
+
+    if (heap.size() > 0) {
+      heap.pop()
+      attended += 1
+    }
+  }
+
+  return attended
+}`,
+        callout:
+          '过期判断用 end < day；结束日期等于今天的会议仍然可以参加，不能提前丢掉。',
+      },
+      {
+        id: 'maximum-number-of-events-that-can-be-attended-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在堆的排序键、过期判断和每日处理上。',
+        bullets: [
+          '易错点 1：按结束日期排序后直接遍历，不与天数对齐。',
+          '易错点 2：堆按开始日期排序。',
+          '易错点 3：过期判断写成小于等于。',
+          '易错点 4：一天参加了多个会议。',
+          '易错点 5：会议开始前就加入候选。',
+          '易错点 6：忘记把当天开始的会议全部加入。',
+          '易错点 7：把会议区间当成只包含结束日。',
+          '易错点 8：同一天有多个会议时没有选最早结束的。',
+          '延伸方向：区间调度、贪心和堆。',
+        ],
+      },
+    ],
+  },
 ];
