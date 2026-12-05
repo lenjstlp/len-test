@@ -134804,4 +134804,148 @@ UNION ALL
       },
     ],
   },
+  {
+    id: 'maximum-students-taking-exam',
+    label: '1349. LeetCode 1349. 参加考试的最大学生数',
+    difficulty: '困难',
+    description:
+      '在破损座位不能坐的前提下安排学生，任意两个学生不能相邻（含斜对角）。逐行用位掩码枚举本行安排，再与上一行做冲突检查。',
+    outcome:
+      '你能把行内和行间的相邻约束翻译成位运算，并用状态压缩 DP 逐行转移。',
+    sections: [
+      {
+        id: 'maximum-students-taking-exam-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个 m 行 n 列的字符矩阵 seats，井号表示座位损坏，点表示座位可用。要求学生坐在可用座位上，并且任意两个学生不能水平、垂直或斜对角相邻。要求最多能安排多少名学生。',
+        bullets: [
+          '井号座位不能坐人。',
+          '点座位可以坐人。',
+          '学生之间不能水平相邻。',
+          '学生之间不能垂直相邻。',
+          '学生之间不能斜对角相邻。',
+          '目标是人数最多。',
+          '可以有空座位。',
+          '行数和列数都不大。',
+          '每行的安排互相影响。',
+          '返回最多学生数。',
+        ],
+      },
+      {
+        id: 'maximum-students-taking-exam-model',
+        title: '逐行状态压缩',
+        summary:
+          '每一行的就座情况可以用一个二进制掩码表示，某位为一表示该列坐了人。行内不能有相邻的一，行与上一行之间对应列不能同时为一，也不能与上一行的左右相邻列同时为一。逐行枚举合法掩码，用上一行的最优值转移。',
+        bullets: [
+          '每行状态是一个位掩码。',
+          '位与可用座位掩码相容。',
+          '行内不能出现相邻的一。',
+          '相邻两行不能同列坐人。',
+          '相邻两行不能斜对角坐人。',
+          '状态转移取最大值。',
+          '人数等于掩码中一的个数。',
+          '最后一行的最大值就是答案。',
+        ],
+        callout:
+          '为什么斜对角也要检查？任意两个学生只要行差和列差都不超过一就视为相邻，因此上一行的掩码左移一位和右移一位都要参与冲突判断。',
+      },
+      {
+        id: 'maximum-students-taking-exam-solution',
+        title: '解法：位掩码动态规划',
+        summary:
+          '预处理每个掩码是否行内合法以及它包含多少位一。把每行可用座位转成掩码。dp 记录上一行取某个掩码时的最大人数，逐行枚举本行掩码，检查座位和上一行冲突后更新。',
+        bullets: [
+          '预处理行内合法性。',
+          '预处理每个掩码的一的个数。',
+          '把每行可用座位转成掩码。',
+          '初始状态零人。',
+          '逐行枚举本行掩码。',
+          '检查是否覆盖损坏座位。',
+          '检查与上一行的冲突。',
+          '用上一行最优值加本行人数。',
+          '返回最后一行最大值。',
+        ],
+        code: `function maxStudents(seats: string[]): number {
+  const rows = seats.length
+  const cols = seats[0].length
+  const size = 1 << cols
+  const valid = new Array<boolean>(size).fill(true)
+  const bitCount = new Array<number>(size).fill(0)
+
+  for (let mask = 0; mask < size; mask += 1) {
+    bitCount[mask] = bitCount[mask >> 1] + (mask & 1)
+
+    if ((mask & (mask << 1)) !== 0) {
+      valid[mask] = false
+    }
+  }
+
+  const rowMasks: number[] = []
+
+  for (let row = 0; row < rows; row += 1) {
+    let mask = 0
+
+    for (let col = 0; col < cols; col += 1) {
+      if (seats[row][col] === '.') {
+        mask |= 1 << col
+      }
+    }
+
+    rowMasks.push(mask)
+  }
+
+  let dp = new Array<number>(size).fill(-Infinity)
+  dp[0] = 0
+
+  for (let row = 0; row < rows; row += 1) {
+    const next = new Array<number>(size).fill(-Infinity)
+
+    for (let prev = 0; prev < size; prev += 1) {
+      if (dp[prev] < 0) {
+        continue
+      }
+
+      for (let mask = 0; mask < size; mask += 1) {
+        if (!valid[mask]) {
+          continue
+        }
+
+        if ((mask & ~rowMasks[row]) !== 0) {
+          continue
+        }
+
+        if ((mask & (prev | (prev << 1) | (prev >> 1))) !== 0) {
+          continue
+        }
+
+        next[mask] = Math.max(next[mask], dp[prev] + bitCount[mask])
+      }
+    }
+
+    dp = next
+  }
+
+  return Math.max(...dp)
+}`,
+        callout:
+          '判断损坏座位用 mask & ~available 非零；取反会产生高位的一，但本行掩码只覆盖有效列，因此不会误判。',
+      },
+      {
+        id: 'maximum-students-taking-exam-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在相邻规则、掩码冲突和状态定义上。',
+        bullets: [
+          '易错点 1：只检查水平相邻，漏掉垂直和斜对角。',
+          '易错点 2：允许学生坐在损坏座位上。',
+          '易错点 3：检查与上一行冲突时漏掉左移或右移。',
+          '易错点 4：状态转移取了最小值。',
+          '易错点 5：人数统计用了掩码本身而不是位数。',
+          '易错点 6：初始状态没有覆盖全零掩码。',
+          '易错点 7：DP 状态只记录人数，丢失上一行掩码。',
+          '易错点 8：答案只取最后一行某个固定掩码，而不是全局最大值。',
+          '延伸方向：状态压缩 DP、位运算冲突检查和棋盘类问题。',
+        ],
+      },
+    ],
+  },
 ];
