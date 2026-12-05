@@ -135133,4 +135133,108 @@ ORDER BY s.id;`,
       },
     ],
   },
+  {
+    id: 'product-of-the-last-k-numbers',
+    label: '1352. LeetCode 1352. 最后 K 个数的乘积',
+    difficulty: '中等',
+    description:
+      '支持追加数字和查询末尾 k 个数的乘积。用前缀乘积数组，遇到零就清空重置，查询时用两个前缀值相除。',
+    outcome: '你能用前缀乘积把查询降到常数时间，并正确处理零导致的前缀断裂。',
+    sections: [
+      {
+        id: 'product-of-the-last-k-numbers-summary',
+        title: '题目在问什么',
+        summary:
+          '需要实现一个数据结构，支持两种操作。add 在序列末尾追加一个非负整数；getProduct 返回最后 k 个数的乘积。题目保证查询结果和任何前缀乘积都在三十二位整数范围内。',
+        bullets: [
+          '只支持追加，不支持删除。',
+          '追加的数字非负。',
+          '查询的是最后 k 个数。',
+          'k 不超过当前长度。',
+          '没有删除操作。',
+          '数字可能为零。',
+          '乘积保证在整数范围内。',
+          '多次查询需要高效。',
+          '追加次数可能很多。',
+          '查询结果按整数返回。',
+        ],
+      },
+      {
+        id: 'product-of-the-last-k-numbers-model',
+        title: '前缀乘积加零重置',
+        summary:
+          '维护前缀乘积数组，数组第一项为一，之后每项是前一项乘新数字。若查询范围里没有零，最后 k 个数的乘积等于最后一个前缀值除以倒数第 k 加一个前缀值。遇到零时后面的乘积全部变成零，所以直接把前缀数组重置为一，相当于从零之后重新开始。',
+        bullets: [
+          '前缀数组第一项为一。',
+          '追加非零数字就乘进前缀。',
+          '遇到零清空前缀并重置为一。',
+          '查询 k 大于等于长度说明跨越了零。',
+          '跨越零直接返回零。',
+          '否则两个前缀值相除。',
+          '除法正好消去前面的乘积。',
+          '查询是常数时间。',
+        ],
+        callout:
+          '为什么遇到零要重建前缀？零会让之后所有前缀乘积都变成零，无法再用相除恢复任意区间的乘积；重置为一相当于把零之前的历史全部丢弃，之后的查询自然只关心零之后的数字。',
+      },
+      {
+        id: 'product-of-the-last-k-numbers-solution',
+        title: '解法：前缀乘积数组',
+        summary:
+          '前缀数组初始只有哨兵一。add 零时把数组重置为一，add 非零时把新乘积累加进去。getProduct 先判断 k 是否越过零的边界，是就返回零，否则用最后一项除以倒数第 k 加一项。',
+        bullets: [
+          '前缀数组初始为一。',
+          'add 零时重置数组。',
+          'add 非零时追加新乘积。',
+          '查询先判断 k 是否不小于数组长度。',
+          '是则返回零。',
+          '否则取最后一个前缀值。',
+          '除以倒数第 k 加一个前缀值。',
+          '返回整除结果。',
+        ],
+        code: `class ProductOfNumbers {
+  private prefix: number[] = [1]
+
+  add(num: number): void {
+    if (num === 0) {
+      this.prefix = [1]
+      return
+    }
+
+    const last = this.prefix[this.prefix.length - 1]
+    this.prefix.push(last * num)
+  }
+
+  getProduct(k: number): number {
+    if (k >= this.prefix.length) {
+      return 0
+    }
+
+    const last = this.prefix[this.prefix.length - 1]
+    const before = this.prefix[this.prefix.length - 1 - k]
+
+    return last / before
+  }
+}`,
+        callout:
+          '判断条件写成 k >= prefix.length 而不是 k > prefix.length，因为数组第一项是哨兵一，实际数字个数是长度减一。',
+      },
+      {
+        id: 'product-of-the-last-k-numbers-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在零的处理、前缀下标和查询边界上。',
+        bullets: [
+          '易错点 1：遇到零后没有重置，查询结果错误。',
+          '易错点 2：前缀数组没有哨兵一。',
+          '易错点 3：查询时两个前缀下标写反。',
+          '易错点 4：k 等于长度时没有返回零。',
+          '易错点 5：把零当普通数字乘进去。',
+          '易错点 6：用区间乘积逐个相乘导致超时。',
+          '易错点 7：该用除法却继续乘前缀。',
+          '易错点 8：除法顺序写反。',
+          '延伸方向：前缀乘积、设计类数据结构和零的特殊处理。',
+        ],
+      },
+    ],
+  },
 ];
