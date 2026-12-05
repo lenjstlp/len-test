@@ -135911,4 +135911,100 @@ AND COUNT(*) < (
       },
     ],
   },
+  {
+    id: 'number-of-substrings-containing-all-three-characters',
+    label: '1358. LeetCode 1358. 包含所有三种字符的子字符串数目',
+    difficulty: '中等',
+    description:
+      '统计至少包含 a、b、c 各一次的子字符串个数。记录三种字符最近出现的位置，每到一个右端点，以最早位置为界统计新增的左端点。',
+    outcome: '你能用「最近三次出现」把子串计数压缩成一次线性扫描。',
+    sections: [
+      {
+        id: 'number-of-substrings-containing-all-three-characters-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个只包含字符 a、b、c 的字符串 s。要求统计有多少个连续子字符串同时包含这三种字符至少各一次。',
+        bullets: [
+          '字符串只含 a、b、c。',
+          '子字符串必须连续。',
+          '三种字符都要至少出现一次。',
+          '统计满足条件的子串个数。',
+          '子串可以重叠。',
+          '子串长度至少为三。',
+          '字符顺序不重要。',
+          '计数可能很大。',
+          '返回整数。',
+          '只统计非空子串。',
+        ],
+      },
+      {
+        id: 'number-of-substrings-containing-all-three-characters-model',
+        title: '固定右端点统计左端点',
+        summary:
+          '固定子串的右端点 r，想找所有合法的左端点。三种字符各自的最后一次出现位置中，最小的那个记为 earliest；任何左端点小于等于 earliest 的子串都一定包含三种字符，更大的左端点会漏掉某种字符。因此每个右端点新增 earliest 加一个合法子串。',
+        bullets: [
+          '固定右端点统计左端点。',
+          '记录三种字符最近出现的位置。',
+          '三者都出现过才可能合法。',
+          '最早位置决定合法左端点上限。',
+          '左端点从零到最早位置都合法。',
+          '每个右端点累加数量。',
+          '扫描一次即可完成。',
+          '不需要枚举所有子串。',
+        ],
+        callout:
+          '为什么取三种字符最近位置的最小值？左端点必须不晚于每种字符的最近出现位置，否则就会漏掉那种字符；三个上界取交集，就是三个位置里的最小值。',
+      },
+      {
+        id: 'number-of-substrings-containing-all-three-characters-solution',
+        title: '解法：最近位置扫描',
+        summary:
+          '用一个长度三的数组记录 a、b、c 最近出现的下标，初始都是负一。遍历右端点时更新当前字符的位置，取三个位置的最小值；最小值非负就把它加一累加到答案。',
+        bullets: [
+          '最近位置数组初始为负一。',
+          '遍历右端点。',
+          '更新当前字符的最近位置。',
+          '取三个位置的最小值。',
+          '最小值非负就累加它加一。',
+          '继续右移。',
+          '返回累计数量。',
+          '时间与字符串长度成正比。',
+        ],
+        code: `function numberOfSubstrings(s: string): number {
+  const last = [-1, -1, -1]
+  let count = 0
+
+  for (let right = 0; right < s.length; right += 1) {
+    last[s.charCodeAt(right) - 97] = right
+
+    const earliest = Math.min(last[0], last[1], last[2])
+
+    if (earliest >= 0) {
+      count += earliest + 1
+    }
+  }
+
+  return count
+}`,
+        callout:
+          '负一表示这种字符还没出现过；三者中只要有一个是负一，就不存在合法左端点，直接跳过累加。',
+      },
+      {
+        id: 'number-of-substrings-containing-all-three-characters-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在极值方向、累加边界和子串语义上。',
+        bullets: [
+          '易错点 1：取最近位置的最大值而不是最小值。',
+          '易错点 2：累加时忘记加一。',
+          '易错点 3：三种字符都出现前就开始累加。',
+          '易错点 4：字符到数组下标的映射写错。',
+          '易错点 5：枚举所有子串，复杂度平方级。',
+          '易错点 6：把连续子串当成子序列。',
+          '易错点 7：统计的是字符种数而不是子串个数。',
+          '易错点 8：答案用三十二位整数存储导致溢出。',
+          '延伸方向：滑动窗口、子数组计数和最近位置技巧。',
+        ],
+      },
+    ],
+  },
 ];
