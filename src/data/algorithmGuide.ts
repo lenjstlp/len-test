@@ -135692,4 +135692,105 @@ AND COUNT(*) < (
       },
     ],
   },
+  {
+    id: 'sort-integers-by-the-number-of-1-bits',
+    label: '1356. LeetCode 1356. 根据数字二进制下 1 的数目排序',
+    difficulty: '简单',
+    description:
+      '按二进制中一的个数升序排序，个数相同再按数值升序。统计每个数的位数后多关键字排序即可。',
+    outcome: '你能把位计数和多关键字排序组合起来，并保持相等元素的相对顺序。',
+    sections: [
+      {
+        id: 'sort-integers-by-the-number-of-1-bits-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个正整数数组 arr。要求按照每个数字二进制表示中一的个数从少到多排序；一的个数相同时，按数字本身从小到大排序。返回排序后的数组。',
+        bullets: [
+          '输入是正整数数组。',
+          '按二进制一的个数升序。',
+          '个数相同按数值升序。',
+          '返回新数组。',
+          '元素范围不大。',
+          '数值可能相同。',
+          '一的个数可能相同。',
+          '排序结果唯一确定。',
+          '不需要修改二进制表示。',
+          '数组长度至少为一。',
+        ],
+      },
+      {
+        id: 'sort-integers-by-the-number-of-1-bits-model',
+        title: '两个关键字的比较器',
+        summary:
+          '排序的比较函数先比较两个数的一的个数，个数不同就按个数升序；个数相同再比较数值。一的个数可以每次现算，也可以提前算好映射，规模小直接现算就够。',
+        bullets: [
+          '比较函数有两个关键字。',
+          '第一关键字是一的个数。',
+          '第二关键字是数值。',
+          '计数用移位加与一。',
+          '个数相同才比较数值。',
+          '返回升序结果。',
+          '不修改原数组。',
+          '复杂度由排序主导。',
+        ],
+        callout:
+          '为什么第二关键字是数值而不是原下标？题目明确要求一的个数相同时按数字大小排序；如果写成原下标，就会得到与题目不同的顺序。',
+      },
+      {
+        id: 'sort-integers-by-the-number-of-1-bits-solution',
+        title: '解法：位计数加排序',
+        summary:
+          '复制一份数组，写一个统计一的个数的函数，用比较函数先比个数、再比数值，排序后返回。',
+        bullets: [
+          '复制数组避免修改原数组。',
+          '写一个统计一的个数的函数。',
+          '比较函数先比个数。',
+          '个数不同返回差值。',
+          '个数相同返回数值差。',
+          '排序后返回。',
+          '不需要额外映射。',
+          '结果保持升序。',
+        ],
+        code: `function sortByBits(arr: number[]): number[] {
+  const countBits = (value: number): number => {
+    let count = 0
+    let current = value
+
+    while (current > 0) {
+      count += current & 1
+      current >>= 1
+    }
+
+    return count
+  }
+
+  return arr
+    .slice()
+    .sort((left, right) => {
+      const difference = countBits(left) - countBits(right)
+
+      return difference !== 0 ? difference : left - right
+    })
+}`,
+        callout:
+          '时间复杂度大致是排序乘上位计数，数值最大一万，位计数最多十几步，常数很小，不需要额外优化。',
+      },
+      {
+        id: 'sort-integers-by-the-number-of-1-bits-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在比较关键字、位计数和返回值上。',
+        bullets: [
+          '易错点 1：按数值排序而不是按一的个数。',
+          '易错点 2：个数相同时按数值降序。',
+          '易错点 3：把零也计入一的个数。',
+          '易错点 4：位计数循环条件写成大于等于零，死循环。',
+          '易错点 5：用字符串长度代替一的个数。',
+          '易错点 6：比较函数返回布尔值。',
+          '易错点 7：对负数做位计数。',
+          '易错点 8：忘记处理个数相同的第二关键字。',
+          '延伸方向：位运算、排序比较器和计数排序。',
+        ],
+      },
+    ],
+  },
 ];
