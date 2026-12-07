@@ -136555,4 +136555,95 @@ AND COUNT(*) < (
       },
     ],
   },
+  {
+    id: 'number-of-trusted-contacts-of-a-customer',
+    label: '1364. LeetCode 1364. 顾客的可信联系人数量',
+    difficulty: '中等',
+    description:
+      '对每张发票统计下单顾客的联系人总数，以及其中邮箱不属于任何顾客的可信联系人数。两次左连接后分组计数即可。',
+    outcome:
+      '你能把「联系人」和「可信联系人」写成两个不同的计数条件，并避免空连接行被误计。',
+    sections: [
+      {
+        id: 'number-of-trusted-contacts-of-a-customer-summary',
+        title: '题目在问什么',
+        summary:
+          '有三张表。Customers 记录顾客编号、姓名和邮箱；Contacts 记录顾客编号和联系人邮箱；Invoices 记录发票编号、金额和顾客编号。要求对每张发票输出发票编号、金额、该顾客的联系人总数，以及其中可信联系人的数量。可信联系人指邮箱不在 Customers 表中的联系人。',
+        bullets: [
+          'Customers 表有顾客邮箱。',
+          'Contacts 表记录顾客的联系人。',
+          'Invoices 表记录发票和顾客。',
+          '每张发票对应一位顾客。',
+          '联系人总数统计该顾客的联系人行。',
+          '可信联系人的邮箱不在顾客表中。',
+          '输出发票编号和金额。',
+          '还输出两个联系人计数。',
+          '顾客可能没有联系人。',
+          '结果按发票编号升序。',
+        ],
+      },
+      {
+        id: 'number-of-trusted-contacts-of-a-customer-model',
+        title: '两次左连接加分组计数',
+        summary:
+          '发票连接联系人得到每张发票对应的联系人行，再连接顾客表判断联系人邮箱是否已经是顾客邮箱。联系人总数统计连接上的联系人行；可信联系人数统计邮箱匹配不到顾客的那些行。没有联系人时两个计数都是零。',
+        bullets: [
+          '发票左连接联系人。',
+          '联系人再左连接顾客。',
+          '联系人计数统计非空邮箱。',
+          '可信计数统计匹配不到顾客的行。',
+          '用 COUNT 而不是 SUM 避免空值干扰。',
+          '按发票分组。',
+          '金额也参与分组。',
+          '按发票编号排序。',
+        ],
+        callout:
+          '为什么用左连接发票到联系人？顾客可能没有任何联系人，这时也要输出这张发票，两个计数为零；内连接会把这类发票直接丢掉。',
+      },
+      {
+        id: 'number-of-trusted-contacts-of-a-customer-solution',
+        title: '解法：两个计数相减',
+        summary:
+          'Invoices 左连接 Contacts，再左连接 Customers。按发票编号和金额分组，联系人总数统计联系人邮箱，能匹配到顾客邮箱的数量单独计数，两者相减就是可信联系人数。最后按发票编号排序。',
+        bullets: [
+          'Invoices 左连接 Contacts。',
+          '再左连接 Customers。',
+          '按发票编号和金额分组。',
+          '计数联系人行。',
+          '计数匹配到顾客的行。',
+          '两者相减得到可信数。',
+          '按发票编号排序。',
+          '输出四列。',
+        ],
+        code: `SELECT
+  i.invoice_id,
+  i.price,
+  COUNT(c.contact_email) AS contacts_cnt,
+  COUNT(c.contact_email) - COUNT(cu.customer_id) AS trusted_contacts_cnt
+FROM Invoices AS i
+LEFT JOIN Contacts AS c ON i.user_id = c.user_id
+LEFT JOIN Customers AS cu ON c.contact_email = cu.email
+GROUP BY i.invoice_id, i.price
+ORDER BY i.invoice_id;`,
+        callout:
+          '可信联系人定义为邮箱不在顾客表里，所以用联系人总数减去能匹配到顾客邮箱的数量；两者都用 COUNT，空值自动不计数。',
+      },
+      {
+        id: 'number-of-trusted-contacts-of-a-customer-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在连接方式、可信定义和分组列上。',
+        bullets: [
+          '易错点 1：用内连接，没有联系人的发票被丢掉。',
+          '易错点 2：把可信定义写反，统计成了顾客邮箱。',
+          '易错点 3：COUNT 星号把空连接行算成一个联系人。',
+          '易错点 4：忘记按金额分组导致报错。',
+          '易错点 5：连接条件用错列。',
+          '易错点 6：没有处理顾客可能没有联系人的情况。',
+          '易错点 7：输出列顺序不符。',
+          '易错点 8：按金额排序而不是发票编号。',
+          '延伸方向：多表左连接、条件计数和反连接。',
+        ],
+      },
+    ],
+  },
 ];
