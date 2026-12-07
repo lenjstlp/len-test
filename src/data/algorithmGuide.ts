@@ -136098,4 +136098,92 @@ AND COUNT(*) < (
       },
     ],
   },
+  {
+    id: 'number-of-days-between-two-dates',
+    label: '1360. LeetCode 1360. 日期之间隔几天',
+    difficulty: '简单',
+    description:
+      '把两个 YYYY-MM-DD 日期转成时间戳，相减后除以一天的毫秒数。闰年和月份天数由日期库处理。',
+    outcome: '你能用统一的时间基准计算日期差，避免手写闰年规则。',
+    sections: [
+      {
+        id: 'number-of-days-between-two-dates-summary',
+        title: '题目在问什么',
+        summary:
+          '给定两个格式为 YYYY-MM-DD 的日期字符串。要求返回它们之间相差的天数，结果取绝对值，不考虑时区差异。',
+        bullets: [
+          '日期格式固定为年-月-日。',
+          '年份范围不大。',
+          '需要返回相差的天数。',
+          '结果取绝对值。',
+          '日期先后顺序不定。',
+          '可能跨年。',
+          '可能跨闰年。',
+          '不需要考虑时区。',
+          '返回整数。',
+          '两个日期都是合法日期。',
+        ],
+      },
+      {
+        id: 'number-of-days-between-two-dates-model',
+        title: '转成统一时间基准',
+        summary:
+          '把每个日期换算成从某个固定基准开始的天数，两个天数相减再取绝对值就是答案。用 UTC 时间构造可以避免本地时区和夏令时影响，因为 UTC 没有夏令时，每天固定八万六千四百秒。',
+        bullets: [
+          '日期转成统一时间基准。',
+          '用 UTC 构造时间戳。',
+          '月份需要减一。',
+          '两个时间戳相减。',
+          '除以一天的毫秒数。',
+          '取绝对值。',
+          '闰年由日期库自动处理。',
+          '不需要手写月份表。',
+        ],
+        callout:
+          '为什么用 UTC 而不是本地时间？本地时间可能受夏令时影响，某一天不是二十四小时；UTC 每天长度固定，相减再除以一天不会出现小数偏差。',
+      },
+      {
+        id: 'number-of-days-between-two-dates-solution',
+        title: '解法：UTC 时间戳相减',
+        summary:
+          '写一个解析函数，按连字符拆分年月日并转成数字，用 UTC 构造毫秒时间戳。两个时间戳相减后取绝对值，再除以一天的毫秒数返回。',
+        bullets: [
+          '写一个解析函数。',
+          '按连字符拆分年月日。',
+          '转成数字。',
+          '用 UTC 构造毫秒时间戳。',
+          '两个时间戳相减。',
+          '取绝对值。',
+          '除以一天的毫秒数。',
+          '返回天数。',
+        ],
+        code: `function daysBetweenDates(date1: string, date2: string): number {
+  const toTime = (date: string): number => {
+    const [year, month, day] = date.split('-').map(Number)
+    return Date.UTC(year, month - 1, day)
+  }
+
+  return Math.abs(toTime(date1) - toTime(date2)) / (24 * 60 * 60 * 1000)
+}`,
+        callout:
+          '月份在 Date.UTC 里从零开始，所以解析出的月份要减一；日期本身不用调整，UTC 会正确处理月末和闰年。',
+      },
+      {
+        id: 'number-of-days-between-two-dates-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在月份偏移、时区和单位换算上。',
+        bullets: [
+          '易错点 1：月份忘记减一。',
+          '易错点 2：用本地时间导致夏令时偏差。',
+          '易错点 3：忘记取绝对值。',
+          '易错点 4：除以小时而不是一天。',
+          '易错点 5：毫秒数记错。',
+          '易错点 6：手写月份天数时漏掉闰年。',
+          '易错点 7：字符串拆分后没有转成数字。',
+          '易错点 8：日期顺序不同时返回负数。',
+          '延伸方向：日期计算、时间戳和闰年规则。',
+        ],
+      },
+    ],
+  },
 ];
