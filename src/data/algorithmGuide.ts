@@ -136425,4 +136425,134 @@ AND COUNT(*) < (
       },
     ],
   },
+  {
+    id: 'largest-multiple-of-three',
+    label: '1363. LeetCode 1363. 形成三的最大倍数',
+    difficulty: '困难',
+    description:
+      '用给定数字拼出能被三整除的最大数。先看数字和模三的余数，再按规则删掉最少的数字，最后降序拼接。',
+    outcome: '你能用取模分类讨论删除策略，并处理全零和无可删数字的边界。',
+    sections: [
+      {
+        id: 'largest-multiple-of-three-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个整数数组 digits。要求从中选出若干数字，按任意顺序拼接成一个能被三整除的正整数，并使这个数尽可能大。允许不使用全部数字；无法组成合法的非空数时返回空字符串。',
+        bullets: [
+          '数字范围是零到九。',
+          '可以选择部分数字。',
+          '拼接顺序可以任意。',
+          '结果必须能被三整除。',
+          '要求数值最大。',
+          '允许全零组合。',
+          '无法组成时返回空字符串。',
+          '数字可以重复使用。',
+          '每个数字最多使用原数组中的次数。',
+          '结果以字符串返回。',
+        ],
+      },
+      {
+        id: 'largest-multiple-of-three-model',
+        title: '按数字和模三删除',
+        summary:
+          '一个数能被三整除，当且仅当各位数字之和能被三整除。先算所有数字之和：余数为零就全用；余数为一就删掉最小的一个余数一的数字，或删掉最小的两个余数二的数字；余数为二时对称处理。删完后把数字降序拼接，越大的数字放前面数值越大。',
+        bullets: [
+          '整除条件看数字和。',
+          '统计每个数字出现次数。',
+          '余数为零直接全用。',
+          '余数为一有两种删法。',
+          '余数为二也有两种删法。',
+          '优先删位数少且数值小的。',
+          '删除后按降序拼接。',
+          '全是零时返回一个零。',
+        ],
+        callout:
+          '为什么删最小的数字？删掉的数字越少、数值越小，剩下的数就越大；在两种删除方案之间优先尝试删一个的方案，只有它不可行时才删两个。',
+      },
+      {
+        id: 'largest-multiple-of-three-solution',
+        title: '解法：频次统计加分类删除',
+        summary:
+          '统计零到九的频次和数字总和。根据总和模三的结果，按余数从小到大删除一个或两个数字；删除失败直接返回空串。最后从九到零按频次拼接，并处理全零的情况。',
+        bullets: [
+          '统计数字频次和总和。',
+          '按总和对三取余。',
+          '写一个按余数删除若干位的小函数。',
+          '余数为一先删一个余数一的数字。',
+          '否则删两个余数二的数字。',
+          '删除失败返回空串。',
+          '从九到零按频次拼接。',
+          '处理前导零和空串。',
+        ],
+        code: `function largestMultipleOfThree(digits: number[]): string {
+  const counts = new Array<number>(10).fill(0)
+  let total = 0
+
+  for (const digit of digits) {
+    counts[digit] += 1
+    total += digit
+  }
+
+  const removeDigits = (remainder: number, count: number): boolean => {
+    let remaining = count
+
+    for (let digit = remainder; digit <= 9 && remaining > 0; digit += 3) {
+      while (counts[digit] > 0 && remaining > 0) {
+        counts[digit] -= 1
+        remaining -= 1
+      }
+    }
+
+    return remaining === 0
+  }
+
+  const remainder = total % 3
+
+  if (remainder === 1) {
+    if (!removeDigits(1, 1) && !removeDigits(2, 2)) {
+      return ''
+    }
+  } else if (remainder === 2) {
+    if (!removeDigits(2, 1) && !removeDigits(1, 2)) {
+      return ''
+    }
+  }
+
+  let result = ''
+
+  for (let digit = 9; digit >= 0; digit -= 1) {
+    result += String(digit).repeat(counts[digit])
+  }
+
+  if (result === '') {
+    return ''
+  }
+
+  if (result[0] === '0') {
+    return '0'
+  }
+
+  return result
+}`,
+        callout:
+          '如果拼接结果以零开头，说明剩下的数字全是零，应返回单个零；如果结果为空，说明没有可用的非空组合，返回空字符串。',
+      },
+      {
+        id: 'largest-multiple-of-three-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在删除策略、排序方向和边界处理上。',
+        bullets: [
+          '易错点 1：数字和能整除三却不按降序拼接。',
+          '易错点 2：删除数字时选了较大的那个。',
+          '易错点 3：只尝试一种删除方案。',
+          '易错点 4：删除失败后仍拼接出了不合法的数。',
+          '易错点 5：全零时返回了多个零。',
+          '易错点 6：频次统计错误。',
+          '易错点 7：返回数字而不是字符串，导致大数精度丢失。',
+          '易错点 8：把可以不用全部数字当成必须全用。',
+          '延伸方向：取模分类、贪心删除和字符串构造。',
+        ],
+      },
+    ],
+  },
 ];
