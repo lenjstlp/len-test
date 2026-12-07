@@ -137092,4 +137092,108 @@ ORDER BY i.invoice_id;`,
       },
     ],
   },
+  {
+    id: 'get-the-second-most-recent-activity',
+    label: '1369. LeetCode 1369. 获取最近第二次的活动',
+    difficulty: '困难',
+    description:
+      '每个用户取按开始日期倒序的第二条活动；只有一个活动的用户直接取唯一一条。用窗口函数编号后过滤。',
+    outcome:
+      '你能用窗口函数同时得到行号和组内总数，从而统一处理「第二条」和「仅一条」两种情形。',
+    sections: [
+      {
+        id: 'get-the-second-most-recent-activity-summary',
+        title: '题目在问什么',
+        summary:
+          'UserActivity 表记录用户名、活动名称、开始日期和结束日期。要求对每个用户找出最近第二次的活动；如果该用户只有一条活动记录，就直接返回这一条。结果包含用户名、活动名称、开始日期和结束日期。',
+        bullets: [
+          '每个用户可以有多条活动。',
+          '活动按开始日期区分先后。',
+          '需要最近第二次的活动。',
+          '开始日期最新的算最近一次。',
+          '只有一条记录时返回该条。',
+          '输出四个字段。',
+          '用户名相同视为同一用户。',
+          '结束日期也要输出。',
+          '结果按用户名升序。',
+          '不需要其他统计列。',
+        ],
+      },
+      {
+        id: 'get-the-second-most-recent-activity-model',
+        title: '行号加组内总数',
+        summary:
+          '用窗口函数按用户名分区、按开始日期降序排序，给每条记录编号：最近一条编号一，第二条编号二。同时用窗口函数统计每个用户的总记录数。最后保留编号为二的行；对于总数为一时，保留编号为一的行。这样一条查询就覆盖两种情形。',
+        bullets: [
+          '按用户名分区。',
+          '开始日期降序排序。',
+          '行号一表示最近一次。',
+          '行号二表示最近第二次。',
+          '组内总数用窗口计数。',
+          '编号二直接保留。',
+          '总数为一的保留唯一行。',
+          '按用户名排序输出。',
+        ],
+        callout:
+          '为什么不能简单取每组第二行？只有一个活动的用户根本没有第二行，会被整体漏掉；同时统计组内总数才能把这种情况补回来。',
+      },
+      {
+        id: 'get-the-second-most-recent-activity-solution',
+        title: '解法：窗口函数后过滤',
+        summary:
+          '在子查询里用 ROW_NUMBER 按用户名分区、开始日期降序编号，同时用 COUNT 统计组内总数。外层保留编号为二的行，或者编号为一且总数为一的用户，最后按用户名升序输出四个字段。',
+        bullets: [
+          '用子查询加窗口函数。',
+          'ROW_NUMBER 按开始日期降序。',
+          'COUNT 求组内总数。',
+          '外层过滤编号二。',
+          '或者编号一且总数一。',
+          '选择需要的四列。',
+          '按用户名升序。',
+          '返回结果。',
+        ],
+        code: `SELECT
+  username,
+  activity,
+  startDate,
+  endDate
+FROM (
+  SELECT
+    username,
+    activity,
+    startDate,
+    endDate,
+    ROW_NUMBER() OVER (
+      PARTITION BY username
+      ORDER BY startDate DESC
+    ) AS row_number_in_user,
+    COUNT(*) OVER (
+      PARTITION BY username
+    ) AS activity_count
+  FROM UserActivity
+) AS ranked
+WHERE row_number_in_user = 2
+   OR (row_number_in_user = 1 AND activity_count = 1)
+ORDER BY username;`,
+        callout:
+          'ROW_NUMBER 不会把并列的开始日期编成同一个号；如果担心同一天多条，可以再按结束日期或活动名称补充排序，保证结果稳定。',
+      },
+      {
+        id: 'get-the-second-most-recent-activity-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在编号方式、单条用户和分区键上。',
+        bullets: [
+          '易错点 1：只过滤编号二，单活动用户被漏掉。',
+          '易错点 2：按开始日期升序编号，取到了最旧的活动。',
+          '易错点 3：用 RANK 代替 ROW_NUMBER，并列时跳号。',
+          '易错点 4：分区键用了活动而不是用户名。',
+          '易错点 5：外层没有重新选择四列。',
+          '易错点 6：总数统计写成了全局计数。',
+          '易错点 7：忘记按用户名排序。',
+          '易错点 8：把结束日期当成排序依据。',
+          '延伸方向：窗口函数、分组排名和边界补齐。',
+        ],
+      },
+    ],
+  },
 ];
