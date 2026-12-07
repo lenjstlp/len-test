@@ -136970,4 +136970,126 @@ ORDER BY i.invoice_id;`,
       },
     ],
   },
+  {
+    id: 'minimum-cost-to-make-at-least-one-valid-path-in-a-grid',
+    label: '1368. LeetCode 1368. 使网格图至少有一条有效路径的最小代价',
+    difficulty: '困难',
+    description:
+      '每个格子有指向，沿箭头走免费，改箭头花费一。把格子看作节点，边权只有零和一，用 0-1 BFS 求最短路。',
+    outcome: '你能把「修改方向」建模成边权，并用双端队列实现 0-1 BFS。',
+    sections: [
+      {
+        id: 'minimum-cost-to-make-at-least-one-valid-path-in-a-grid-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个 m 行 n 列的网格，每个格子有一个方向：一表示向右，二表示向左，三表示向下，四表示向上。从左上角出发，沿着箭头走不花钱；每修改一个格子的箭头方向花费一。要求用最小代价到达右下角。',
+        bullets: [
+          '网格每个格子都有方向。',
+          '一表示向右。',
+          '二表示向左。',
+          '三表示向下。',
+          '四表示向上。',
+          '沿着当前箭头走代价为零。',
+          '修改方向走另一步代价为一。',
+          '起点是左上角。',
+          '终点是右下角。',
+          '返回最小总代价。',
+        ],
+      },
+      {
+        id: 'minimum-cost-to-make-at-least-one-valid-path-in-a-grid-model',
+        title: '边权只有零和一',
+        summary:
+          '把每个格子看成图节点，四个方向都是潜在边。如果走的方向和格子箭头一致，边权为零；否则边权为一。图里只有零和一两种边权，用双端队列做 0-1 BFS：零权边放到队首，一权边放到队尾，第一次出队时距离就是最短。',
+        bullets: [
+          '格子是图节点。',
+          '四个方向是潜在边。',
+          '与箭头一致边权为零。',
+          '不一致边权为一。',
+          '零权边放队首。',
+          '一权边放队尾。',
+          '每个节点距离只更新更小值。',
+          '到达终点即最短。',
+        ],
+        callout:
+          '为什么不用普通 BFS？普通 BFS 假设所有边权相同；这里存在零权边，必须用 0-1 BFS 或 Dijkstra 才能保证第一次取出的距离最小。',
+      },
+      {
+        id: 'minimum-cost-to-make-at-least-one-valid-path-in-a-grid-solution',
+        title: '解法：双端队列最短路',
+        summary:
+          '建距离矩阵并初始化为无穷大，起点距离为零，双端队列放入起点。每次弹出队首格子，枚举四个方向，按方向是否与箭头一致计算代价，更优就更新距离并决定放到队首还是队尾。',
+        bullets: [
+          '建距离矩阵并初始化为无穷大。',
+          '起点距离为零。',
+          '双端队列放入起点。',
+          '弹出队首格子。',
+          '枚举四个方向。',
+          '越界的跳过。',
+          '根据方向是否一致计算代价。',
+          '更优就更新距离。',
+          '零权放队首，一权放队尾。',
+          '返回终点距离。',
+        ],
+        code: `function minCost(grid: number[][]): number {
+  const rows = grid.length
+  const cols = grid[0].length
+  const distance = Array.from({ length: rows }, () =>
+    new Array<number>(cols).fill(Infinity),
+  )
+  distance[0][0] = 0
+
+  const rowDelta = [0, 0, 0, 1, -1]
+  const colDelta = [0, 1, -1, 0, 0]
+  const deque: Array<[number, number]> = [[0, 0]]
+
+  while (deque.length > 0) {
+    const [row, col] = deque.shift()!
+    const current = distance[row][col]
+
+    for (let direction = 1; direction <= 4; direction += 1) {
+      const nextRow = row + rowDelta[direction]
+      const nextCol = col + colDelta[direction]
+
+      if (nextRow < 0 || nextRow >= rows || nextCol < 0 || nextCol >= cols) {
+        continue
+      }
+
+      const cost = grid[row][col] === direction ? 0 : 1
+
+      if (current + cost < distance[nextRow][nextCol]) {
+        distance[nextRow][nextCol] = current + cost
+
+        if (cost === 0) {
+          deque.unshift([nextRow, nextCol])
+        } else {
+          deque.push([nextRow, nextCol])
+        }
+      }
+    }
+  }
+
+  return distance[rows - 1][cols - 1]
+}`,
+        callout:
+          '方向编号与坐标增量一一对应：一对应列加一，二对应列减一，三对应行加一，四对应行减一；不要把三和四写反。',
+      },
+      {
+        id: 'minimum-cost-to-make-at-least-one-valid-path-in-a-grid-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在队列选择、代价判断和方向映射上。',
+        bullets: [
+          '易错点 1：用普通队列，零权边导致顺序错误。',
+          '易错点 2：把与箭头一致的边代价算成一。',
+          '易错点 3：方向编号和行列增量对应错。',
+          '易错点 4：越界判断缺失。',
+          '易错点 5：距离更新没有取更小值。',
+          '易错点 6：零权边放到队尾。',
+          '易错点 7：起点距离没有初始化为零。',
+          '易错点 8：返回的是步数而不是代价。',
+          '延伸方向：0-1 BFS、最短路和网格图建模。',
+        ],
+      },
+    ],
+  },
 ];
