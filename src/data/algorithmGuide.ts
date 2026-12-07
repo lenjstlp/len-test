@@ -136741,4 +136741,459 @@ ORDER BY i.invoice_id;`,
       },
     ],
   },
+  {
+    id: 'rank-teams-by-votes',
+    label: '1366. LeetCode 1366. 通过投票对团队排名',
+    difficulty: '中等',
+    description:
+      '按第一名票数、第二名票数依次比较，全部相同再按字母升序。统计每个团队在各名次的票数后排序。',
+    outcome: '你能把「逐名次比较票数」写成比较器，并用字母序作为最终兜底。',
+    sections: [
+      {
+        id: 'rank-teams-by-votes-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个字符串数组 votes，每张选票是一个团队名称的排列，位置越靠前表示名次越高。要求对所有团队排名：先比较第一名票数，票数多者在前；相同再比较第二名票数，依此类推；所有名次票数都相同时，按字母升序排列。',
+        bullets: [
+          '每张票包含所有团队。',
+          '团队名称由大写字母组成。',
+          '每个团队只出现一次。',
+          '位置代表名次。',
+          '名次越靠前票数越重要。',
+          '先比较第一名票数。',
+          '再比较第二名票数。',
+          '全部相同按字母升序。',
+          '返回团队名称字符串。',
+          '团队数量不超过二十六。',
+        ],
+      },
+      {
+        id: 'rank-teams-by-votes-model',
+        title: '逐名次计数比较',
+        summary:
+          '团队成员就是任意一张票里的所有字符。对每个团队维护一个计数数组，记录它在每个名次上获得多少票。排序时按名次从左到右比较计数，第一个不同的计数决出先后；所有计数都相同就按字母序。',
+        bullets: [
+          '团队集合来自第一张票。',
+          '每个团队有长度相同的计数数组。',
+          '遍历每张票累加名次计数。',
+          '比较器从第一个名次开始。',
+          '计数大的排在前面。',
+          '遇到第一个差异就返回。',
+          '全部相同比较字母。',
+          '排序后拼接返回。',
+        ],
+        callout:
+          '为什么名次比较要从左到右？排名的优先级是第一名票数高于第二名票数，再高于第三名，以此类推；只有前面的名次完全相同，后面的名次才有意义。',
+      },
+      {
+        id: 'rank-teams-by-votes-solution',
+        title: '解法：计数数组加自定义比较器',
+        summary:
+          '用第一张票的字符作为团队列表，为每个团队建一个计数数组。遍历所有票并按位置累加。排序时逐名次比较计数，全部相同再按字母升序，最后拼接成字符串返回。',
+        bullets: [
+          '用第一张票确定团队列表。',
+          '为每个团队建计数数组。',
+          '遍历所有票。',
+          '按位置累加对应团队的计数。',
+          '排序团队列表。',
+          '比较器逐名次比较。',
+          '全相同按字母升序。',
+          '拼接返回。',
+        ],
+        code: `function rankTeams(votes: string[]): string {
+  const teams = votes[0].split('')
+  const size = teams.length
+  const counts = new Map<string, number[]>()
+
+  for (const team of teams) {
+    counts.set(team, new Array<number>(size).fill(0))
+  }
+
+  for (const vote of votes) {
+    for (let position = 0; position < size; position += 1) {
+      counts.get(vote[position])![position] += 1
+    }
+  }
+
+  teams.sort((left, right) => {
+    const leftCounts = counts.get(left)!
+    const rightCounts = counts.get(right)!
+
+    for (let position = 0; position < size; position += 1) {
+      if (leftCounts[position] !== rightCounts[position]) {
+        return rightCounts[position] - leftCounts[position]
+      }
+    }
+
+    return left < right ? -1 : 1
+  })
+
+  return teams.join('')
+}`,
+        callout:
+          '字典序比较直接用字符比较；返回负数或正数即可，不需要计算字符编码差值。',
+      },
+      {
+        id: 'rank-teams-by-votes-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在名次顺序、计数维度和并列规则上。',
+        bullets: [
+          '易错点 1：只比较第一名票数。',
+          '易错点 2：名次比较顺序从右往左。',
+          '易错点 3：计数数组按团队编号而不是名次。',
+          '易错点 4：并列时没有按字母排序。',
+          '易错点 5：把票数少的排在前面。',
+          '易错点 6：把字符串当成数组直接修改。',
+          '易错点 7：团队集合取错，漏掉某些团队。',
+          '易错点 8：比较器返回布尔值。',
+          '延伸方向：多关键字排序、计数统计和排名系统。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'linked-list-in-binary-tree',
+    label: '1367. LeetCode 1367. 二叉树中的列表',
+    difficulty: '中等',
+    description:
+      '判断链表是否是二叉树中某条向下路径。对每个树节点尝试匹配链表，失败再递归左右子树。',
+    outcome:
+      '你能把「路径匹配」拆成两层递归：外层枚举起点，内层沿孩子向下匹配。',
+    sections: [
+      {
+        id: 'linked-list-in-binary-tree-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个链表头节点和一个二叉树根节点。如果链表的每个节点值都能对应二叉树中一条从某个节点开始、一直向下的路径，返回真；否则返回假。路径必须连续向下走，不能回头。',
+        bullets: [
+          '输入一个链表和一个二叉树。',
+          '链表节点有值和下一个指针。',
+          '树节点有值和左右孩子。',
+          '路径必须从某个树节点开始。',
+          '路径只能向孩子方向延伸。',
+          '每个链表节点对应一个树节点。',
+          '对应节点的值必须相等。',
+          '路径不能中断。',
+          '链表为空时视为匹配成功。',
+          '返回布尔值。',
+        ],
+      },
+      {
+        id: 'linked-list-in-binary-tree-model',
+        title: '外层枚举起点，内层向下匹配',
+        summary:
+          '分两层递归。内层函数在某个树节点上尝试匹配链表的剩余部分：值不同就失败，链表走完就成功，树为空也失败，否则分别尝试左右孩子。外层函数枚举所有树节点作为起点，任一成功即可。',
+        bullets: [
+          '内层负责从固定起点匹配。',
+          '链表为空直接成功。',
+          '树为空但链表非空失败。',
+          '值不同失败。',
+          '左右孩子分别递归。',
+          '任一路径匹配即可。',
+          '外层枚举所有树节点。',
+          '外层任一成功就返回真。',
+        ],
+        callout:
+          '为什么匹配失败后还要继续枚举孩子作为新起点？链表不一定要从根开始，它可能从树中任意节点开始；内层失败只说明当前起点不行，不代表其它起点不行。',
+      },
+      {
+        id: 'linked-list-in-binary-tree-solution',
+        title: '解法：双层递归',
+        summary:
+          '外层函数先判断树是否为空，然后依次尝试从当前节点匹配、递归左子树、递归右子树。内层匹配函数先判断链表是否为空，再判断树是否为空、值是否相等，最后分别尝试左右孩子。',
+        bullets: [
+          '树为空返回假。',
+          '从当前节点尝试匹配。',
+          '匹配成功返回真。',
+          '否则递归左子树。',
+          '再递归右子树。',
+          '匹配函数先判断链表是否为空。',
+          '再判断树是否为空。',
+          '值不同返回假。',
+          '左右孩子任一匹配即可。',
+        ],
+        code: `function isSubPath(
+  head: ListNode | null,
+  root: TreeNode | null,
+): boolean {
+  const matches = (listNode: ListNode | null, treeNode: TreeNode | null): boolean => {
+    if (listNode === null) {
+      return true
+    }
+
+    if (treeNode === null) {
+      return false
+    }
+
+    if (listNode.val !== treeNode.val) {
+      return false
+    }
+
+    return (
+      matches(listNode.next, treeNode.left) ||
+      matches(listNode.next, treeNode.right)
+    )
+  }
+
+  const search = (treeNode: TreeNode | null): boolean => {
+    if (treeNode === null) {
+      return false
+    }
+
+    return (
+      matches(head, treeNode) ||
+      search(treeNode.left) ||
+      search(treeNode.right)
+    )
+  }
+
+  return search(root)
+}`,
+        callout:
+          '两个递归的终止条件不同：匹配函数里链表为空是成功，外层函数里树为空是失败，不要把两者混用。',
+      },
+      {
+        id: 'linked-list-in-binary-tree-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在起点枚举、路径方向和终止条件上。',
+        bullets: [
+          '易错点 1：只从根开始匹配。',
+          '易错点 2：路径允许向上或横向移动。',
+          '易错点 3：链表为空时返回失败。',
+          '易错点 4：树为空但链表非空时返回成功。',
+          '易错点 5：匹配时只尝试左孩子。',
+          '易错点 6：值比较用字符串而不是数字。',
+          '易错点 7：两层递归的终止条件写反。',
+          '易错点 8：只检查路径的一段就返回。',
+          '延伸方向：双层递归、树的路径匹配和字符串匹配。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'minimum-cost-to-make-at-least-one-valid-path-in-a-grid',
+    label: '1368. LeetCode 1368. 使网格图至少有一条有效路径的最小代价',
+    difficulty: '困难',
+    description:
+      '每个格子有指向，沿箭头走免费，改箭头花费一。把格子看作节点，边权只有零和一，用 0-1 BFS 求最短路。',
+    outcome: '你能把「修改方向」建模成边权，并用双端队列实现 0-1 BFS。',
+    sections: [
+      {
+        id: 'minimum-cost-to-make-at-least-one-valid-path-in-a-grid-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个 m 行 n 列的网格，每个格子有一个方向：一表示向右，二表示向左，三表示向下，四表示向上。从左上角出发，沿着箭头走不花钱；每修改一个格子的箭头方向花费一。要求用最小代价到达右下角。',
+        bullets: [
+          '网格每个格子都有方向。',
+          '一表示向右。',
+          '二表示向左。',
+          '三表示向下。',
+          '四表示向上。',
+          '沿着当前箭头走代价为零。',
+          '修改方向走另一步代价为一。',
+          '起点是左上角。',
+          '终点是右下角。',
+          '返回最小总代价。',
+        ],
+      },
+      {
+        id: 'minimum-cost-to-make-at-least-one-valid-path-in-a-grid-model',
+        title: '边权只有零和一',
+        summary:
+          '把每个格子看成图节点，四个方向都是潜在边。如果走的方向和格子箭头一致，边权为零；否则边权为一。图里只有零和一两种边权，用双端队列做 0-1 BFS：零权边放到队首，一权边放到队尾，第一次出队时距离就是最短。',
+        bullets: [
+          '格子是图节点。',
+          '四个方向是潜在边。',
+          '与箭头一致边权为零。',
+          '不一致边权为一。',
+          '零权边放队首。',
+          '一权边放队尾。',
+          '每个节点距离只更新更小值。',
+          '到达终点即最短。',
+        ],
+        callout:
+          '为什么不用普通 BFS？普通 BFS 假设所有边权相同；这里存在零权边，必须用 0-1 BFS 或 Dijkstra 才能保证第一次取出的距离最小。',
+      },
+      {
+        id: 'minimum-cost-to-make-at-least-one-valid-path-in-a-grid-solution',
+        title: '解法：双端队列最短路',
+        summary:
+          '建距离矩阵并初始化为无穷大，起点距离为零，双端队列放入起点。每次弹出队首格子，枚举四个方向，按方向是否与箭头一致计算代价，更优就更新距离并决定放到队首还是队尾。',
+        bullets: [
+          '建距离矩阵并初始化为无穷大。',
+          '起点距离为零。',
+          '双端队列放入起点。',
+          '弹出队首格子。',
+          '枚举四个方向。',
+          '越界的跳过。',
+          '根据方向是否一致计算代价。',
+          '更优就更新距离。',
+          '零权放队首，一权放队尾。',
+          '返回终点距离。',
+        ],
+        code: `function minCost(grid: number[][]): number {
+  const rows = grid.length
+  const cols = grid[0].length
+  const distance = Array.from({ length: rows }, () =>
+    new Array<number>(cols).fill(Infinity),
+  )
+  distance[0][0] = 0
+
+  const rowDelta = [0, 0, 0, 1, -1]
+  const colDelta = [0, 1, -1, 0, 0]
+  const deque: Array<[number, number]> = [[0, 0]]
+
+  while (deque.length > 0) {
+    const [row, col] = deque.shift()!
+    const current = distance[row][col]
+
+    for (let direction = 1; direction <= 4; direction += 1) {
+      const nextRow = row + rowDelta[direction]
+      const nextCol = col + colDelta[direction]
+
+      if (nextRow < 0 || nextRow >= rows || nextCol < 0 || nextCol >= cols) {
+        continue
+      }
+
+      const cost = grid[row][col] === direction ? 0 : 1
+
+      if (current + cost < distance[nextRow][nextCol]) {
+        distance[nextRow][nextCol] = current + cost
+
+        if (cost === 0) {
+          deque.unshift([nextRow, nextCol])
+        } else {
+          deque.push([nextRow, nextCol])
+        }
+      }
+    }
+  }
+
+  return distance[rows - 1][cols - 1]
+}`,
+        callout:
+          '方向编号与坐标增量一一对应：一对应列加一，二对应列减一，三对应行加一，四对应行减一；不要把三和四写反。',
+      },
+      {
+        id: 'minimum-cost-to-make-at-least-one-valid-path-in-a-grid-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在队列选择、代价判断和方向映射上。',
+        bullets: [
+          '易错点 1：用普通队列，零权边导致顺序错误。',
+          '易错点 2：把与箭头一致的边代价算成一。',
+          '易错点 3：方向编号和行列增量对应错。',
+          '易错点 4：越界判断缺失。',
+          '易错点 5：距离更新没有取更小值。',
+          '易错点 6：零权边放到队尾。',
+          '易错点 7：起点距离没有初始化为零。',
+          '易错点 8：返回的是步数而不是代价。',
+          '延伸方向：0-1 BFS、最短路和网格图建模。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'get-the-second-most-recent-activity',
+    label: '1369. LeetCode 1369. 获取最近第二次的活动',
+    difficulty: '困难',
+    description:
+      '每个用户取按开始日期倒序的第二条活动；只有一个活动的用户直接取唯一一条。用窗口函数编号后过滤。',
+    outcome:
+      '你能用窗口函数同时得到行号和组内总数，从而统一处理「第二条」和「仅一条」两种情形。',
+    sections: [
+      {
+        id: 'get-the-second-most-recent-activity-summary',
+        title: '题目在问什么',
+        summary:
+          'UserActivity 表记录用户名、活动名称、开始日期和结束日期。要求对每个用户找出最近第二次的活动；如果该用户只有一条活动记录，就直接返回这一条。结果包含用户名、活动名称、开始日期和结束日期。',
+        bullets: [
+          '每个用户可以有多条活动。',
+          '活动按开始日期区分先后。',
+          '需要最近第二次的活动。',
+          '开始日期最新的算最近一次。',
+          '只有一条记录时返回该条。',
+          '输出四个字段。',
+          '用户名相同视为同一用户。',
+          '结束日期也要输出。',
+          '结果按用户名升序。',
+          '不需要其他统计列。',
+        ],
+      },
+      {
+        id: 'get-the-second-most-recent-activity-model',
+        title: '行号加组内总数',
+        summary:
+          '用窗口函数按用户名分区、按开始日期降序排序，给每条记录编号：最近一条编号一，第二条编号二。同时用窗口函数统计每个用户的总记录数。最后保留编号为二的行；对于总数为一时，保留编号为一的行。这样一条查询就覆盖两种情形。',
+        bullets: [
+          '按用户名分区。',
+          '开始日期降序排序。',
+          '行号一表示最近一次。',
+          '行号二表示最近第二次。',
+          '组内总数用窗口计数。',
+          '编号二直接保留。',
+          '总数为一的保留唯一行。',
+          '按用户名排序输出。',
+        ],
+        callout:
+          '为什么不能简单取每组第二行？只有一个活动的用户根本没有第二行，会被整体漏掉；同时统计组内总数才能把这种情况补回来。',
+      },
+      {
+        id: 'get-the-second-most-recent-activity-solution',
+        title: '解法：窗口函数后过滤',
+        summary:
+          '在子查询里用 ROW_NUMBER 按用户名分区、开始日期降序编号，同时用 COUNT 统计组内总数。外层保留编号为二的行，或者编号为一且总数为一的用户，最后按用户名升序输出四个字段。',
+        bullets: [
+          '用子查询加窗口函数。',
+          'ROW_NUMBER 按开始日期降序。',
+          'COUNT 求组内总数。',
+          '外层过滤编号二。',
+          '或者编号一且总数一。',
+          '选择需要的四列。',
+          '按用户名升序。',
+          '返回结果。',
+        ],
+        code: `SELECT
+  username,
+  activity,
+  startDate,
+  endDate
+FROM (
+  SELECT
+    username,
+    activity,
+    startDate,
+    endDate,
+    ROW_NUMBER() OVER (
+      PARTITION BY username
+      ORDER BY startDate DESC
+    ) AS row_number_in_user,
+    COUNT(*) OVER (
+      PARTITION BY username
+    ) AS activity_count
+  FROM UserActivity
+) AS ranked
+WHERE row_number_in_user = 2
+   OR (row_number_in_user = 1 AND activity_count = 1)
+ORDER BY username;`,
+        callout:
+          'ROW_NUMBER 不会把并列的开始日期编成同一个号；如果担心同一天多条，可以再按结束日期或活动名称补充排序，保证结果稳定。',
+      },
+      {
+        id: 'get-the-second-most-recent-activity-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在编号方式、单条用户和分区键上。',
+        bullets: [
+          '易错点 1：只过滤编号二，单活动用户被漏掉。',
+          '易错点 2：按开始日期升序编号，取到了最旧的活动。',
+          '易错点 3：用 RANK 代替 ROW_NUMBER，并列时跳号。',
+          '易错点 4：分区键用了活动而不是用户名。',
+          '易错点 5：外层没有重新选择四列。',
+          '易错点 6：总数统计写成了全局计数。',
+          '易错点 7：忘记按用户名排序。',
+          '易错点 8：把结束日期当成排序依据。',
+          '延伸方向：窗口函数、分组排名和边界补齐。',
+        ],
+      },
+    ],
+  },
 ];
