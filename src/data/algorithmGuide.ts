@@ -136186,4 +136186,147 @@ AND COUNT(*) < (
       },
     ],
   },
+  {
+    id: 'validate-binary-tree-nodes',
+    label: '1361. LeetCode 1361. 验证二叉树',
+    difficulty: '中等',
+    description:
+      '每个节点最多有一个父节点，且整张图必须是一棵以唯一根节点为起点的树。先查父节点唯一和根唯一，再遍历统计可达节点数。',
+    outcome:
+      '你能把二叉树合法性拆成「父节点唯一、根唯一、无环且全连通」三个可检查条件。',
+    sections: [
+      {
+        id: 'validate-binary-tree-nodes-summary',
+        title: '题目在问什么',
+        summary:
+          '有 n 个编号从零到 n 减一的节点，leftChild 和 rightChild 数组分别给出每个节点的左右孩子，负一表示没有孩子。要求判断这些关系是否构成一棵合法的二叉树。',
+        bullets: [
+          '节点编号从零到 n 减一。',
+          '左右孩子数组长度都是 n。',
+          '负一表示没有孩子。',
+          '每个节点最多一个父节点。',
+          '整张图只能有一个根。',
+          '不能有环。',
+          '所有节点都要可达。',
+          '孩子编号必须合法。',
+          'n 至少为一。',
+          '返回布尔值。',
+        ],
+      },
+      {
+        id: 'validate-binary-tree-nodes-model',
+        title: '父节点唯一、根唯一、全连通',
+        summary:
+          '合法二叉树要满足三件事：每个孩子最多被一个父节点指向，整张图恰好有一个没有父节点的根，从根出发能访问到全部节点且不会重复访问。前两条用父节点数组检查，第三条用遍历计数检查。',
+        bullets: [
+          '记录每个节点的父节点。',
+          '重复指向直接判失败。',
+          '统计没有父节点的节点。',
+          '没有根或多个根都失败。',
+          '从根开始遍历。',
+          '遍历中再次访问说明有环。',
+          '统计可达节点数量。',
+          '数量等于 n 才合法。',
+        ],
+        callout:
+          '为什么根的数量必须恰好为一？树的所有节点都由根出发可达，如果没有根说明有环，如果有多个根说明是森林，两种都不是一棵树。',
+      },
+      {
+        id: 'validate-binary-tree-nodes-solution',
+        title: '解法：父节点数组加遍历计数',
+        summary:
+          '先遍历所有节点的左右孩子，记录父节点；孩子已被指向就失败。然后统计无父节点数量，必须恰好一个。最后从根开始遍历，重复访问或访问不全都失败。',
+        bullets: [
+          '初始化父节点数组。',
+          '遍历每个节点的左右孩子。',
+          '孩子非负且已有父节点就失败。',
+          '设置孩子的父节点。',
+          '统计无父节点数量。',
+          '不是恰好一个就失败。',
+          '从根开始深度遍历。',
+          '重复访问或数量不足都失败。',
+        ],
+        code: `function validateBinaryTreeNodes(
+  n: number,
+  leftChild: number[],
+  rightChild: number[],
+): boolean {
+  const parent = new Array<number>(n).fill(-1)
+
+  for (let node = 0; node < n; node += 1) {
+    for (const child of [leftChild[node], rightChild[node]]) {
+      if (child === -1) {
+        continue
+      }
+
+      if (parent[child] !== -1) {
+        return false
+      }
+
+      parent[child] = node
+    }
+  }
+
+  let root = -1
+
+  for (let node = 0; node < n; node += 1) {
+    if (parent[node] === -1) {
+      if (root !== -1) {
+        return false
+      }
+
+      root = node
+    }
+  }
+
+  if (root === -1) {
+    return false
+  }
+
+  const visited = new Array<boolean>(n).fill(false)
+  const stack = [root]
+  visited[root] = true
+  let count = 0
+
+  while (stack.length > 0) {
+    const node = stack.pop()!
+    count += 1
+
+    for (const child of [leftChild[node], rightChild[node]]) {
+      if (child === -1) {
+        continue
+      }
+
+      if (visited[child]) {
+        return false
+      }
+
+      visited[child] = true
+      stack.push(child)
+    }
+  }
+
+  return count === n
+}`,
+        callout:
+          '遍历时用访问数组标记，遇到已访问节点说明存在环；最后比较访问数量与 n，防止出现与根无关的孤立部分。',
+      },
+      {
+        id: 'validate-binary-tree-nodes-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在重复父节点、环和连通性检查上。',
+        bullets: [
+          '易错点 1：只检查根数量，不检查父节点重复。',
+          '易错点 2：没有检查环。',
+          '易错点 3：没有检查所有节点可达。',
+          '易错点 4：把负一孩子当成节点。',
+          '易错点 5：根数量为零或多于一时没有返回失败。',
+          '易错点 6：访问标记在出栈时才设置，重复入队。',
+          '易错点 7：只遍历左孩子。',
+          '易错点 8：孩子编号越界没有检查。',
+          '延伸方向：树的合法性、并查集和图的遍历。',
+        ],
+      },
+    ],
+  },
 ];
