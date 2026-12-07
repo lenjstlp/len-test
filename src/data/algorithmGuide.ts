@@ -136646,4 +136646,99 @@ ORDER BY i.invoice_id;`,
       },
     ],
   },
+  {
+    id: 'how-many-numbers-are-smaller-than-the-current-number',
+    label: '1365. LeetCode 1365. 有多少小于当前数字的数字',
+    difficulty: '简单',
+    description:
+      '对每个数字统计比它小的元素个数。用计数数组做前缀和，再按原数组逐个查表。',
+    outcome: '你能用值域很小的特点，把逐个比较换成长度一百零一的计数前缀和。',
+    sections: [
+      {
+        id: 'how-many-numbers-are-smaller-than-the-current-number-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个数组 nums。要求对每个位置，统计数组中严格小于该位置数字的元素个数，返回同样长度的结果数组。',
+        bullets: [
+          '输入是非负整数数组。',
+          '数字范围是零到一百。',
+          '统计严格小于当前值。',
+          '相等的不算。',
+          '每个位置独立计算。',
+          '输出与原数组等长。',
+          '数组长度至少为二。',
+          '元素可以重复。',
+          '返回整数数组。',
+          '不要求去重。',
+        ],
+      },
+      {
+        id: 'how-many-numbers-are-smaller-than-the-current-number-model',
+        title: '计数前缀和',
+        summary:
+          '数字范围很小，可以用长度一百零一的计数数组统计每个值出现的次数。前缀和表示小于当前值的元素总数：前缀和在下标 v 处的值是所有小于 v 的频次之和。最后按原顺序查表输出。',
+        bullets: [
+          '值域固定且很小。',
+          '先统计每个值的频次。',
+          '再求前缀和。',
+          '前缀和表示严格小于的个数。',
+          '按原数组顺序查表。',
+          '重复值查到相同结果。',
+          '不需要排序原数组。',
+          '时间与数组长度加值域成正比。',
+        ],
+        callout:
+          '为什么前缀和是严格小于而不是小于等于？求和时只累加到当前值减一，当前值本身的频次不能包含在内。',
+      },
+      {
+        id: 'how-many-numbers-are-smaller-than-the-current-number-solution',
+        title: '解法：频次数组加前缀',
+        summary:
+          '先遍历输入统计每个值的频次，再建前缀数组，prefix[v] 等于前 v 个值的频次之和。最后遍历原数组，用当前值查前缀数组得到答案。',
+        bullets: [
+          '建频次数组。',
+          '遍历输入统计频次。',
+          '建前缀数组。',
+          '前缀从第一个值累加。',
+          '遍历原数组查表。',
+          '收集结果。',
+          '返回结果。',
+          '不需要修改原数组。',
+        ],
+        code: `function smallerNumbersThanCurrent(nums: number[]): number[] {
+  const counts = new Array<number>(101).fill(0)
+
+  for (const value of nums) {
+    counts[value] += 1
+  }
+
+  const prefix = new Array<number>(101).fill(0)
+
+  for (let value = 1; value <= 100; value += 1) {
+    prefix[value] = prefix[value - 1] + counts[value - 1]
+  }
+
+  return nums.map((value) => prefix[value])
+}`,
+        callout:
+          'prefix[v] 用 counts[0..v-1] 累加，正好排除等于 v 的元素；如果先累加 counts[v] 再使用，就会把相等元素算进去。',
+      },
+      {
+        id: 'how-many-numbers-are-smaller-than-the-current-number-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在前缀边界、输出顺序和相等元素上。',
+        bullets: [
+          '易错点 1：把相等元素也算成更小。',
+          '易错点 2：没有用前缀和，逐对比较变平方级。',
+          '易错点 3：前缀累加到了当前值。',
+          '易错点 4：计数数组大小不够。',
+          '易错点 5：按排序后的数组输出。',
+          '易错点 6：返回结果长度不对。',
+          '易错点 7：把负数当成可能输入。',
+          '易错点 8：统计的是小于等于当前值的个数。',
+          '延伸方向：频次前缀和、桶计数和排序映射。',
+        ],
+      },
+    ],
+  },
 ];
