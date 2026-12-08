@@ -137196,4 +137196,114 @@ ORDER BY username;`,
       },
     ],
   },
+  {
+    id: 'increasing-decreasing-string',
+    label: '1370. LeetCode 1370. 上升下降字符串',
+    difficulty: '简单',
+    description:
+      '按字母升序取一轮、再按降序取一轮，重复直到所有字符取完。用频次数组模拟即可。',
+    outcome: '你能把「正反两轮扫描」写成循环，并用频次数组控制字符消耗。',
+    sections: [
+      {
+        id: 'increasing-decreasing-string-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个只包含小写英文字母的字符串 s。反复执行以下过程：先按字母升序从左到右取每个还剩余的最多一个字符，再按字母降序从右到左取每个还剩余的最多一个字符。被取过的字符从原串中删除。直到所有字符都被取完，把取出的字符按顺序拼接成结果字符串返回。',
+        bullets: [
+          '输入只含小写字母。',
+          '每轮先升序扫描。',
+          '再降序扫描。',
+          '每个字母每轮最多取一个。',
+          '取过的字符不再参与后续轮次。',
+          '直到所有字符取完。',
+          '返回拼接后的字符串。',
+          '结果长度与原串相同。',
+          '字符种类固定为二十六。',
+          '顺序由扫描方向决定。',
+        ],
+      },
+      {
+        id: 'increasing-decreasing-string-model',
+        title: '频次数组加两轮扫描',
+        summary:
+          '同一字母可能出现多次，取一次就消耗一个频次。用长度二十六的频次数组表示剩余字符。每轮先从小到大扫描，频次非零就追加并减一；再反向扫描一遍。重复直到剩余总数为零。',
+        bullets: [
+          '频次数组表示剩余字符。',
+          '升序扫描一次。',
+          '降序扫描一次。',
+          '每次取一个就减频次。',
+          '一轮可能取走多个字母。',
+          '剩余数量为零时停止。',
+          '拼接顺序就是取出顺序。',
+          '不需要真正删除字符。',
+        ],
+        callout:
+          '为什么每轮每个字母最多取一次？题目规定一轮里按字母方向各扫一次，同一个字母在同一次扫描中只会被访问一次，所以即使它还有很多剩余，也要留到下一轮。',
+      },
+      {
+        id: 'increasing-decreasing-string-solution',
+        title: '解法：模拟两轮扫描',
+        summary:
+          '先统计二十六个字母的频次，记下剩余字符总数。剩余不为零时，先升序扫描一遍，再降序扫描一遍，每次频次非零就追加字符并减一，直到剩余为零。',
+        bullets: [
+          '统计二十六个字母频次。',
+          '记录剩余字符总数。',
+          '循环直到剩余为零。',
+          '从小到大扫描。',
+          '非零就追加并减一。',
+          '从大到小扫描。',
+          '非零就追加并减一。',
+          '返回结果字符串。',
+        ],
+        code: `function sortString(s: string): string {
+  const counts = new Array<number>(26).fill(0)
+
+  for (const char of s) {
+    counts[char.charCodeAt(0) - 97] += 1
+  }
+
+  let remaining = s.length
+  let result = ''
+
+  while (remaining > 0) {
+    for (let index = 0; index < 26; index += 1) {
+      if (counts[index] > 0) {
+        counts[index] -= 1
+        remaining -= 1
+        result += String.fromCharCode(index + 97)
+      }
+    }
+
+    for (let index = 25; index >= 0; index -= 1) {
+      if (counts[index] > 0) {
+        counts[index] -= 1
+        remaining -= 1
+        result += String.fromCharCode(index + 97)
+      }
+    }
+  }
+
+  return result
+}`,
+        callout:
+          '剩余数量每取一个字符才减一；两个扫描里都要同步更新，否则循环会在字符还没取完时提前结束或一直不结束。',
+      },
+      {
+        id: 'increasing-decreasing-string-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在每轮取数、扫描方向和剩余计数上。',
+        bullets: [
+          '易错点 1：每轮把某个字母全部取完。',
+          '易错点 2：第二轮也按升序扫描。',
+          '易错点 3：剩余计数没有更新导致死循环。',
+          '易错点 4：频次数组下标和字符编码换算错误。',
+          '易错点 5：真正删除字符导致复杂度变高。',
+          '易错点 6：只扫描一次就结束。',
+          '易错点 7：结果顺序和扫描方向相反。',
+          '易错点 8：忘记处理空字符串。',
+          '延伸方向：频次统计、交替扫描和字符串构造。',
+        ],
+      },
+    ],
+  },
 ];
