@@ -137306,4 +137306,118 @@ ORDER BY username;`,
       },
     ],
   },
+  {
+    id: 'find-the-longest-substring-containing-vowels-in-even-counts',
+    label: '1371. LeetCode 1371. 每个元音包含偶数次的最长子字符串',
+    difficulty: '中等',
+    description:
+      '找每个元音都出现偶数次的最长子串。用五位掩码表示元音奇偶性，相同掩码的首次位置与当前位置之差就是候选长度。',
+    outcome:
+      '你能把「偶数次」转换成奇偶状态，并用前缀掩码把子串条件变成两点相等。',
+    sections: [
+      {
+        id: 'find-the-longest-substring-containing-vowels-in-even-counts-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个只包含小写英文字母的字符串 s。要求找到最长的连续子字符串，使得其中 a、e、i、o、u 五个元音字母每个都出现偶数次。可以出现零次，零也是偶数。返回这个最长子串的长度。',
+        bullets: [
+          '字符串只含小写字母。',
+          '只关心五个元音。',
+          '每个元音出现次数必须是偶数。',
+          '零次也算偶数。',
+          '辅音不参与限制。',
+          '子串必须连续。',
+          '返回最长长度。',
+          '子串可以为空，长度为零。',
+          '不要求元音都出现。',
+          '字符串长度至少为一。',
+        ],
+      },
+      {
+        id: 'find-the-longest-substring-containing-vowels-in-even-counts-model',
+        title: '五位奇偶掩码',
+        summary:
+          '只关心每个元音的奇偶性，可以用五位掩码表示：某位为零表示对应元音出现了偶数次。从字符串开头维护前缀掩码，如果两个前缀的掩码相同，那么它们之间的子串里每个元音都出现了偶数次。记录每个掩码第一次出现的位置，后面再次遇到时就能算出候选长度。',
+        bullets: [
+          '掩码的每一位对应一个元音。',
+          '位为零表示偶数。',
+          '位为一表示奇数。',
+          '前缀掩码从左到右更新。',
+          '遇元音就翻转对应位。',
+          '相同掩码之间的子串合法。',
+          '记录每个掩码首次出现的位置。',
+          '用当前位置减首次位置取最大。',
+        ],
+        callout:
+          '为什么掩码相同就意味着中间每个元音都是偶数？两次前缀之间，某个元音的奇偶性没有变化，说明这段子串里它出现了偶数次；五位同时满足就是合法子串。',
+      },
+      {
+        id: 'find-the-longest-substring-containing-vowels-in-even-counts-solution',
+        title: '解法：前缀掩码加首次位置',
+        summary:
+          '建立一个掩码到首次位置的映射，初始掩码零对应负一。遍历字符串，遇到元音就翻转对应位；掩码已经出现过就用当前位置减首次位置更新答案，没出现过就记录当前位置。',
+        bullets: [
+          '建立一个映射。',
+          '初始掩码零对应位置负一。',
+          '遍历字符串每个位置。',
+          '元音就翻转对应位。',
+          '掩码已出现过就计算长度。',
+          '与当前最大值比较。',
+          '没出现过就记录当前位置。',
+          '遍历结束返回最大值。',
+        ],
+        code: `function findTheLongestSubstring(s: string): number {
+  const first = new Map<number, number>()
+  first.set(0, -1)
+
+  const bitOf: Record<string, number> = {
+    a: 1,
+    e: 2,
+    i: 4,
+    o: 8,
+    u: 16,
+  }
+
+  let mask = 0
+  let longest = 0
+
+  for (let index = 0; index < s.length; index += 1) {
+    const bit = bitOf[s[index]]
+
+    if (bit !== undefined) {
+      mask ^= bit
+    }
+
+    const seen = first.get(mask)
+
+    if (seen === undefined) {
+      first.set(mask, index)
+    } else {
+      longest = Math.max(longest, index - seen)
+    }
+  }
+
+  return longest
+}`,
+        callout:
+          '初始掩码零对应负一，表示空前缀；这样从下标零开始的合法子串也能用当前位置减负一得到正确长度。',
+      },
+      {
+        id: 'find-the-longest-substring-containing-vowels-in-even-counts-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在掩码位、首次位置和相等条件上。',
+        bullets: [
+          '易错点 1：把辅音也计入掩码。',
+          '易错点 2：掩码初始位置记录为零而不是负一。',
+          '易错点 3：遇到已出现掩码时覆盖了首次位置。',
+          '易错点 4：奇偶翻转写错，没有用异或。',
+          '易错点 5：记录的是所有出现位置而不是第一次。',
+          '易错点 6：元音到位映射写错。',
+          '易错点 7：返回子串而不是长度。',
+          '易错点 8：认为零次不算偶数。',
+          '延伸方向：前缀状态压缩、异或性质和子串计数。',
+        ],
+      },
+    ],
+  },
 ];
