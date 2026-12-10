@@ -137420,4 +137420,113 @@ ORDER BY username;`,
       },
     ],
   },
+  {
+    id: 'longest-zigzag-path-in-a-binary-tree',
+    label: '1372. LeetCode 1372. 二叉树中的最长交错路径',
+    difficulty: '中等',
+    description:
+      '找树中最长的交错路径。从每个节点出发，下一步必须换方向；DFS 携带上一步方向和当前长度，换向加一、同向重置。',
+    outcome: '你能把「必须交替」编码进递归状态，并理解为什么同向走要重置长度。',
+    sections: [
+      {
+        id: 'longest-zigzag-path-in-a-binary-tree-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一棵二叉树的根节点 root。交错路径指从某个节点出发，先选择左或右，之后每一步都切换到相反方向，直到无法继续。要求返回最长交错路径的边数。',
+        bullets: [
+          '路径从任意节点开始。',
+          '第一步可以向左或向右。',
+          '之后每一步必须换方向。',
+          '每一步只能走向孩子。',
+          '长度按边数计算。',
+          '单个节点路径长度为零。',
+          '树可以为空。',
+          '同一方向连续走会中断交错。',
+          '要求最长长度。',
+          '返回边数。',
+        ],
+      },
+      {
+        id: 'longest-zigzag-path-in-a-binary-tree-model',
+        title: '携带上一步方向',
+        summary:
+          '在某个节点上，是否还能继续交错只取决于上一步的方向和已累计的长度。下一步必须与上一步相反：能走就长度加一，不能走则路径在该分支结束。如果下一步与上一步同向，交错被打断，长度重置为一。递归时把这两个信息带下去，全局取最大。',
+        bullets: [
+          '状态是节点、上一步方向和长度。',
+          '上一步向左，下一步只能向右。',
+          '上一步向右，下一步只能向左。',
+          '换向成功长度加一。',
+          '同向走长度重置为一。',
+          '空节点返回。',
+          '每个节点更新全局最大值。',
+          '起点枚举根的两个孩子。',
+        ],
+        callout:
+          '为什么同向走要重置为一？交错路径要求每一步方向都与上一步相反；一旦同向，之前的路径就不再交错，只能从这条新边重新开始计数。',
+      },
+      {
+        id: 'longest-zigzag-path-in-a-binary-tree-solution',
+        title: '解法：带状态的深度优先遍历',
+        summary:
+          '递归函数接收当前节点、上一步是否来自左边、当前长度。空节点直接返回；用当前长度更新全局答案；然后按上一步方向决定哪一边继续加一、哪一边重置为一。',
+        bullets: [
+          '全局答案初始为零。',
+          '递归函数接收节点、方向和长度。',
+          '空节点直接返回。',
+          '用长度更新全局答案。',
+          '上一步向左时向右递归长度加一。',
+          '上一步向左时向左递归重置为一。',
+          '上一步向右时对称处理。',
+          '从根出发分别尝试左右。',
+          '返回全局答案。',
+        ],
+        code: `function longestZigZag(root: TreeNode | null): number {
+  let longest = 0
+
+  const walk = (
+    node: TreeNode | null,
+    cameFromLeft: boolean,
+    length: number,
+  ): void => {
+    if (node === null) {
+      return
+    }
+
+    longest = Math.max(longest, length)
+
+    if (cameFromLeft) {
+      walk(node.right, false, length + 1)
+      walk(node.left, true, 1)
+    } else {
+      walk(node.left, true, length + 1)
+      walk(node.right, false, 1)
+    }
+  }
+
+  walk(root, true, 0)
+  walk(root, false, 0)
+
+  return longest
+}`,
+        callout:
+          '根节点没有上一步方向，所以分别用两种方向各启动一次；之后每个子树都由上一步方向唯一决定下一步允许的方向。',
+      },
+      {
+        id: 'longest-zigzag-path-in-a-binary-tree-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在方向切换、长度重置和起点处理上。',
+        bullets: [
+          '易错点 1：下一步继续同方向，没有重置长度。',
+          '易错点 2：把长度按节点数计算而不是边数。',
+          '易错点 3：只从根开始寻找路径。',
+          '易错点 4：上一步方向和下一步方向写反。',
+          '易错点 5：空树返回一。',
+          '易错点 6：只在叶子节点更新答案。',
+          '易错点 7：把长度加一放在同向分支上。',
+          '易错点 8：递归时没有同时传递长度。',
+          '延伸方向：带状态遍历、树的动态规划和路径问题。',
+        ],
+      },
+    ],
+  },
 ];
