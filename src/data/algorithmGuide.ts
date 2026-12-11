@@ -138080,4 +138080,89 @@ ORDER BY username;`,
       },
     ],
   },
+  {
+    id: 'replace-employee-id-with-the-unique-identifier',
+    label: '1378. LeetCode 1378. 使用唯一标识码替换员工ID',
+    difficulty: '简单',
+    description:
+      '用唯一标识表替换员工编号，没有对应唯一标识的员工保留空值。左连接后输出唯一标识和姓名。',
+    outcome: '你能用左连接表达「可选的一对一补充信息」，并保持主表员工不丢失。',
+    sections: [
+      {
+        id: 'replace-employee-id-with-the-unique-identifier-summary',
+        title: '题目在问什么',
+        summary:
+          'Employees 表记录员工编号和姓名，EmployeeUNI 表记录员工编号和唯一标识。要求输出每位员工的唯一标识和姓名；没有唯一标识的员工，唯一标识列输出空值。',
+        bullets: [
+          'Employees 是主表。',
+          '员工编号是连接键。',
+          'EmployeeUNI 存唯一标识。',
+          '不是每位员工都有唯一标识。',
+          '没有时输出空值。',
+          '输出唯一标识和姓名。',
+          '行数与员工数一致。',
+          '不需要排序。',
+          '不需要过滤。',
+          '两张表是一对一关系。',
+        ],
+      },
+      {
+        id: 'replace-employee-id-with-the-unique-identifier-model',
+        title: '左连接唯一标识表',
+        summary:
+          '以员工表为左表连接唯一标识表，连接键是员工编号。匹配上的行带上唯一标识，匹配不上的行唯一标识为空值。左连接保证每位员工都出现一次。',
+        bullets: [
+          '员工表在左边。',
+          '用员工编号连接。',
+          '匹配不到时右表为空。',
+          '输出右表唯一标识。',
+          '输出员工姓名。',
+          '左连接不丢员工。',
+          '内连接会丢没有标识的员工。',
+          '不需要分组。',
+        ],
+        callout:
+          '为什么用左连接而不是内连接？题目要求所有员工都出现在结果里，没有唯一标识的也要保留，内连接会把这些人直接过滤掉。',
+      },
+      {
+        id: 'replace-employee-id-with-the-unique-identifier-solution',
+        title: '解法：左连接后选列',
+        summary:
+          'Employees 左连接 EmployeeUNI，连接条件是员工编号。选择唯一标识列和姓名列，不需要额外过滤或排序。',
+        bullets: [
+          'Employees 作为左表。',
+          '连接 EmployeeUNI。',
+          '连接键是员工编号。',
+          '选择唯一标识。',
+          '选择姓名。',
+          '保留空值。',
+          '返回每位员工一行。',
+          '不需要排序。',
+        ],
+        code: `SELECT
+  eu.unique_id,
+  e.name
+FROM Employees AS e
+LEFT JOIN EmployeeUNI AS eu ON e.id = eu.id;`,
+        callout:
+          '连接方向不能反：以 EmployeeUNI 为左表会只保留有唯一标识的员工，丢掉题目要求保留的空值行。',
+      },
+      {
+        id: 'replace-employee-id-with-the-unique-identifier-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在连接方向、空值保留和输出列上。',
+        bullets: [
+          '易错点 1：用内连接，没有唯一标识的员工丢失。',
+          '易错点 2：把 EmployeeUNI 当左表。',
+          '易错点 3：输出员工编号而不是唯一标识。',
+          '易错点 4：用 COALESCE 把空值替换成零。',
+          '易错点 5：连接条件写错列。',
+          '易错点 6：按唯一标识排序导致顺序变化。',
+          '易错点 7：忘记选择姓名列。',
+          '易错点 8：对结果去重导致员工减少。',
+          '延伸方向：左连接、空值语义和一对一映射。',
+        ],
+      },
+    ],
+  },
 ];
