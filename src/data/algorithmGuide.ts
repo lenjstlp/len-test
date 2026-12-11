@@ -138374,4 +138374,123 @@ LEFT JOIN EmployeeUNI AS eu ON e.id = eu.id;`,
       },
     ],
   },
+  {
+    id: 'design-a-stack-with-increment-operation',
+    label: '1381. LeetCode 1381. 设计一个支持增量操作的栈',
+    difficulty: '中等',
+    description:
+      '实现栈的入栈、出栈和「底部 k 个元素统一加值」。用延迟增量数组，把一次加值记在对应位置，出栈时向下传递。',
+    outcome: '你能用惰性标记把区间加法降到 O(1)，并理解出栈时的增量下传。',
+    sections: [
+      {
+        id: 'design-a-stack-with-increment-operation-summary',
+        title: '题目在问什么',
+        summary:
+          '需要实现一个栈，支持三种操作：push 入栈，容量满时忽略；pop 出栈并返回栈顶，空栈返回负一；increment(k, val) 把栈底 k 个元素都加上 val，元素不足 k 个就全部加。所有操作都要高效。',
+        bullets: [
+          '栈有固定容量。',
+          '入栈满时忽略。',
+          '出栈空时返回负一。',
+          'increment 作用于底部 k 个。',
+          '不足 k 个就全部加。',
+          '返回出栈时的值。',
+          '容量至少为一。',
+          '操作次数可能很多。',
+          '元素是整数。',
+          '需要高效实现。',
+        ],
+      },
+      {
+        id: 'design-a-stack-with-increment-operation-model',
+        title: '惰性增量数组',
+        summary:
+          '不需要真的去改底部 k 个元素。维护一个和栈等长的增量数组，increments[i] 表示当前栈底到第 i 个元素这一段应额外加上的值。increment 只把值记在位置 k 减一处；出栈时把该位置的增量加到返回值上，并把它下传给下一层。',
+        bullets: [
+          '增量数组和栈等长。',
+          'increment 只改一个位置。',
+          '出栈时先取本层增量。',
+          '再把增量传给下一层。',
+          '一次加值只改常数个位置。',
+          '出栈值等于原值加累计增量。',
+          '入栈时增量初始为零。',
+          '空栈出栈返回负一。',
+        ],
+        callout:
+          '为什么增量要向下传？底部 k 个元素都该加同一个值，把标记放在第 k 个位置，出栈经过它时再把值传给更下面，等价于真加了每个元素，但每次操作只动一个位置。',
+      },
+      {
+        id: 'design-a-stack-with-increment-operation-solution',
+        title: '解法：两个并行数组',
+        summary:
+          '用一个数组保存元素，另一个数组保存增量标记。push 时两个数组同步追加；pop 时取出元素和增量，把增量下传给新的栈顶标记；increment 只修改第 k 减一个增量。',
+        bullets: [
+          '元素数组保存原值。',
+          '增量数组保存待加值。',
+          'push 时容量不足就忽略。',
+          'pop 时两个数组同时弹出。',
+          '返回值加上增量。',
+          '增量下传给下一层。',
+          'increment 取 k 和长度的较小值。',
+          '把值记在对应位置。',
+        ],
+        code: `class CustomStack {
+  private readonly limit: number
+  private values: number[] = []
+  private increments: number[] = []
+
+  constructor(maxSize: number) {
+    this.limit = maxSize
+  }
+
+  push(x: number): void {
+    if (this.values.length < this.limit) {
+      this.values.push(x)
+      this.increments.push(0)
+    }
+  }
+
+  pop(): number {
+    if (this.values.length === 0) {
+      return -1
+    }
+
+    const value = this.values.pop()!
+    const increment = this.increments.pop()!
+
+    if (this.increments.length > 0) {
+      this.increments[this.increments.length - 1] += increment
+    }
+
+    return value + increment
+  }
+
+  increment(k: number, val: number): void {
+    const count = Math.min(k, this.values.length)
+
+    if (count > 0) {
+      this.increments[count - 1] += val
+    }
+  }
+}`,
+        callout:
+          'increment 里 count 必须取 k 与当前长度的较小值；直接把值写到 k 减一会越过数组末尾，或者漏掉「不足 k 个就全部加」的情况。',
+      },
+      {
+        id: 'design-a-stack-with-increment-operation-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在容量限制、增量下传和边界取小上。',
+        bullets: [
+          '易错点 1：真的遍历修改底部 k 个元素。',
+          '易错点 2：increment 时没有取 k 和长度的较小值。',
+          '易错点 3：出栈时忘记把增量下传。',
+          '易错点 4：两个数组长度不同步。',
+          '易错点 5：满栈时仍然入栈。',
+          '易错点 6：空栈出栈返回零。',
+          '易错点 7：增量加到了栈顶而不是栈底。',
+          '易错点 8：出栈返回值没有加增量。',
+          '延伸方向：设计类题目、惰性标记和区间操作。',
+        ],
+      },
+    ],
+  },
 ];
