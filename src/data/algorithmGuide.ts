@@ -137752,4 +137752,98 @@ ORDER BY username;`,
       },
     ],
   },
+  {
+    id: 'number-of-times-binary-string-is-prefix-aligned',
+    label: '1375. LeetCode 1375. 二进制字符串前缀一致的次数',
+    difficulty: '中等',
+    description:
+      'flips 是 1 到 n 的排列，第 i 次翻转后如果前 i 位全是一就计数。只需跟踪已翻位置的最大值是否等于步数。',
+    outcome: '你能把「前缀全部为一」等价成「已翻转位置的最大值等于当前步数」。',
+    sections: [
+      {
+        id: 'number-of-times-binary-string-is-prefix-aligned-summary',
+        title: '题目在问什么',
+        summary:
+          '给定长度为 n 的数组 flips，它是 1 到 n 的一个排列；同时有一个长度 n、初始全为零的二进制字符串。第 i 步把 flips[i] 位置翻成一。要求统计有多少步之后，字符串的前 i 位全部是一。',
+        bullets: [
+          'flips 是 1 到 n 的排列。',
+          '字符串初始全为零。',
+          '每步翻一个位置。',
+          '只翻成 一。',
+          '第 i 步后检查前 i 位。',
+          '统计满足的步数。',
+          '位置从一开始。',
+          '前缀长度等于步数。',
+          'n 至少为一。',
+          '返回计数。',
+        ],
+      },
+      {
+        id: 'number-of-times-binary-string-is-prefix-aligned-model',
+        title: '最大位置等于步数',
+        summary:
+          '前 i 位全部为一，等价于已经翻转过的位置集合正好包含一到 i，也就是到目前为止翻转过的最大位置等于 i。因为 flips 是排列，不会重复翻转，跟踪最大值即可。',
+        bullets: [
+          '集合包含一到 i 才是前缀一致。',
+          '排列保证不会重复翻转。',
+          '最大位置等于 i 就意味着全部包含。',
+          '跟踪当前最大位置。',
+          '每步与步数比较。',
+          '相等就计数。',
+          '一次扫描完成。',
+          '不需要维护字符串。',
+        ],
+        callout:
+          '为什么最大值等于步数就够了？一共翻了 i 个不同位置，如果最大位置是 i，那么这 i 个位置只能是一到 i 全部，否则数量不够。',
+      },
+      {
+        id: 'number-of-times-binary-string-is-prefix-aligned-solution',
+        title: '解法：一次扫描维护最大值',
+        summary:
+          '遍历 flips，用当前翻转位置更新最大值。如果第 i 步的最大值等于 i 加一，说明前 i 加一位全部为一，答案加一。',
+        bullets: [
+          '最大位置初始为零。',
+          '遍历每个翻转位置。',
+          '更新最大位置。',
+          '与当前步数比较。',
+          '相等就计数加一。',
+          '继续下一步。',
+          '遍历结束返回计数。',
+          '时间与数组长度成正比。',
+        ],
+        code: `function numTimesAllBlue(flips: number[]): number {
+  let maxPosition = 0
+  let count = 0
+
+  for (let index = 0; index < flips.length; index += 1) {
+    maxPosition = Math.max(maxPosition, flips[index])
+
+    if (maxPosition === index + 1) {
+      count += 1
+    }
+  }
+
+  return count
+}`,
+        callout:
+          '比较时用 index 加一，因为数组下标从零开始而位置编号从一开始；直接把下标和最大位置比较会整体偏一位。',
+      },
+      {
+        id: 'number-of-times-binary-string-is-prefix-aligned-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在下标偏移、最大值维护和前缀定义上。',
+        bullets: [
+          '易错点 1：下标与位置编号相差一。',
+          '易错点 2：没有维护最大值，逐个检查前缀变平方级。',
+          '易错点 3：把最大值等于步数理解成全部翻完。',
+          '易错点 4：统计的是所有翻转完成的步数。',
+          '易错点 5：误以为 flips 可以重复。',
+          '易错点 6：从第一步之前就开始计数。',
+          '易错点 7：检查的是整个字符串而不是前缀。',
+          '易错点 8：用字符串模拟但忘记更新某一位。',
+          '延伸方向：前缀一致、排列性质和一次扫描。',
+        ],
+      },
+    ],
+  },
 ];
