@@ -137955,4 +137955,129 @@ ORDER BY username;`,
       },
     ],
   },
+  {
+    id: 'frog-position-after-t-seconds',
+    label: '1377. LeetCode 1377. T 秒后青蛙的位置',
+    difficulty: '困难',
+    description:
+      '青蛙从节点一开始随机跳到未访问的邻居，求 t 秒后在目标节点的概率。DFS 向下传递概率，目标节点按是否还能跳决定是否计入。',
+    outcome:
+      '你能把随机游走建模成概率分摊，并处理「叶子停留」和「根为目标」两种边界。',
+    sections: [
+      {
+        id: 'frog-position-after-t-seconds-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一棵 n 个节点的树，节点编号一到 n，青蛙从节点一开始。每一秒，如果还有没访问过的相邻节点，就等概率选择其中一个跳过去；如果没有，就停在原地。要求返回 t 秒后青蛙位于 target 节点的概率。',
+        bullets: [
+          '树有 n 个节点。',
+          '起点是节点一。',
+          '每秒最多跳一次。',
+          '只能跳到未访问的邻居。',
+          '每个候选概率相等。',
+          '没有候选就停留。',
+          '求 t 秒后的概率。',
+          '目标可以是任意节点。',
+          '树是无向的。',
+          '概率是浮点数。',
+        ],
+      },
+      {
+        id: 'frog-position-after-t-seconds-model',
+        title: '沿树向下分摊概率',
+        summary:
+          '从根节点一开始向下看，青蛙只会沿着远离根的方向走，不会跳回父节点。DFS 时把当前概率按子节点数量均分。到达目标节点时：如果正好用了 t 秒，就计入概率；如果还没到 t 秒且目标没有子节点，青蛙会一直停留，也计入；否则它会离开，概率为零。',
+        bullets: [
+          '树根是节点一。',
+          '走过的父节点不再访问。',
+          '每个子节点分到相同概率。',
+          '概率等于各步分支数倒数相乘。',
+          '目标在 t 秒到达就计入。',
+          '目标提前到达且是叶子也计入。',
+          '目标提前到达但有子节点则离开。',
+          '超过 t 秒不再扩展。',
+        ],
+        callout:
+          '为什么叶子可以提前到达并停留？规则规定没有未访问邻居时青蛙停在原地，所以目标如果是叶子且已经到达，之后每一秒都还在那里。',
+      },
+      {
+        id: 'frog-position-after-t-seconds-solution',
+        title: '解法：深度优先分摊',
+        summary:
+          '先建无向图。从节点一开始 DFS，携带父节点、当前深度和概率。到达目标时按距离和子节点数量决定是否累加概率；否则在深度未到 t 且还有子节点时，把概率按子节点均分继续递归。',
+        bullets: [
+          '建立邻接表。',
+          '从节点一开始。',
+          '排除父节点得到候选。',
+          '目标节点单独判断。',
+          '恰好 t 秒到达就累加。',
+          '提前到达且没有子节点也累加。',
+          '深度到 t 就停止递归。',
+          '否则按候选数量均分概率。',
+        ],
+        code: `function frogPosition(
+  n: number,
+  edges: number[][],
+  t: number,
+  target: number,
+): number {
+  const graph: number[][] = Array.from({ length: n + 1 }, () => [])
+
+  for (const [left, right] of edges) {
+    graph[left].push(right)
+    graph[right].push(left)
+  }
+
+  let answer = 0
+
+  const dfs = (
+    node: number,
+    parent: number,
+    depth: number,
+    probability: number,
+  ): void => {
+    const children = graph[node].filter((neighbor) => neighbor !== parent)
+
+    if (node === target) {
+      if (depth === t || children.length === 0) {
+        answer += probability
+      }
+
+      return
+    }
+
+    if (depth === t) {
+      return
+    }
+
+    for (const child of children) {
+      dfs(child, node, depth + 1, probability / children.length)
+    }
+  }
+
+  dfs(1, 0, 0, 1)
+
+  return answer
+}`,
+        callout:
+          '节点一没有父节点，用零当哨兵即可；如果目标就是节点一且它有孩子，t 秒后青蛙已经离开，概率为零。',
+      },
+      {
+        id: 'frog-position-after-t-seconds-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在概率分摊、停留条件和深度边界上。',
+        bullets: [
+          '易错点 1：允许跳回父节点，概率计算错误。',
+          '易错点 2：把概率按全图邻居数分摊而不是未访问邻居数。',
+          '易错点 3：目标提前到达但没有处理叶子停留。',
+          '易错点 4：目标提前到达且不是叶子仍然计入。',
+          '易错点 5：超过 t 秒还在继续递归。',
+          '易错点 6：目标就是起点时误判。',
+          '易错点 7：概率用整数除法变成零。',
+          '易错点 8：把无向边只建了单向。',
+          '延伸方向：树上概率、随机游走和深度优先搜索。',
+        ],
+      },
+    ],
+  },
 ];
