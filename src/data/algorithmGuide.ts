@@ -137846,4 +137846,113 @@ ORDER BY username;`,
       },
     ],
   },
+  {
+    id: 'time-needed-to-inform-all-employees',
+    label: '1376. LeetCode 1376. 通知所有员工所需的时间',
+    difficulty: '中等',
+    description:
+      '公司是一棵树，通知沿管理关系向下传递。从根开始累加每条路径的通知时间，取最长路径。',
+    outcome: '你能把组织关系建成树，并用一次遍历求「带权深度」的最大值。',
+    sections: [
+      {
+        id: 'time-needed-to-inform-all-employees-summary',
+        title: '题目在问什么',
+        summary:
+          '公司有 n 名员工，编号从零到 n 减一，headID 是总负责人，manager[i] 是第 i 名员工的上级，informTime[i] 是他通知直接下属需要的时间。通知从总负责人开始逐层向下传递，同一层可以并行。要求返回通知到所有员工所需的最少总时间。',
+        bullets: [
+          'n 名员工。',
+          '有一名总负责人。',
+          'manager 记录上级。',
+          '总负责人的上级为负一。',
+          'informTime 是通知下属的耗时。',
+          '通知逐层向下。',
+          '同一层可以并行。',
+          '要求所有员工都收到。',
+          '返回最少总时间。',
+          '时间按路径累加。',
+        ],
+      },
+      {
+        id: 'time-needed-to-inform-all-employees-model',
+        title: '最长带权路径',
+        summary:
+          '上下级关系构成一棵树，根是总负责人。通知到某个员工的时间，等于从根到他的路径上所有上级通知时间之和。全体员工都收到的时间，就是所有路径和的最大值。把下属关系建图后遍历，累计到每个节点的耗时并取最大。',
+        bullets: [
+          '组织关系是一棵树。',
+          '根是总负责人。',
+          '每条边有权重。',
+          '到达时间等于路径和。',
+          '同一层并行不影响最大值。',
+          '答案是最长带权路径。',
+          '遍历时携带累计时间。',
+          '每个节点只访问一次。',
+        ],
+        callout:
+          '为什么答案是最大路径和而不是总和？通知在每条父子边上依次发生，但不同分支可以同时进行，所以总时间由最慢的那条链决定。',
+      },
+      {
+        id: 'time-needed-to-inform-all-employees-solution',
+        title: '解法：显式栈遍历',
+        summary:
+          '先把每个员工的下属列表建出来。用栈保存员工和到达他时已经用掉的时间，弹出时加上他自己的通知时间，更新最大值，再把下属和累计时间压栈。',
+        bullets: [
+          '建立下属列表。',
+          '跳过没有上级的根。',
+          '栈放入根和零时间。',
+          '弹出当前员工。',
+          '累计时间加上他的通知时间。',
+          '更新全局最大时间。',
+          '把下属和累计时间压栈。',
+          '遍历结束返回最大值。',
+        ],
+        code: `function numOfMinutes(
+  n: number,
+  headID: number,
+  manager: number[],
+  informTime: number[],
+): number {
+  const subordinates: number[][] = Array.from({ length: n }, () => [])
+
+  for (let employee = 0; employee < n; employee += 1) {
+    if (manager[employee] !== -1) {
+      subordinates[manager[employee]].push(employee)
+    }
+  }
+
+  const stack: Array<[number, number]> = [[headID, 0]]
+  let total = 0
+
+  while (stack.length > 0) {
+    const [employee, elapsed] = stack.pop()!
+    const finish = elapsed + informTime[employee]
+    total = Math.max(total, finish)
+
+    for (const subordinate of subordinates[employee]) {
+      stack.push([subordinate, finish])
+    }
+  }
+
+  return total
+}`,
+        callout:
+          '用显式栈而不是递归，是为了避免公司是一条长链时递归深度过大；遍历顺序不影响最大值。',
+      },
+      {
+        id: 'time-needed-to-inform-all-employees-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在路径累加、并行语义和根的识别上。',
+        bullets: [
+          '易错点 1：把所有通知时间求和，忽略了并行。',
+          '易错点 2：把根的通知时间重复计算。',
+          '易错点 3：累计时间没有沿路径传递。',
+          '易错点 4：根识别成编号零而不是上级为负一。',
+          '易错点 5：同一员工被多个上级指向导致重复。',
+          '易错点 6：用递归处理长链导致栈溢出。',
+          '易错点 7：忘记更新全局最大值。',
+          '易错点 8：把 informTime 当成边权方向搞反。',
+          '延伸方向：树的最长路径、带权深度和迭代遍历。',
+        ],
+      },
+    ],
+  },
 ];
