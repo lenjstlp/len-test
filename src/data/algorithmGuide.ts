@@ -137665,4 +137665,91 @@ ORDER BY username;`,
       },
     ],
   },
+  {
+    id: 'generate-a-string-with-characters-that-have-odd-counts',
+    label: '1374. LeetCode 1374. 生成每种字符都是奇数个的字符串',
+    difficulty: '简单',
+    description:
+      '构造一个长度为 n 的字符串，让每种字符出现奇数次。n 为奇数就全用 a，n 为偶数就用 n 减一个 a 再加一个 b。',
+    outcome: '你能利用奇偶性构造合法字符串，并理解只有两种字符就足以满足条件。',
+    sections: [
+      {
+        id: 'generate-a-string-with-characters-that-have-odd-counts-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个整数 n。要求返回一个长度为 n 的字符串，使得字符串中每种出现的字符都出现奇数次。字符只能是小写英文字母，答案不唯一。',
+        bullets: [
+          '长度必须为 n。',
+          '只含小写字母。',
+          '每种出现的字符次数为奇数。',
+          '可以只用一种字符。',
+          '答案不唯一。',
+          'n 至少为一。',
+          '字符种类不限。',
+          '返回字符串。',
+          '不要求最少字符种类。',
+          '奇数次包括一、三、五等。',
+        ],
+      },
+      {
+        id: 'generate-a-string-with-characters-that-have-odd-counts-model',
+        title: '按奇偶性构造',
+        summary:
+          '奇偶性决定构造方式。n 是奇数时全部用 a，a 出现 n 次是奇数；n 是偶数时用 n 减一个 a，再补一个 b，a 出现奇数次、b 出现一次，都满足条件。',
+        bullets: [
+          'n 为奇数时全用 a。',
+          'n 为偶数时用一个 b 收尾。',
+          'a 的数量保持奇数。',
+          'b 只出现一次。',
+          '两种字符足够。',
+          '不需要更多种类。',
+          '长度正好为 n。',
+          '构造是常数时间。',
+        ],
+        callout:
+          '为什么偶数要减去一个 a？如果 n 个全用 a，出现次数是偶数，不满足条件；拿出一个位置放 b，剩下的 n 减一就是奇数。',
+      },
+      {
+        id: 'generate-a-string-with-characters-that-have-odd-counts-solution',
+        title: '解法：偶数补一个 b',
+        summary:
+          '判断 n 的奇偶。奇数直接重复 n 个 a；偶数重复 n 减一个 a，再拼接一个 b。返回结果字符串。',
+        bullets: [
+          '判断 n 是否为奇数。',
+          '奇数返回 n 个 a。',
+          '偶数返回 n 减一个 a。',
+          '再拼接一个 b。',
+          '长度正好为 n。',
+          '两种字符都是奇数次。',
+          '不需要循环构造复杂结构。',
+          '直接返回字符串。',
+        ],
+        code: `function generateTheString(n: number): string {
+  if (n % 2 === 1) {
+    return 'a'.repeat(n)
+  }
+
+  return 'a'.repeat(n - 1) + 'b'
+}`,
+        callout:
+          'repeat 的次数为零是合法的，但本题 n 至少为一，偶数时 n 减一至少为一，不会出现空字符串。',
+      },
+      {
+        id: 'generate-a-string-with-characters-that-have-odd-counts-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在奇偶判断、补字符和长度控制上。',
+        bullets: [
+          '易错点 1：偶数时也全用 a。',
+          '易错点 2：奇数时补 b，导致 a 变成偶数次。',
+          '易错点 3：拼接后长度不是 n。',
+          '易错点 4：用了多个字符但其中有偶数次。',
+          '易错点 5：把零次也当成奇数次。',
+          '易错点 6：返回字符数组而不是字符串。',
+          '易错点 7：n 为一时构造出空串。',
+          '易错点 8：奇偶判断写成取模一。',
+          '延伸方向：构造题、奇偶性和字符串拼接。',
+        ],
+      },
+    ],
+  },
 ];
