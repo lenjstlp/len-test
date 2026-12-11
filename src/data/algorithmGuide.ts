@@ -138263,4 +138263,115 @@ LEFT JOIN EmployeeUNI AS eu ON e.id = eu.id;`,
       },
     ],
   },
+  {
+    id: 'lucky-numbers-in-a-matrix',
+    label: '1380. LeetCode 1380. 矩阵中的幸运数',
+    difficulty: '简单',
+    description:
+      '幸运数是所在行最小、所在列最大的元素。逐行找最小值位置，再检查该列是否最大即可。',
+    outcome: '你能把两个方向的极值条件拆成两遍检查，并按行定位候选。',
+    sections: [
+      {
+        id: 'lucky-numbers-in-a-matrix-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个 m 行 n 列的矩阵，元素互不相同。要求找出所有「幸运数」：它在所在行中最小，在所在列中最大。按任意顺序返回这些数。',
+        bullets: [
+          '矩阵元素互不相同。',
+          '幸运数在行内最小。',
+          '同时列内最大。',
+          '可能没有幸运数。',
+          '也可能有多个。',
+          '返回数值而不是坐标。',
+          '顺序不要求。',
+          '矩阵至少一行一列。',
+          '只需要输出值。',
+          '每行最多一个候选。',
+        ],
+      },
+      {
+        id: 'lucky-numbers-in-a-matrix-model',
+        title: '逐行找候选再验列',
+        summary:
+          '每行最多只有一个最小值，把它作为候选。找到某一行的最小值位置后，检查这一列里是否有更大的元素；没有更大的，这个候选就是幸运数。逐行重复即可。',
+        bullets: [
+          '先找每行最小值。',
+          '记录它所在的列。',
+          '再扫描该列。',
+          '列内没有更大值就成立。',
+          '有更大值就淘汰。',
+          '逐行处理。',
+          '元素互不相同避免并列。',
+          '结果不要求排序。',
+        ],
+        callout:
+          '为什么每行最多一个候选？元素互不相同，所以每行的最小值唯一；列最大值也唯一，候选只需要验证一次。',
+      },
+      {
+        id: 'lucky-numbers-in-a-matrix-solution',
+        title: '解法：两次扫描',
+        summary:
+          '遍历每一行，找到最小值的列下标，把它作为候选。再沿这一列向上向下比较，确认没有更大的元素；确认成立就加入结果。',
+        bullets: [
+          '逐行处理。',
+          '假设第一列是最小值。',
+          '比较出本行最小列。',
+          '取候选值。',
+          '扫描同一列。',
+          '发现更大值就淘汰。',
+          '否则加入结果。',
+          '返回结果数组。',
+        ],
+        code: `function luckyNumbers(matrix: number[][]): number[] {
+  const rows = matrix.length
+  const cols = matrix[0].length
+  const result: number[] = []
+
+  for (let row = 0; row < rows; row += 1) {
+    let minCol = 0
+
+    for (let col = 1; col < cols; col += 1) {
+      if (matrix[row][col] < matrix[row][minCol]) {
+        minCol = col
+      }
+    }
+
+    const candidate = matrix[row][minCol]
+    let isMax = true
+
+    for (let other = 0; other < rows; other += 1) {
+      if (matrix[other][minCol] > candidate) {
+        isMax = false
+        break
+      }
+    }
+
+    if (isMax) {
+      result.push(candidate)
+    }
+  }
+
+  return result
+}`,
+        callout:
+          '检查列最大值时从第一行扫到最后一行，包括当前行本身；当前行只有一个候选，自己和自己比较大小时不会误判。',
+      },
+      {
+        id: 'lucky-numbers-in-a-matrix-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在极值方向、列定位和候选验证上。',
+        bullets: [
+          '易错点 1：把行最大值当候选。',
+          '易错点 2：把列最小值当条件。',
+          '易错点 3：列下标用了行下标。',
+          '易错点 4：验证列时只看相邻行。',
+          '易错点 5：没有遍历完整列就下结论。',
+          '易错点 6：返回坐标而不是数值。',
+          '易错点 7：认为每列都有幸运数。',
+          '易错点 8：元素重复时误用唯一性。',
+          '延伸方向：矩阵极值、多条件筛选和模拟。',
+        ],
+      },
+    ],
+  },
 ];
