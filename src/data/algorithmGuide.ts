@@ -137529,4 +137529,140 @@ ORDER BY username;`,
       },
     ],
   },
+  {
+    id: 'maximum-sum-bst-in-binary-tree',
+    label: '1373. LeetCode 1373. 二叉搜索子树的最大键值和',
+    difficulty: '困难',
+    description:
+      '在二叉树中找键值和最大的二叉搜索子树。后序遍历同时返回是否合法、最小值、最大值和子树和，自底向上合并。',
+    outcome:
+      '你能用一次后序遍历同时维护子树合法性、边界和和，把重复检查降到 O(n)。',
+    sections: [
+      {
+        id: 'maximum-sum-bst-in-binary-tree-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一棵二叉树的根节点 root，节点值可以为负。要求找出所有满足二叉搜索树性质的子树，返回其中节点键值和最大的那个子树的和。空子树的和按零计算，因此答案不会小于零。',
+        bullets: [
+          '节点值可以为负。',
+          '子树指某个节点及其所有后代。',
+          '左子树所有值必须小于根。',
+          '右子树所有值必须大于根。',
+          '左右子树本身也必须是二叉搜索树。',
+          '要求键值和最大的合法子树。',
+          '空子树的和记为零。',
+          '答案至少为零。',
+          '只需要返回和，不需要返回根节点。',
+          '树至少有一个节点。',
+        ],
+      },
+      {
+        id: 'maximum-sum-bst-in-binary-tree-model',
+        title: '后序汇报四元组',
+        summary:
+          '后序遍历时，每个子树向上汇报四件事：是否合法、最小值、最大值、键值和。空孩子用最小值正无穷、最大值负无穷作为哨兵，这样边界比较不需要额外分支。当前节点合法当且仅当左右子树都合法、当前值大于左子树最大值、小于右子树最小值。',
+        bullets: [
+          '后序自底向上。',
+          '每个子树返回合法标记。',
+          '同时返回最小值和最大值。',
+          '还返回整棵子树的和。',
+          '空孩子的哨兵值保证边界判断成立。',
+          '左子树必须合法。',
+          '右子树必须合法。',
+          '当前值要大于左最大值且小于右最小值。',
+          '合法就把左右和与当前值相加。',
+        ],
+        callout:
+          '为什么只比较左子树最大值和右子树最小值就够了？二叉搜索树只需要根大于左子树全部节点、小于右子树全部节点，而左右子树已经合法，所以边界值与根比较即可。',
+      },
+      {
+        id: 'maximum-sum-bst-in-binary-tree-solution',
+        title: '解法：一次后序遍历',
+        summary:
+          '递归函数返回合法标记、最小值、最大值和子树和。空节点视为合法且和为零，最小值设正无穷、最大值设负无穷。左右都合法且当前值落在边界之间时，合并出新和并更新全局答案；否则返回非法标记。',
+        bullets: [
+          '递归函数返回四个字段。',
+          '空节点视为合法且和为零。',
+          '空节点最小值设正无穷。',
+          '空节点最大值设负无穷。',
+          '递归左右子树。',
+          '左右都合法才继续。',
+          '比较当前值与左右边界。',
+          '不合法返回非法标记。',
+          '合法就算新和并更新答案。',
+          '向上返回合法子树信息。',
+        ],
+        code: `function maxSumBST(root: TreeNode | null): number {
+  let best = 0
+
+  type Info = {
+    isBst: boolean
+    min: number
+    max: number
+    sum: number
+  }
+
+  const walk = (node: TreeNode | null): Info => {
+    if (node === null) {
+      return {
+        isBst: true,
+        min: Infinity,
+        max: -Infinity,
+        sum: 0,
+      }
+    }
+
+    const left = walk(node.left)
+    const right = walk(node.right)
+
+    if (
+      left.isBst &&
+      right.isBst &&
+      node.val > left.max &&
+      node.val < right.min
+    ) {
+      const sum = left.sum + right.sum + node.val
+      best = Math.max(best, sum)
+
+      return {
+        isBst: true,
+        min: Math.min(left.min, node.val),
+        max: Math.max(right.max, node.val),
+        sum,
+      }
+    }
+
+    return {
+      isBst: false,
+      min: 0,
+      max: 0,
+      sum: 0,
+    }
+  }
+
+  walk(root)
+
+  return best
+}`,
+        callout:
+          '答案初始为零而不是负无穷：题目把空子树的和视为零，所有节点值都为负时，最优选择就是不选任何子树。',
+      },
+      {
+        id: 'maximum-sum-bst-in-binary-tree-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在合法性判定、边界维护和起始值上。',
+        bullets: [
+          '易错点 1：只检查当前节点与直接孩子的大小关系。',
+          '易错点 2：没有检查整个左子树的最大值。',
+          '易错点 3：空节点的最小值和最大值设反。',
+          '易错点 4：不合法时仍然返回了错误的边界值。',
+          '易错点 5：答案初始化为负无穷而不是零。',
+          '易错点 6：合法时只累加当前节点。',
+          '易错点 7：把「子树」理解成任意路径。',
+          '易错点 8：对每个子树重复检查，复杂度退到平方级。',
+          '延伸方向：树形 DP、后序遍历和二叉搜索树性质。',
+        ],
+      },
+    ],
+  },
 ];
