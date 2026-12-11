@@ -138165,4 +138165,102 @@ LEFT JOIN EmployeeUNI AS eu ON e.id = eu.id;`,
       },
     ],
   },
+  {
+    id: 'find-a-corresponding-node-of-a-binary-tree-in-a-clone-of-that-tree',
+    label: '1379. LeetCode 1379. 找出克隆二叉树中的相同节点',
+    difficulty: '中等',
+    description:
+      '原树和克隆树结构相同，要找原树中目标节点在克隆树中的对应节点。两棵树同步遍历，原树命中时返回克隆树当前节点。',
+    outcome: '你能利用两棵树结构一致，把「找对应节点」变成「同步递归」。',
+    sections: [
+      {
+        id: 'find-a-corresponding-node-of-a-binary-tree-in-a-clone-of-that-tree-summary',
+        title: '题目在问什么',
+        summary:
+          '给定两棵结构完全相同的二叉树 original 和 cloned，以及原树中的一个节点 target。要求返回克隆树中与 target 对应的那个节点。题目保证 target 是原树中的节点。',
+        bullets: [
+          '两棵树结构相同。',
+          'cloned 是 original 的深拷贝。',
+          'target 是原树节点。',
+          '要返回克隆树中的对应节点。',
+          '节点值可能重复。',
+          '不能只按值查找。',
+          '返回的是节点引用。',
+          '树可能为空。',
+          '目标可以是任意节点。',
+          '只需要找一个。',
+        ],
+      },
+      {
+        id: 'find-a-corresponding-node-of-a-binary-tree-in-a-clone-of-that-tree-model',
+        title: '两棵树同步递归',
+        summary:
+          '两棵树结构完全一致，因此可以同步递归：如果原树当前节点就是 target，克隆树当前节点就是答案；否则先查左子树，再查右子树。因为节点值可能重复，必须用引用相等判断目标。',
+        bullets: [
+          '两棵树同步前进。',
+          '原树命中就返回克隆节点。',
+          '节点值重复时不能按值找。',
+          '引用相等才是目标。',
+          '先左后右或反之都行。',
+          '找到即返回。',
+          '空节点返回空。',
+          '只需要一条到目标的搜索路径。',
+        ],
+        callout:
+          '为什么不能按节点值查找？值可能重复，按值会返回错误的节点；题目给的是原树中的引用，用引用比较才能唯一确定。',
+      },
+      {
+        id: 'find-a-corresponding-node-of-a-binary-tree-in-a-clone-of-that-tree-solution',
+        title: '解法：同步深度优先',
+        summary:
+          '递归函数同时接收原树节点和克隆树节点。任一为空返回空；原树节点等于目标就返回克隆树节点；否则先递归左孩子，找不到再递归右孩子。',
+        bullets: [
+          '递归接收两个树的当前节点。',
+          '任一为空返回空。',
+          '原树节点等于目标返回克隆节点。',
+          '先查左子树。',
+          '左子树找到就返回。',
+          '再查右子树。',
+          '都不在返回空。',
+          '结构一致保证位置对应。',
+        ],
+        code: `function getTargetCopy(
+  original: TreeNode | null,
+  cloned: TreeNode | null,
+  target: TreeNode | null,
+): TreeNode | null {
+  if (original === null || cloned === null) {
+    return null
+  }
+
+  if (original === target) {
+    return cloned
+  }
+
+  return (
+    getTargetCopy(original.left, cloned.left, target) ??
+    getTargetCopy(original.right, cloned.right, target)
+  )
+}`,
+        callout:
+          '空值合并运算符只在左侧为 null 或 undefined 时继续查右子树；节点对象本身不会是空值，所以不会误跳过答案。',
+      },
+      {
+        id: 'find-a-corresponding-node-of-a-binary-tree-in-a-clone-of-that-tree-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在值比较、树同步和空值处理上。',
+        bullets: [
+          '易错点 1：按节点值查找，遇到重复值出错。',
+          '易错点 2：只遍历原树不遍历克隆树。',
+          '易错点 3：返回原树节点而不是克隆节点。',
+          '易错点 4：左右子树结构错位。',
+          '易错点 5：找不到时返回了错误节点。',
+          '易错点 6：空树没有提前返回。',
+          '易错点 7：用值相等代替引用相等。',
+          '易错点 8：只查左子树。',
+          '延伸方向：树的同步遍历、引用比较和深拷贝。',
+        ],
+      },
+    ],
+  },
 ];
