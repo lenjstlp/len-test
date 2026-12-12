@@ -139104,4 +139104,115 @@ ORDER BY p.product_id, y.report_year;`,
       },
     ],
   },
+  {
+    id: 'sort-integers-by-the-power-value',
+    label: '1387. LeetCode 1387. 将整数按权重排序',
+    difficulty: '中等',
+    description:
+      '权重是按规则变到 1 的步数，按权重升序、数值升序排序后取第 k 个。用记忆化计算权重。',
+    outcome: '你能把重复的子问题缓存起来，并写出双关键字排序。',
+    sections: [
+      {
+        id: 'sort-integers-by-the-power-value-summary',
+        title: '题目在问什么',
+        summary:
+          '整数 x 的权重定义如下：如果 x 是偶数就变成 x 除以二，如果 x 是奇数就变成 3x 加一，重复直到变成一，权重就是操作次数。给定区间 lo 到 hi 和整数 k，要求把区间内所有整数按权重升序排序，权重相同按数值升序，返回第 k 个数。',
+        bullets: [
+          '权重是到一的步数。',
+          '奇数规则是三 x 加一。',
+          '偶数规则是除以二。',
+          '区间包含两端。',
+          '按权重升序。',
+          '权重相同按数值升序。',
+          'k 从一开始。',
+          '返回第 k 个整数。',
+          '区间长度至少为 k。',
+          '数值范围不大。',
+        ],
+      },
+      {
+        id: 'sort-integers-by-the-power-value-model',
+        title: '递归权重加记忆化',
+        summary:
+          '每个数的权重可以由它变化后的数加一得到，天然适合递归加记忆化。先求出区间内每个数的权重，把权重和数值配对排序，最后取第 k 减一个元素的数值。',
+        bullets: [
+          '一的权重是零。',
+          '偶数递归到一半。',
+          '奇数递归到三 x 加一。',
+          '结果加一。',
+          '用映射缓存已算权重。',
+          '区间内逐个求权重。',
+          '按权重和数值排序。',
+          '取第 k 个。',
+        ],
+        callout:
+          '为什么记忆化有效？不同的数在变化过程中可能汇合到同一个值，缓存后第二次遇到直接查表，避免重复计算。',
+      },
+      {
+        id: 'sort-integers-by-the-power-value-solution',
+        title: '解法：记忆化加排序',
+        summary:
+          '用映射保存已知权重，一的权重为零。递归函数按奇偶规则变换并加一，结果写回映射。把区间内每个数及其权重组成二元组排序，返回第 k 个的数值。',
+        bullets: [
+          '映射初始包含一的权重。',
+          '递归函数先查映射。',
+          '偶数取一半。',
+          '奇数取三 x 加一。',
+          '递归结果加一写回。',
+          '区间内逐个求权重。',
+          '按权重升序排序。',
+          '权重相同按数值升序。',
+          '返回第 k 个数值。',
+        ],
+        code: `function getKth(lo: number, hi: number, k: number): number {
+  const memo = new Map<number, number>()
+  memo.set(1, 0)
+
+  const power = (value: number): number => {
+    const cached = memo.get(value)
+
+    if (cached !== undefined) {
+      return cached
+    }
+
+    const next = value % 2 === 0 ? value / 2 : 3 * value + 1
+    const result = power(next) + 1
+    memo.set(value, result)
+
+    return result
+  }
+
+  const values: Array<[number, number]> = []
+
+  for (let value = lo; value <= hi; value += 1) {
+    values.push([power(value), value])
+  }
+
+  values.sort((left, right) =>
+    left[0] !== right[0] ? left[0] - right[0] : left[1] - right[1],
+  )
+
+  return values[k - 1][1]
+}`,
+        callout:
+          '递归过程可能经过比 hi 更大的数，缓存不能只开长度为 hi 的数组；用映射保存所有见过的值更稳妥。',
+      },
+      {
+        id: 'sort-integers-by-the-power-value-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在递归规则、缓存范围和排序顺序上。',
+        bullets: [
+          '易错点 1：奇数规则的系数写错。',
+          '易错点 2：权重把一到一的一步算进去。',
+          '易错点 3：缓存只开到 hi，遇到更大的中间值越界。',
+          '易错点 4：只按权重排序，忽略数值兜底。',
+          '易错点 5：k 当成零下标。',
+          '易错点 6：没有缓存导致重复计算。',
+          '易错点 7：把权重返回成数值。',
+          '易错点 8：区间端点写反。',
+          '延伸方向：记忆化搜索、双关键字排序和函数递归。',
+        ],
+      },
+    ],
+  },
 ];
