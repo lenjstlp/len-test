@@ -139541,4 +139541,139 @@ ORDER BY p.product_id, y.report_year;`,
       },
     ],
   },
+  {
+    id: 'check-if-there-is-a-valid-path-in-a-grid',
+    label: '1391. LeetCode 1391. 检查网格中是否存在有效路径',
+    difficulty: '中等',
+    description:
+      '每个格子有固定形状的街道，判断能否从左上走到右下。把街道定义成允许的方向集合，BFS 时检查两边是否互相连通。',
+    outcome: '你能把「道路匹配」写成双向连接检查，并用 BFS 判断可达性。',
+    sections: [
+      {
+        id: 'check-if-there-is-a-valid-path-in-a-grid-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个 m 行 n 列的网格，每个格子的数字一到六表示一种街道形状，决定它能连接到哪些相邻格子。要求判断从左上角出发，能否沿着互相匹配的街道走到右下角。',
+        bullets: [
+          '每个格子是一种街道。',
+          '街道有固定连接方向。',
+          '只能沿连接方向移动。',
+          '两个格子必须互相连接。',
+          '起点是左上角。',
+          '终点是右下角。',
+          '不能斜着走。',
+          '网格至少一行一列。',
+          '街道不能旋转。',
+          '返回是否存在路径。',
+        ],
+      },
+      {
+        id: 'check-if-there-is-a-valid-path-in-a-grid-model',
+        title: '街道映射成方向集合',
+        summary:
+          '把六种街道分别映射成允许的方向集合。从起点开始 BFS，尝试当前格子允许的每个方向；邻居必须存在、并且它的街道也要允许相反方向，两个条件同时满足才能走过去。',
+        bullets: [
+          '一连接左右。',
+          '二连接上下。',
+          '三连接左下。',
+          '四连接右下。',
+          '五连接左上。',
+          '六连接右上。',
+          '移动要检查双向连接。',
+          '已访问格子不重复入队。',
+        ],
+        callout:
+          '为什么只检查当前格子允许的方向不够？道路必须两边都能接上，如果邻居没有朝回来的接口，这条路在物理上是不通的。',
+      },
+      {
+        id: 'check-if-there-is-a-valid-path-in-a-grid-solution',
+        title: '解法：BFS 加方向匹配',
+        summary:
+          '先定义方向编号、坐标增量和相反方向。从左上角开始 BFS，按当前街道的连接方向扩展；邻居越界、已访问或街道没有相反接口都跳过。访问到右下角即返回真。',
+        bullets: [
+          '定义四个方向和增量。',
+          '定义相反方向。',
+          '定义每种街道的连接。',
+          '起点入队并标记。',
+          '弹出当前格子。',
+          '遍历当前街道允许的方向。',
+          '检查邻居是否有相反接口。',
+          '访问到终点返回真。',
+          '遍历完没有到达返回假。',
+        ],
+        code: `function hasValidPath(grid: number[][]): boolean {
+  const connections: Record<number, number[]> = {
+    1: [2, 3],
+    2: [0, 1],
+    3: [2, 1],
+    4: [3, 1],
+    5: [2, 0],
+    6: [3, 0],
+  }
+  const rowDelta = [-1, 1, 0, 0]
+  const colDelta = [0, 0, -1, 1]
+  const opposite = [1, 0, 3, 2]
+  const rows = grid.length
+  const cols = grid[0].length
+  const visited = Array.from({ length: rows }, () =>
+    new Array<boolean>(cols).fill(false),
+  )
+  const queue: Array<[number, number]> = [[0, 0]]
+  visited[0][0] = true
+
+  while (queue.length > 0) {
+    const [row, col] = queue.shift()!
+
+    if (row === rows - 1 && col === cols - 1) {
+      return true
+    }
+
+    for (const direction of connections[grid[row][col]]) {
+      const nextRow = row + rowDelta[direction]
+      const nextCol = col + colDelta[direction]
+
+      if (
+        nextRow < 0 ||
+        nextRow >= rows ||
+        nextCol < 0 ||
+        nextCol >= cols ||
+        visited[nextRow][nextCol]
+      ) {
+        continue
+      }
+
+      if (
+        !connections[grid[nextRow][nextCol]].includes(opposite[direction])
+      ) {
+        continue
+      }
+
+      visited[nextRow][nextCol] = true
+      queue.push([nextRow, nextCol])
+    }
+  }
+
+  return false
+}`,
+        callout:
+          '方向编号必须和增量、相反方向表一一对应：这里零到三分别是上、下、左、右，写错一个就会把通路判断反。',
+      },
+      {
+        id: 'check-if-there-is-a-valid-path-in-a-grid-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在街道连接、双向匹配和方向表上。',
+        bullets: [
+          '易错点 1：只检查当前街道，不检查邻居接口。',
+          '易错点 2：把街道编号和方向编号混淆。',
+          '易错点 3：相反方向表写错。',
+          '易错点 4：越界判断缺失。',
+          '易错点 5：已访问格子重复入队。',
+          '易错点 6：起点就是终点时返回假。',
+          '易错点 7：只走一个方向。',
+          '易错点 8：把六种街道的连接方向记错。',
+          '延伸方向：图遍历、方向编码和网格连通性。',
+        ],
+      },
+    ],
+  },
 ];
