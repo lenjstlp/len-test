@@ -139676,4 +139676,101 @@ ORDER BY p.product_id, y.report_year;`,
       },
     ],
   },
+  {
+    id: 'longest-happy-prefix',
+    label: '1392. LeetCode 1392. 最长快乐前缀',
+    difficulty: '困难',
+    description:
+      '求最长的真前缀，它同时是后缀。用 KMP 的失配数组，最后一个位置的匹配长度就是答案长度。',
+    outcome: '你能用 KMP 前缀函数在线性时间求出最长的相等前后缀。',
+    sections: [
+      {
+        id: 'longest-happy-prefix-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个字符串 s。快乐前缀指一个既是 s 的真前缀、又是 s 的真后缀的字符串，真前缀和真后缀都不能等于 s 本身。要求返回最长的快乐前缀；不存在时返回空字符串。',
+        bullets: [
+          '前缀从开头开始。',
+          '后缀到结尾结束。',
+          '必须是真前缀和真后缀。',
+          '不能等于原串。',
+          '要求最长。',
+          '不存在返回空串。',
+          '字符串非空。',
+          '只含小写字母。',
+          '返回字符串本身。',
+          '长度可以为零。',
+        ],
+      },
+      {
+        id: 'longest-happy-prefix-model',
+        title: 'KMP 前缀函数',
+        summary:
+          'KMP 的前缀函数 next[i] 表示 s 的前 i 加一个字符中，最长的相等前后缀长度。构建到最后一个字符时，next 的最后一项就是整个字符串的最长相等前后缀长度；取对应长度的前缀即可。',
+        bullets: [
+          '前缀函数记录最长相等前后缀。',
+          '从第二个字符开始构建。',
+          '失配时沿着 next 回退。',
+          '匹配时长度加一。',
+          '记录当前位置的匹配长度。',
+          '最后一项就是答案长度。',
+          '截取前缀返回。',
+        ],
+        callout:
+          '为什么最后一项就是答案？前缀函数定义在整个字符串上时，它衡量的正是「前缀等于后缀」的最长长度；真前缀要求长度小于原串，而回退过程保证不会取到全长。',
+      },
+      {
+        id: 'longest-happy-prefix-solution',
+        title: '解法：构建前缀函数',
+        summary:
+          '初始化失配数组。用两个指针：一个遍历字符串，一个记录当前匹配长度。失配时根据已匹配长度回退，匹配时长度加一，把长度记录到当前位置。最后按照数组最后一项截取前缀。',
+        bullets: [
+          '失配数组初始全零。',
+          '从下标一开始遍历。',
+          '匹配长度初始为零。',
+          '失配时回退到前一个位置。',
+          '字符相等就长度加一。',
+          '记录当前位置的匹配长度。',
+          '最后一项是答案长度。',
+          '截取前缀返回。',
+        ],
+        code: `function longestPrefix(s: string): string {
+  const length = s.length
+  const next = new Array<number>(length).fill(0)
+
+  for (let index = 1, matched = 0; index < length; index += 1) {
+    while (matched > 0 && s[index] !== s[matched]) {
+      matched = next[matched - 1]
+    }
+
+    if (s[index] === s[matched]) {
+      matched += 1
+    }
+
+    next[index] = matched
+  }
+
+  return s.slice(0, next[length - 1])
+}`,
+        callout:
+          '回退用的是 next[matched 减一]，不是 next[index 减一]；前者沿着已匹配前缀继续找更短的候选，后者是另一个位置的状态，混用会得到错误长度。',
+      },
+      {
+        id: 'longest-happy-prefix-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在回退位置、真前缀边界和截取长度上。',
+        bullets: [
+          '易错点 1：回退时用当前下标的前一项。',
+          '易错点 2：把整个字符串当成快乐前缀。',
+          '易错点 3：从头暴力比较导致平方级。',
+          '易错点 4：匹配长度没有随失配更新。',
+          '易错点 5：最后取的是匹配长度而不是下标。',
+          '易错点 6：空字符串没有返回空。',
+          '易错点 7：前缀函数只构建到倒数第二项。',
+          '易错点 8：只返回长度而不是字符串。',
+          '延伸方向：KMP、字符串匹配和前缀函数。',
+        ],
+      },
+    ],
+  },
 ];
