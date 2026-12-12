@@ -138604,4 +138604,181 @@ LEFT JOIN EmployeeUNI AS eu ON e.id = eu.id;`,
       },
     ],
   },
+  {
+    id: 'maximum-performance-of-a-team',
+    label: '1383. LeetCode 1383. 最大的团队表现值',
+    difficulty: '困难',
+    description:
+      '从工程师中选至多 k 人，表现值是速度和乘最小效率。按效率降序枚举最低效率，用最小堆维护最大的 k 个速度。',
+    outcome:
+      '你能把「乘积中的最小值」固定成枚举顺序，并用堆维护固定大小的最优速度集合。',
+    sections: [
+      {
+        id: 'maximum-performance-of-a-team-summary',
+        title: '题目在问什么',
+        summary:
+          '公司有 n 名工程师，每名有速度和效率两个值。要选至多 k 名工程师组成团队，团队表现值等于团队速度之和乘以团队中最低的效率。要求返回最大可能的表现值，结果对一亿零七取模。',
+        bullets: [
+          'n 名工程师。',
+          '每人有速度和效率。',
+          '最多选 k 人。',
+          '表现值等于速度之和乘最小效率。',
+          '可以少于 k 人。',
+          '要求最大表现值。',
+          '效率决定团队下限。',
+          '速度可以累加。',
+          '结果取模。',
+          'n 至少为一。',
+        ],
+      },
+      {
+        id: 'maximum-performance-of-a-team-model',
+        title: '枚举最低效率',
+        summary:
+          '枚举团队中效率最低的那个人，把效率不低于他的工程师都作为候选；在这个候选集合里选速度最大的至多 k 人，速度之和越大越好。按效率从高到低扫描，边加入速度边用小根堆保留最大的 k 个速度。',
+        bullets: [
+          '按效率降序排序。',
+          '扫描到的人效率都不低于当前。',
+          '当前人就是最低效率。',
+          '在已扫描的人里选速度最大的。',
+          '小根堆保留 k 个。',
+          '速度和随入堆累加。',
+          '超过 k 个弹出最小速度。',
+          '每一步用速度和乘当前效率更新答案。',
+        ],
+        callout:
+          '为什么固定最低效率后只选速度最大的？在最低效率不变时，表现值与速度和成正比，选更多更大的速度只会让结果更大，所以保留最大的至多 k 个速度就是最优。',
+      },
+      {
+        id: 'maximum-performance-of-a-team-solution',
+        title: '解法：排序加小根堆',
+        summary:
+          '把效率和速度配对后按效率降序排序。遍历时把速度压入小根堆并累加，堆超过 k 个就弹出最小速度并扣减。每一步用当前速度和乘当前效率，和全局最大比较。',
+        bullets: [
+          '效率和速度配对。',
+          '按效率降序排序。',
+          '准备小根堆。',
+          '速度入堆并累加。',
+          '堆超过 k 个就弹出最小。',
+          '扣减弹出的速度。',
+          '计算当前速度和乘效率。',
+          '与最大表现值比较。',
+          '返回取模结果。',
+        ],
+        code: `class MinHeap {
+  private data: number[] = []
+
+  size(): number {
+    return this.data.length
+  }
+
+  push(value: number): void {
+    this.data.push(value)
+    let index = this.data.length - 1
+
+    while (index > 0) {
+      const parent = (index - 1) >> 1
+
+      if (this.data[parent] <= this.data[index]) {
+        break
+      }
+
+      const temp = this.data[parent]
+      this.data[parent] = this.data[index]
+      this.data[index] = temp
+      index = parent
+    }
+  }
+
+  pop(): number {
+    const top = this.data[0]
+    const last = this.data.pop()!
+
+    if (this.data.length > 0) {
+      this.data[0] = last
+      let index = 0
+
+      while (true) {
+        const left = index * 2 + 1
+        const right = left + 1
+        let smallest = index
+
+        if (left < this.data.length && this.data[left] < this.data[smallest]) {
+          smallest = left
+        }
+
+        if (right < this.data.length && this.data[right] < this.data[smallest]) {
+          smallest = right
+        }
+
+        if (smallest === index) {
+          break
+        }
+
+        const temp = this.data[smallest]
+        this.data[smallest] = this.data[index]
+        this.data[index] = temp
+        index = smallest
+      }
+    }
+
+    return top
+  }
+}
+
+function maxPerformance(
+  n: number,
+  speed: number[],
+  efficiency: number[],
+  k: number,
+): number {
+  const engineers = Array.from({ length: n }, (_, index) => [
+    efficiency[index],
+    speed[index],
+  ])
+  engineers.sort((left, right) => right[0] - left[0])
+
+  const heap = new MinHeap()
+  const MOD = BigInt(1_000_000_007)
+  let speedSum = 0
+  let best = 0n
+
+  for (const [eff, spd] of engineers) {
+    heap.push(spd)
+    speedSum += spd
+
+    if (heap.size() > k) {
+      speedSum -= heap.pop()
+    }
+
+    const candidate = BigInt(speedSum) * BigInt(eff)
+
+    if (candidate > best) {
+      best = candidate
+    }
+  }
+
+  return Number(best % MOD)
+}`,
+        callout:
+          '速度和最大可达十的十次方，效率可达十的八次方，乘积累积可能超过 JavaScript 安全整数范围；用 BigInt 比较再取模，避免精度丢失。',
+      },
+      {
+        id: 'maximum-performance-of-a-team-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在排序方向、堆大小和数值精度上。',
+        bullets: [
+          '易错点 1：按效率升序排序，最低效率判断错误。',
+          '易错点 2：用大根堆保留速度，淘汰了最大速度。',
+          '易错点 3：堆大小没有限制在 k。',
+          '易错点 4：弹出元素后忘记扣减速度和。',
+          '易错点 5：用普通数字计算大乘积导致精度丢失。',
+          '易错点 6：先取模再比较大小。',
+          '易错点 7：认为必须选满 k 人。',
+          '易错点 8：把效率也累乘。',
+          '延伸方向：排序加堆、枚举极值和取模计算。',
+        ],
+      },
+    ],
+  },
 ];
