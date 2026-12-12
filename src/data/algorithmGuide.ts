@@ -139215,4 +139215,123 @@ ORDER BY p.product_id, y.report_year;`,
       },
     ],
   },
+  {
+    id: 'pizza-with-3n-slices',
+    label: '1388. LeetCode 1388. 3n 块披萨',
+    difficulty: '困难',
+    description:
+      '圆形排列的披萨每次取一块后相邻两块作废，要求取 n 块最大和。拆成不选第一块和不选最后块两个线性问题，用 DP 恰好取 n 块。',
+    outcome:
+      '你能把环形约束拆成两条线性链，并用「恰好取 m 个不相邻元素」的 DP 求解。',
+    sections: [
+      {
+        id: 'pizza-with-3n-slices-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个长度为 3n 的整数数组 slices，表示圆形排列的披萨每块的大小。每次取走一块后，它左右相邻的两块也会作废。要求一共取 n 块，使取走的披萨大小之和最大。',
+        bullets: [
+          '披萨是环形。',
+          '长度是三的倍数。',
+          '每次取一块。',
+          '取后左右两块作废。',
+          '一共取 n 块。',
+          '求最大和。',
+          '不能取相邻块。',
+          '首尾也相邻。',
+          '每块只能取一次。',
+          '返回最大和。',
+        ],
+      },
+      {
+        id: 'pizza-with-3n-slices-model',
+        title: '断环成链加精确数量 DP',
+        summary:
+          '环形上不能取相邻，等价于在环上选 n 个互不相邻的位置。断环成链：最优方案要么不选第一块，要么不选最后一块，两种情况取较大值。线性问题用 DP：前 i 块中恰好选 j 块，当前块选或不选。',
+        bullets: [
+          '环形相邻包括首尾。',
+          '不选第一块转化为链。',
+          '不选最后块也是链。',
+          '两种情况取最大。',
+          '线性 DP 状态是前缀和选取数。',
+          '选当前块要跳过一个。',
+          '不选当前块继承前一个。',
+          '恰好选 n 块。',
+        ],
+        callout:
+          '为什么拆成两种情况就够？任何合法方案都不可能同时选中第一块和最后一块，因为它们相邻；所以方案必然属于「不选第一块」或「不选最后块」之一。',
+      },
+      {
+        id: 'pizza-with-3n-slices-solution',
+        title: '解法：两次线性动态规划',
+        summary:
+          '分别去掉第一块和去掉最后一块得到两条链。对每条链做二维 DP，dp[i][j] 表示前 i 块恰好选 j 块的最大和：不选当前块继承 dp[i-1][j]，选当前块则由 dp[i-2][j-1] 加当前值转移。两种链取较大值。',
+        bullets: [
+          '目标选取数是长度除以三。',
+          '去掉第一块做一次 DP。',
+          '去掉最后块再做一次。',
+          'dp 表示前缀和选取数。',
+          '不选当前块直接继承。',
+          '选当前块跳过一个。',
+          '初值只有零件零选为零。',
+          '两种情况取最大。',
+        ],
+        code: `function maxSizeSlices(slices: number[]): number {
+  const picks = slices.length / 3
+
+  const solve = (values: number[]): number => {
+    const length = values.length
+    const dp = Array.from({ length: length + 1 }, () =>
+      new Array<number>(picks + 1).fill(-Infinity),
+    )
+    dp[0][0] = 0
+
+    for (let index = 1; index <= length; index += 1) {
+      for (let count = 0; count <= picks; count += 1) {
+        dp[index][count] = dp[index - 1][count]
+
+        if (count > 0) {
+          const previous =
+            index >= 2
+              ? dp[index - 2][count - 1]
+              : count - 1 === 0
+                ? 0
+                : -Infinity
+
+          dp[index][count] = Math.max(
+            dp[index][count],
+            previous + values[index - 1],
+          )
+        }
+      }
+    }
+
+    return dp[length][picks]
+  }
+
+  return Math.max(
+    solve(slices.slice(0, slices.length - 1)),
+    solve(slices.slice(1)),
+  )
+}`,
+        callout:
+          'dp 的初值是负无穷而不是零：题目要求恰好选 n 块，选不满的状态不能被当成合法方案参与比较。',
+      },
+      {
+        id: 'pizza-with-3n-slices-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在环处理、选取数量和状态初值上。',
+        bullets: [
+          '易错点 1：直接在环上线性 DP，首尾相邻没有处理。',
+          '易错点 2：只去掉第一块或只去掉最后块。',
+          '易错点 3：DP 允许选少于 n 块。',
+          '易错点 4：初值用零，导致不可达状态合法。',
+          '易错点 5：选当前块时没有跳过一个。',
+          '易错点 6：把作废理解成整段删除而不是只影响相邻。',
+          '易错点 7：长度除以三时没有取整。',
+          '易错点 8：返回两种情况的较小值。',
+          '延伸方向：环形动态规划、打家劫舍和精确选取数量。',
+        ],
+      },
+    ],
+  },
 ];
