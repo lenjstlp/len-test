@@ -139334,4 +139334,443 @@ ORDER BY p.product_id, y.report_year;`,
       },
     ],
   },
+  {
+    id: 'create-target-array-in-the-given-order',
+    label: '1389. LeetCode 1389. 按既定顺序创建目标数组',
+    difficulty: '简单',
+    description:
+      '按顺序把每个数字插入到指定下标。直接用数组的插入操作模拟即可。',
+    outcome: '你能把「按下标插入并右移后续元素」对应到数组的插入操作。',
+    sections: [
+      {
+        id: 'create-target-array-in-the-given-order-summary',
+        title: '题目在问什么',
+        summary:
+          '给定两个整数数组 nums 和 index，长度相同。要求创建一个目标数组，初始为空；对每个位置 i，把 nums[i] 插入到目标数组的下标 index[i] 处，原来的元素依次右移。返回最终的目标数组。',
+        bullets: [
+          '两个数组长度相同。',
+          '按下标插入。',
+          '插入后元素右移。',
+          '下标由 index 给出。',
+          '下标在合法范围内。',
+          '返回目标数组。',
+          'nums 可以重复。',
+          'index 可以重复。',
+          '顺序必须按原下标。',
+          '数组非空。',
+        ],
+      },
+      {
+        id: 'create-target-array-in-the-given-order-model',
+        title: '逐个插入',
+        summary:
+          '目标数组的插入位置由 index 决定，插入点之后的元素全部后移一位。数组的 splice 方法正好完成「在指定位置插入并右移」的语义，按顺序逐个执行即可。',
+        bullets: [
+          '从空数组开始。',
+          '按顺序处理每个元素。',
+          '插入位置来自 index。',
+          '插入后长度增加。',
+          '后续元素自动右移。',
+          '重复下标会插到前面。',
+          '顺序不能交换。',
+          '最后返回数组。',
+        ],
+        callout:
+          '为什么不能先排序或按 index 分组？插入是逐个发生并影响后续下标的，例如重复下标时后插入的元素会排到更前面，必须按原顺序模拟。',
+      },
+      {
+        id: 'create-target-array-in-the-given-order-solution',
+        title: '解法：splice 模拟',
+        summary:
+          '从空数组开始，遍历 nums 的下标位置，把当前值插入到 target 的 index 位置，循环结束后返回 target。',
+        bullets: [
+          '目标数组初始为空。',
+          '按位置遍历。',
+          '取当前值和下标。',
+          '在该下标处插入。',
+          '原元素自动右移。',
+          '继续下一个。',
+          '循环结束返回数组。',
+          '时间主要花在插入搬移。',
+        ],
+        code: `function createTargetArray(
+  nums: number[],
+  index: number[],
+): number[] {
+  const target: number[] = []
+
+  for (let position = 0; position < nums.length; position += 1) {
+    target.splice(index[position], 0, nums[position])
+  }
+
+  return target
+}`,
+        callout:
+          'splice 的第二个参数零表示不删除元素；如果写成一会把插入位置的旧元素删掉，结果长度就不对了。',
+      },
+      {
+        id: 'create-target-array-in-the-given-order-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在插入顺序、插入参数和下标语义上。',
+        bullets: [
+          '易错点 1：按 index 排序后再插入。',
+          '易错点 2：把插入做成覆盖。',
+          '易错点 3：splice 第二个参数写成一。',
+          '易错点 4：从后往前插入。',
+          '易错点 5：插入位置用了 nums 的值。',
+          '易错点 6：插入后没有重新计算位置。',
+          '易错点 7：返回了 nums 而不是目标数组。',
+          '易错点 8：重复下标时顺序处理错误。',
+          '延伸方向：数组插入、顺序模拟和 list 结构。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'four-divisors',
+    label: '1390. LeetCode 1390. 四因数',
+    difficulty: '中等',
+    description:
+      '统计每个数恰好有四个因数时的因数和。枚举到平方根，成对计数并求和，超过四个提前停止。',
+    outcome: '你能用平方根枚举因数对，并在计数超标时提前退出。',
+    sections: [
+      {
+        id: 'four-divisors-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个整数数组 nums。对每个数，如果它恰好有四个正因数，就把这四个因数之和加入答案；因数个数不是四就跳过。返回所有满足条件的数之和。',
+        bullets: [
+          '输入是整数数组。',
+          '只看正因数。',
+          '恰好四个才算。',
+          '求因数和。',
+          '不满足就跳过。',
+          '返回总和。',
+          '元素至少为一。',
+          '可以有重复数。',
+          '每个数分别判断。',
+          '结果可能很大。',
+        ],
+      },
+      {
+        id: 'four-divisors-model',
+        title: '平方根枚举因数对',
+        summary:
+          '枚举因数只需到平方根：每个能整除的 d 对应一对 d 和 n 除以 d，两者相等时只算一个。边枚举边累计个数和和，一旦个数超过四就可以提前停止，这个数一定不满足。',
+        bullets: [
+          '只枚举到平方根。',
+          '能整除就得到一对。',
+          '平方根相等只算一个。',
+          '否则两个都算。',
+          '同时累计个数和和。',
+          '个数超过四提前停止。',
+          '恰好四个加入总和。',
+          '重复数字分别计算。',
+        ],
+        callout:
+          '为什么超过四个就能停？因数成对出现，继续枚举只会增加更多因数，不可能再回到恰好四个。',
+      },
+      {
+        id: 'four-divisors-solution',
+        title: '解法：枚举加计数',
+        summary:
+          '对每个数从一枚举到平方根，能整除时把一对因数计入个数和和。个数一旦超过四就跳出。枚举结束后个数恰好为四就把因数之和累加到答案。',
+        bullets: [
+          '答案初始为零。',
+          '遍历每个数。',
+          '因数和和个数初始为零。',
+          '枚举到平方根。',
+          '能整除就计入因数。',
+          '平方根只算一个。',
+          '个数超过四跳出。',
+          '恰好四个累加因数和。',
+          '返回答案。',
+        ],
+        code: `function sumFourDivisors(nums: number[]): number {
+  let total = 0
+
+  for (const value of nums) {
+    let divisorSum = 0
+    let count = 0
+
+    for (let divisor = 1; divisor * divisor <= value; divisor += 1) {
+      if (value % divisor !== 0) {
+        continue
+      }
+
+      const other = value / divisor
+
+      if (other === divisor) {
+        count += 1
+        divisorSum += divisor
+      } else {
+        count += 2
+        divisorSum += divisor + other
+      }
+
+      if (count > 4) {
+        break
+      }
+    }
+
+    if (count === 4) {
+      total += divisorSum
+    }
+  }
+
+  return total
+}`,
+        callout:
+          '提前跳出时 divisorSum 可能不完整，但个数已经不是四，后面不会用到这个和；不要在不完整时错误地累加。',
+      },
+      {
+        id: 'four-divisors-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在平方根边界、成对计数和提前退出上。',
+        bullets: [
+          '易错点 1：枚举到 value 而不是平方根。',
+          '易错点 2：平方根因数重复计数。',
+          '易错点 3：超过四个后仍然继续枚举。',
+          '易错点 4：个数不是四也累加。',
+          '易错点 5：只返回个数而不是因数和。',
+          '易错点 6：重复数字只算一次。',
+          '易错点 7：把一和自身漏掉。',
+          '易错点 8：除以二取平方根时精度出错。',
+          '延伸方向：因数枚举、平方根边界和计数统计。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'check-if-there-is-a-valid-path-in-a-grid',
+    label: '1391. LeetCode 1391. 检查网格中是否存在有效路径',
+    difficulty: '中等',
+    description:
+      '每个格子有固定形状的街道，判断能否从左上走到右下。把街道定义成允许的方向集合，BFS 时检查两边是否互相连通。',
+    outcome: '你能把「道路匹配」写成双向连接检查，并用 BFS 判断可达性。',
+    sections: [
+      {
+        id: 'check-if-there-is-a-valid-path-in-a-grid-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个 m 行 n 列的网格，每个格子的数字一到六表示一种街道形状，决定它能连接到哪些相邻格子。要求判断从左上角出发，能否沿着互相匹配的街道走到右下角。',
+        bullets: [
+          '每个格子是一种街道。',
+          '街道有固定连接方向。',
+          '只能沿连接方向移动。',
+          '两个格子必须互相连接。',
+          '起点是左上角。',
+          '终点是右下角。',
+          '不能斜着走。',
+          '网格至少一行一列。',
+          '街道不能旋转。',
+          '返回是否存在路径。',
+        ],
+      },
+      {
+        id: 'check-if-there-is-a-valid-path-in-a-grid-model',
+        title: '街道映射成方向集合',
+        summary:
+          '把六种街道分别映射成允许的方向集合。从起点开始 BFS，尝试当前格子允许的每个方向；邻居必须存在、并且它的街道也要允许相反方向，两个条件同时满足才能走过去。',
+        bullets: [
+          '一连接左右。',
+          '二连接上下。',
+          '三连接左下。',
+          '四连接右下。',
+          '五连接左上。',
+          '六连接右上。',
+          '移动要检查双向连接。',
+          '已访问格子不重复入队。',
+        ],
+        callout:
+          '为什么只检查当前格子允许的方向不够？道路必须两边都能接上，如果邻居没有朝回来的接口，这条路在物理上是不通的。',
+      },
+      {
+        id: 'check-if-there-is-a-valid-path-in-a-grid-solution',
+        title: '解法：BFS 加方向匹配',
+        summary:
+          '先定义方向编号、坐标增量和相反方向。从左上角开始 BFS，按当前街道的连接方向扩展；邻居越界、已访问或街道没有相反接口都跳过。访问到右下角即返回真。',
+        bullets: [
+          '定义四个方向和增量。',
+          '定义相反方向。',
+          '定义每种街道的连接。',
+          '起点入队并标记。',
+          '弹出当前格子。',
+          '遍历当前街道允许的方向。',
+          '检查邻居是否有相反接口。',
+          '访问到终点返回真。',
+          '遍历完没有到达返回假。',
+        ],
+        code: `function hasValidPath(grid: number[][]): boolean {
+  const connections: Record<number, number[]> = {
+    1: [2, 3],
+    2: [0, 1],
+    3: [2, 1],
+    4: [3, 1],
+    5: [2, 0],
+    6: [3, 0],
+  }
+  const rowDelta = [-1, 1, 0, 0]
+  const colDelta = [0, 0, -1, 1]
+  const opposite = [1, 0, 3, 2]
+  const rows = grid.length
+  const cols = grid[0].length
+  const visited = Array.from({ length: rows }, () =>
+    new Array<boolean>(cols).fill(false),
+  )
+  const queue: Array<[number, number]> = [[0, 0]]
+  visited[0][0] = true
+
+  while (queue.length > 0) {
+    const [row, col] = queue.shift()!
+
+    if (row === rows - 1 && col === cols - 1) {
+      return true
+    }
+
+    for (const direction of connections[grid[row][col]]) {
+      const nextRow = row + rowDelta[direction]
+      const nextCol = col + colDelta[direction]
+
+      if (
+        nextRow < 0 ||
+        nextRow >= rows ||
+        nextCol < 0 ||
+        nextCol >= cols ||
+        visited[nextRow][nextCol]
+      ) {
+        continue
+      }
+
+      if (
+        !connections[grid[nextRow][nextCol]].includes(opposite[direction])
+      ) {
+        continue
+      }
+
+      visited[nextRow][nextCol] = true
+      queue.push([nextRow, nextCol])
+    }
+  }
+
+  return false
+}`,
+        callout:
+          '方向编号必须和增量、相反方向表一一对应：这里零到三分别是上、下、左、右，写错一个就会把通路判断反。',
+      },
+      {
+        id: 'check-if-there-is-a-valid-path-in-a-grid-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在街道连接、双向匹配和方向表上。',
+        bullets: [
+          '易错点 1：只检查当前街道，不检查邻居接口。',
+          '易错点 2：把街道编号和方向编号混淆。',
+          '易错点 3：相反方向表写错。',
+          '易错点 4：越界判断缺失。',
+          '易错点 5：已访问格子重复入队。',
+          '易错点 6：起点就是终点时返回假。',
+          '易错点 7：只走一个方向。',
+          '易错点 8：把六种街道的连接方向记错。',
+          '延伸方向：图遍历、方向编码和网格连通性。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'longest-happy-prefix',
+    label: '1392. LeetCode 1392. 最长快乐前缀',
+    difficulty: '困难',
+    description:
+      '求最长的真前缀，它同时是后缀。用 KMP 的失配数组，最后一个位置的匹配长度就是答案长度。',
+    outcome: '你能用 KMP 前缀函数在线性时间求出最长的相等前后缀。',
+    sections: [
+      {
+        id: 'longest-happy-prefix-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个字符串 s。快乐前缀指一个既是 s 的真前缀、又是 s 的真后缀的字符串，真前缀和真后缀都不能等于 s 本身。要求返回最长的快乐前缀；不存在时返回空字符串。',
+        bullets: [
+          '前缀从开头开始。',
+          '后缀到结尾结束。',
+          '必须是真前缀和真后缀。',
+          '不能等于原串。',
+          '要求最长。',
+          '不存在返回空串。',
+          '字符串非空。',
+          '只含小写字母。',
+          '返回字符串本身。',
+          '长度可以为零。',
+        ],
+      },
+      {
+        id: 'longest-happy-prefix-model',
+        title: 'KMP 前缀函数',
+        summary:
+          'KMP 的前缀函数 next[i] 表示 s 的前 i 加一个字符中，最长的相等前后缀长度。构建到最后一个字符时，next 的最后一项就是整个字符串的最长相等前后缀长度；取对应长度的前缀即可。',
+        bullets: [
+          '前缀函数记录最长相等前后缀。',
+          '从第二个字符开始构建。',
+          '失配时沿着 next 回退。',
+          '匹配时长度加一。',
+          '记录当前位置的匹配长度。',
+          '最后一项就是答案长度。',
+          '截取前缀返回。',
+        ],
+        callout:
+          '为什么最后一项就是答案？前缀函数定义在整个字符串上时，它衡量的正是「前缀等于后缀」的最长长度；真前缀要求长度小于原串，而回退过程保证不会取到全长。',
+      },
+      {
+        id: 'longest-happy-prefix-solution',
+        title: '解法：构建前缀函数',
+        summary:
+          '初始化失配数组。用两个指针：一个遍历字符串，一个记录当前匹配长度。失配时根据已匹配长度回退，匹配时长度加一，把长度记录到当前位置。最后按照数组最后一项截取前缀。',
+        bullets: [
+          '失配数组初始全零。',
+          '从下标一开始遍历。',
+          '匹配长度初始为零。',
+          '失配时回退到前一个位置。',
+          '字符相等就长度加一。',
+          '记录当前位置的匹配长度。',
+          '最后一项是答案长度。',
+          '截取前缀返回。',
+        ],
+        code: `function longestPrefix(s: string): string {
+  const length = s.length
+  const next = new Array<number>(length).fill(0)
+
+  for (let index = 1, matched = 0; index < length; index += 1) {
+    while (matched > 0 && s[index] !== s[matched]) {
+      matched = next[matched - 1]
+    }
+
+    if (s[index] === s[matched]) {
+      matched += 1
+    }
+
+    next[index] = matched
+  }
+
+  return s.slice(0, next[length - 1])
+}`,
+        callout:
+          '回退用的是 next[matched 减一]，不是 next[index 减一]；前者沿着已匹配前缀继续找更短的候选，后者是另一个位置的状态，混用会得到错误长度。',
+      },
+      {
+        id: 'longest-happy-prefix-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在回退位置、真前缀边界和截取长度上。',
+        bullets: [
+          '易错点 1：回退时用当前下标的前一项。',
+          '易错点 2：把整个字符串当成快乐前缀。',
+          '易错点 3：从头暴力比较导致平方级。',
+          '易错点 4：匹配长度没有随失配更新。',
+          '易错点 5：最后取的是匹配长度而不是下标。',
+          '易错点 6：空字符串没有返回空。',
+          '易错点 7：前缀函数只构建到倒数第二项。',
+          '易错点 8：只返回长度而不是字符串。',
+          '延伸方向：KMP、字符串匹配和前缀函数。',
+        ],
+      },
+    ],
+  },
 ];
