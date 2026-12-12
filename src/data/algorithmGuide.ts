@@ -138781,4 +138781,117 @@ function maxPerformance(
       },
     ],
   },
+  {
+    id: 'total-sales-amount-by-year',
+    label: '1384. LeetCode 1384. 按年度列出每个产品',
+    difficulty: '困难',
+    description:
+      '把每个产品的销售周期按 2018 到 2020 年切开，统计每年落在周期内的天数乘日均销售额。用年份表连接后计算重叠天数。',
+    outcome: '你能把跨年区间拆成年度片段，并用最大最小日期求交集长度。',
+    sections: [
+      {
+        id: 'total-sales-amount-by-year-summary',
+        title: '题目在问什么',
+        summary:
+          'Product 表记录产品编号和名称，Sales 表记录产品编号、销售周期开始日期、结束日期和日均销售额。要求统计每个产品在 2018、2019、2020 三年中每一年的销售总额，只输出有销售的年份，结果按产品编号和年份升序。',
+        bullets: [
+          'Product 表有产品编号和名称。',
+          'Sales 表有销售周期。',
+          '周期有开始和结束日期。',
+          '有日均销售额。',
+          '需要按年拆分。',
+          '统计范围是 2018 到 2020。',
+          '只输出有销售的年份。',
+          '总额等于天数乘日均销售额。',
+          '输出产品编号和名称。',
+          '还输出年份和总额。',
+        ],
+      },
+      {
+        id: 'total-sales-amount-by-year-model',
+        title: '按年求区间交集',
+        summary:
+          '每个销售周期可能跨年，某一年的销售额只取决于该年与周期重叠的天数。先构造 2018、2019、2020 三行年份表，再与销售表按区间相交连接：周期开始不晚于该年结束、周期结束不早于该年开始。重叠天数等于两个较晚开始日期与两个较早结束日期之差加一。',
+        bullets: [
+          '年份表固定三行。',
+          '用区间相交连接。',
+          '开始取两个日期较大者。',
+          '结束取两个日期较小者。',
+          '天数等于差值加一。',
+          '乘以日均销售额。',
+          '只保留相交的年份。',
+          '按产品和年份排序。',
+        ],
+        callout:
+          '为什么重叠天数要加一？日期差计算的是两个端点之间的天数，而开始和结束当天都算销售日，所以区间长度等于差值加一。',
+      },
+      {
+        id: 'total-sales-amount-by-year-solution',
+        title: '解法：年份表加日期函数',
+        summary:
+          '用 UNION ALL 构造三年份表，连接产品和销售表。连接条件保证年份区间与销售周期相交，再用 LEAST、GREATEST 和 DATEDIFF 计算重叠天数并乘日均销售额。',
+        bullets: [
+          '构造三年份表。',
+          '产品连接销售表。',
+          '再连接年份表。',
+          '连接条件判断区间相交。',
+          '重叠开始取最大日期。',
+          '重叠结束取最小日期。',
+          '天数差加一。',
+          '乘日均销售额得到总额。',
+          '按产品和年份排序。',
+        ],
+        code: `SELECT
+  p.product_id,
+  p.product_name,
+  y.report_year,
+  s.average_daily_sales * (
+    DATEDIFF(
+      LEAST(
+        s.period_end,
+        STR_TO_DATE(CONCAT(y.report_year, '-12-31'), '%Y-%m-%d')
+      ),
+      GREATEST(
+        s.period_start,
+        STR_TO_DATE(CONCAT(y.report_year, '-01-01'), '%Y-%m-%d')
+      )
+    ) + 1
+  ) AS total_amount
+FROM Product AS p
+JOIN Sales AS s ON p.product_id = s.product_id
+JOIN (
+  SELECT 2018 AS report_year
+  UNION ALL SELECT 2019
+  UNION ALL SELECT 2020
+) AS y
+  ON s.period_start <= STR_TO_DATE(
+    CONCAT(y.report_year, '-12-31'),
+    '%Y-%m-%d'
+  )
+ AND s.period_end >= STR_TO_DATE(
+    CONCAT(y.report_year, '-01-01'),
+    '%Y-%m-%d'
+  )
+ORDER BY p.product_id, y.report_year;`,
+        callout:
+          'DATEDIFF 返回两个日期相差的天数；重叠区间的首尾日期都算销售日，所以最后要加一，否则每段都会少算一天。',
+      },
+      {
+        id: 'total-sales-amount-by-year-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在区间相交、天数计算和年份范围上。',
+        bullets: [
+          '易错点 1：直接用结束日期减开始日期，少算一天。',
+          '易错点 2：没有按年切分，整段周期算成一年。',
+          '易错点 3：年份表漏掉某一年。',
+          '易错点 4：连接条件写成严格不等号，边界年份丢失。',
+          '易错点 5：重叠开始取最小值而不是最大值。',
+          '易错点 6：总额忘记乘日均销售额。',
+          '易错点 7：输出没有年份列。',
+          '易错点 8：没有过滤不相交的年份。',
+          '延伸方向：区间相交、日期函数和区间拆分。',
+        ],
+      },
+    ],
+  },
 ];
