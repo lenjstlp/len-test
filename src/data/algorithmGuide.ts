@@ -138894,4 +138894,108 @@ ORDER BY p.product_id, y.report_year;`,
       },
     ],
   },
+  {
+    id: 'find-the-distance-value-between-two-arrays',
+    label: '1385. LeetCode 1385. 两个数组间的距离值',
+    difficulty: '简单',
+    description:
+      '统计 arr1 中有多少元素与 arr2 的所有元素距离都大于 d。逐对比较即可，数据范围允许。',
+    outcome: '你能把「与所有元素都相距较远」翻译成一次带提前退出的双循环。',
+    sections: [
+      {
+        id: 'find-the-distance-value-between-two-arrays-summary',
+        title: '题目在问什么',
+        summary:
+          '给定两个整数数组 arr1 和 arr2，以及整数 d。如果 arr1 中的某个元素与 arr2 中每个元素的差的绝对值都大于 d，就称它满足条件。要求返回满足条件的元素个数。',
+        bullets: [
+          '两个整数数组。',
+          '给定距离阈值 d。',
+          '距离用差的绝对值。',
+          '必须大于 d。',
+          '对所有 arr2 元素都成立。',
+          '统计 arr1 元素个数。',
+          '数组非空。',
+          '元素可以为负。',
+          '返回整数。',
+          '顺序不影响结果。',
+        ],
+      },
+      {
+        id: 'find-the-distance-value-between-two-arrays-model',
+        title: '逐个比较加提前退出',
+        summary:
+          '对 arr1 的每个元素，逐个与 arr2 比较；一旦发现距离小于等于 d，就可以提前判定不满足。只有全部比较完都没有触发，才计数加一。',
+        bullets: [
+          '外层遍历 arr1。',
+          '内层遍历 arr2。',
+          '计算绝对差。',
+          '小于等于 d 就失败。',
+          '提前跳出内层。',
+          '全部通过计数加一。',
+          '每个 arr1 元素独立判断。',
+          '不需要排序。',
+        ],
+        callout:
+          '为什么用提前退出？只要有一个 arr2 元素离得太近，这个 arr1 元素就不满足条件，后面的比较没有意义。',
+      },
+      {
+        id: 'find-the-distance-value-between-two-arrays-solution',
+        title: '解法：双重循环',
+        summary:
+          '遍历 arr1 的每个值，用一个标记表示是否仍然满足。遍历 arr2，发现绝对差小于等于 d 就把标记置为假并跳出。内层结束后如果标记仍为真，答案加一。',
+        bullets: [
+          '答案初始为零。',
+          '遍历 arr1 每个值。',
+          '标记初始为真。',
+          '遍历 arr2 每个值。',
+          '绝对差小于等于 d 就置假。',
+          '置假后立即跳出。',
+          '标记为真就计数加一。',
+          '返回答案。',
+        ],
+        code: `function findTheDistanceValue(
+  arr1: number[],
+  arr2: number[],
+  d: number,
+): number {
+  let count = 0
+
+  for (const value of arr1) {
+    let valid = true
+
+    for (const other of arr2) {
+      if (Math.abs(value - other) <= d) {
+        valid = false
+        break
+      }
+    }
+
+    if (valid) {
+      count += 1
+    }
+  }
+
+  return count
+}`,
+        callout:
+          '距离条件要求大于 d，所以判定失败用的是小于等于 d；把等号写反会把恰好等于 d 的元素错判为满足。',
+      },
+      {
+        id: 'find-the-distance-value-between-two-arrays-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在比较方向、等号边界和提前退出上。',
+        bullets: [
+          '易错点 1：把小于等于写成小于。',
+          '易错点 2：只比较了 arr2 的第一个元素。',
+          '易错点 3：发现失败后没有跳出，浪费时间。',
+          '易错点 4：计数条件写反。',
+          '易错点 5：忘记取绝对值。',
+          '易错点 6：把 arr1 和 arr2 的角色弄反。',
+          '易错点 7：统计的是 arr2 的元素个数。',
+          '易错点 8：返回布尔值而不是个数。',
+          '延伸方向：双循环优化、排序加二分和距离判断。',
+        ],
+      },
+    ],
+  },
 ];
