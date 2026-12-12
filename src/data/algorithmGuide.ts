@@ -138493,4 +138493,115 @@ LEFT JOIN EmployeeUNI AS eu ON e.id = eu.id;`,
       },
     ],
   },
+  {
+    id: 'balance-a-binary-search-tree',
+    label: '1382. LeetCode 1382. 将二叉搜索树变平衡',
+    difficulty: '中等',
+    description:
+      '把一棵二叉搜索树变成高度平衡的二叉搜索树。中序遍历得到有序序列，再每次取中点递归重建。',
+    outcome: '你能把「有序性」交给中序遍历，把「平衡性」交给分治重建。',
+    sections: [
+      {
+        id: 'balance-a-binary-search-tree-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一棵二叉搜索树，要求返回一棵高度平衡的二叉搜索树，节点值与原树完全相同。高度平衡指每个节点的左右子树高度差的绝对值不超过一。',
+        bullets: [
+          '输入是二叉搜索树。',
+          '节点值保持不变。',
+          '结果也要是二叉搜索树。',
+          '每个节点左右高度差不超过一。',
+          '结构可以改变。',
+          '节点数量不变。',
+          '返回新的根节点。',
+          '空树返回空。',
+          '节点值互不相同。',
+          '不要求与原树结构相同。',
+        ],
+      },
+      {
+        id: 'balance-a-binary-search-tree-model',
+        title: '中序序列取中点重建',
+        summary:
+          '二叉搜索树的中序遍历是升序序列，任何合法的重建都必须尊重这个顺序。把有序序列每次取中点作为根，左半段建左子树，右半段建右子树，可以保证两边节点数尽量接近，从而高度平衡。',
+        bullets: [
+          '中序遍历得到升序序列。',
+          '中点做根。',
+          '左半段递归建左子树。',
+          '右半段递归建右子树。',
+          '两边节点数尽量平均。',
+          '高度差不超过一。',
+          '有序性自动保持。',
+          '空区间返回空。',
+        ],
+        callout:
+          '为什么取中点就能平衡？每次把区间一分为二，树高约为对数级；左右节点数相差最多一个，高度差自然不超过一。',
+      },
+      {
+        id: 'balance-a-binary-search-tree-solution',
+        title: '解法：中序遍历加分治',
+        summary:
+          '先中序遍历把节点值收集到数组。再写一个按区间重建的函数：区间为空返回空，否则取中点建根，递归左右两半后返回根。',
+        bullets: [
+          '中序遍历收集值。',
+          '数组天然升序。',
+          '重建函数接收左右端点。',
+          '左端点大于右端点返回空。',
+          '中点作为当前根。',
+          '递归重建左半段。',
+          '递归重建右半段。',
+          '返回根节点。',
+        ],
+        code: `function balanceBST(root: TreeNode | null): TreeNode | null {
+  const values: number[] = []
+
+  const inorder = (node: TreeNode | null): void => {
+    if (node === null) {
+      return
+    }
+
+    inorder(node.left)
+    values.push(node.val)
+    inorder(node.right)
+  }
+
+  inorder(root)
+
+  const build = (left: number, right: number): TreeNode | null => {
+    if (left > right) {
+      return null
+    }
+
+    const middle = (left + right) >> 1
+    const node = new TreeNode(values[middle])
+
+    node.left = build(left, middle - 1)
+    node.right = build(middle + 1, right)
+
+    return node
+  }
+
+  return build(0, values.length - 1)
+}`,
+        callout:
+          '中点用右移一位计算，等价于向下取整；取左中点或右中点都能保持平衡，选一个并保持一致即可。',
+      },
+      {
+        id: 'balance-a-binary-search-tree-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在有序性、分割方式和空区间上。',
+        bullets: [
+          '易错点 1：没有中序遍历，直接按原树结构旋转。',
+          '易错点 2：选端点做根，退化成链表。',
+          '易错点 3：左右区间划分重叠或漏元素。',
+          '易错点 4：空区间没有返回空。',
+          '易错点 5：返回了原树根节点。',
+          '易错点 6：节点值被修改。',
+          '易错点 7：递归时下标越界。',
+          '易错点 8：认为平衡树结构唯一。',
+          '延伸方向：中序遍历、分治重建和平衡树。',
+        ],
+      },
+    ],
+  },
 ];
