@@ -140164,4 +140164,140 @@ GROUP BY stock_name;`,
       },
     ],
   },
+  {
+    id: 'find-all-good-strings',
+    label: '1397. LeetCode 1397. 找到所有好字符串',
+    difficulty: '困难',
+    description:
+      '统计长度固定、字典序在 s1 与 s2 之间且不包含 evil 子串的字符串数量。需要 KMP 加数位动态规划。',
+    outcome: '你能把字典序区间加禁止子串拆成数位 DP 与 KMP 自动机。',
+    sections: [
+      {
+        id: 'find-all-good-strings-summary',
+        title: '题目在问什么',
+        summary:
+          '给定两个长度都为 n 的字符串 s1 和 s2，以及一个字符串 evil。好字符串需要满足：长度等于 n；字典序不小于 s1 且不大于 s2；不包含 evil 作为连续子串。求好字符串的个数，对 10 的 9 次方加 7 取模。',
+        bullets: [
+          '候选字符串长度固定为 n。',
+          '字母均为小写英文。',
+          '字典序下界是 s1。',
+          '字典序上界是 s2。',
+          '两端都可以取到。',
+          '不能包含 evil 子串。',
+          'evil 长度可以大于 n。',
+          '结果要对模数取余。',
+          '直接枚举会指数爆炸。',
+          '需要用动态规划统计。',
+        ],
+      },
+      {
+        id: 'find-all-good-strings-model',
+        title: '数位 DP 加 KMP 自动机',
+        summary:
+          '把不超过某个上界且不含 evil 的计数写成数位 DP：逐位填字符，状态包含已填位置、是否已经严格小于上界，以及 KMP 匹配到的 evil 前缀长度。最终答案等于不超过 s2 的数量减去不超过 s1 的数量，再加上 s1 本身是否合法。',
+        bullets: [
+          '逐位填字母，最多 n 位。',
+          '状态记录当前位置。',
+          '状态记录是否已严格小于上界。',
+          '状态记录 KMP 当前匹配长度。',
+          '枚举下一位的二十六个字母。',
+          '若匹配长度达到 evil 长度则丢弃。',
+          '匹配失败用前缀函数回退。',
+          '区间端点做加减修正。',
+        ],
+        callout:
+          '为什么用 KMP 状态而不是暴力比较后缀？KMP 的前缀函数能把当前已经匹配了 evil 的多长前缀压缩成一个状态，失败时回退到最长公共前后缀，状态数只有 evil 的长度。',
+      },
+      {
+        id: 'find-all-good-strings-solution',
+        title: '解法：前缀函数与记忆化搜索',
+        summary:
+          '先对 evil 求前缀函数，构造匹配转移：给定当前匹配长度和字符，返回新的匹配长度，达到 evil 长度即非法。再用记忆化搜索按位填字符，维护位置、tight 和匹配长度三个状态。',
+        bullets: [
+          '计算 evil 的前缀函数。',
+          '写一个转移函数更新匹配长度。',
+          '匹配长度等于 evil 长度时非法。',
+          '记忆化状态包含位置和 tight。',
+          '记忆化状态包含匹配长度。',
+          '每层枚举二十六个字母。',
+          'tight 时限制当前位上限。',
+          '对结果取模。',
+        ],
+        code: `const MOD = 1_000_000_007
+
+function findGoodStrings(n: number, s1: string, s2: string, evil: string): number {
+  const m = evil.length
+  const pi = new Array<number>(m).fill(0)
+
+  for (let i = 1; i < m; i++) {
+    let j = pi[i - 1]
+    while (j > 0 && evil[i] !== evil[j]) j = pi[j - 1]
+    if (evil[i] === evil[j]) j++
+    pi[i] = j
+  }
+
+  const advance = (matched: number, ch: string): number => {
+    let j = matched
+    while (j > 0 && ch !== evil[j]) j = pi[j - 1]
+    if (ch === evil[j]) j++
+    return j
+  }
+
+  const memo = new Map<string, number>()
+
+  const countAtMost = (bound: string): number => {
+    memo.clear()
+
+    const dfs = (pos: number, tight: boolean, matched: number): number => {
+      if (pos === n) return 1
+
+      const key = \`\${pos},\${tight ? 1 : 0},\${matched}\`
+      const cached = memo.get(key)
+      if (cached !== undefined) return cached
+
+      const limit = tight ? bound.charCodeAt(pos) - 97 : 25
+      let total = 0
+
+      for (let c = 0; c <= limit; c++) {
+        const next = advance(matched, String.fromCharCode(97 + c))
+        if (next === m) continue
+        total += dfs(pos + 1, tight && c === limit, next)
+        if (total >= MOD) total -= MOD
+      }
+
+      memo.set(key, total)
+      return total
+    }
+
+    return dfs(0, true, 0)
+  }
+
+  let answer = (countAtMost(s2) - countAtMost(s1) + MOD) % MOD
+  if (!s1.includes(evil)) {
+    answer = (answer + 1) % MOD
+  }
+
+  return answer
+}`,
+        callout:
+          '注意 tight 为真时下一层仍是否紧贴上界取决于当前字符是否等于上界字符；非 tight 时限制为二十五个字母且下一层一直保持非 tight。',
+      },
+      {
+        id: 'find-all-good-strings-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在区间修正、KMP 回退和数位 DP 状态上。',
+        bullets: [
+          '易错点 1：区间减法忘记加回模数。',
+          '易错点 2：漏掉 s1 本身是否合法的修正。',
+          '易错点 3：匹配到 evil 整个长度后仍继续转移。',
+          '易错点 4：KMP 回退时用 j 而不是 pi[j-1]。',
+          '易错点 5：tight 状态没有写进记忆化键。',
+          '易错点 6：非 tight 时仍然按上界字符限制。',
+          '易错点 7：前缀函数边界从零开始写错。',
+          '易错点 8：递归累加没有取模导致数值过大。',
+          '延伸方向：数位 DP、KMP 自动机和字典序区间计数。',
+        ],
+      },
+    ],
+  },
 ];
