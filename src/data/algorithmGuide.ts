@@ -140589,4 +140589,101 @@ HAVING SUM(CASE WHEN o.product_name = 'A' THEN 1 ELSE 0 END) > 0
       },
     ],
   },
+  {
+    id: 'circle-and-rectangle-overlapping',
+    label: '1401. LeetCode 1401. 圆和矩形是否有重叠',
+    difficulty: '中等',
+    description:
+      '判断一个圆与轴对齐矩形是否相交。把圆心到矩形的最近距离和半径比较即可。',
+    outcome: '你能用最近点把圆与矩形相交判定写成常数次比较。',
+    sections: [
+      {
+        id: 'circle-and-rectangle-overlapping-summary',
+        title: '题目在问什么',
+        summary:
+          '给定圆的半径和圆心坐标，以及一个与坐标轴平行的矩形的左下角和右上角坐标。判断圆与矩形是否有重叠，包括相切。',
+        bullets: [
+          '圆由半径和圆心确定。',
+          '矩形与坐标轴平行。',
+          '矩形由左下角和右上角给出。',
+          '相切也算重叠。',
+          '圆心可能在矩形内部。',
+          '圆心也可能在矩形外部。',
+          '只需要返回布尔值。',
+          '坐标均为整数。',
+          '矩形宽高为正。',
+          '不允许枚举像素。',
+        ],
+      },
+      {
+        id: 'circle-and-rectangle-overlapping-model',
+        title: '矩形上离圆心最近的点',
+        summary:
+          '在矩形内找到离圆心最近的点：横坐标把圆心夹在 x1 与 x2 之间，纵坐标把圆心夹在 y1 与 y2 之间。如果这个最近点到圆心的距离平方不超过半径平方，就说明相交。',
+        bullets: [
+          '先求最近点的横坐标。',
+          '横坐标限制在矩形横向范围。',
+          '再求最近点的纵坐标。',
+          '纵坐标限制在矩形纵向范围。',
+          '计算两坐标差。',
+          '求距离平方。',
+          '半径平方作上界。',
+          '小于等于即相交。',
+        ],
+        callout:
+          '为什么用距离平方比较？开平方有浮点误差，而整数平方和与半径平方比较完全精确，还能省掉一次开方。',
+      },
+      {
+        id: 'circle-and-rectangle-overlapping-solution',
+        title: '解法：钳制坐标后比较平方',
+        summary:
+          '把圆心的横纵坐标分别钳制到矩形的坐标范围内得到最近点，计算最近点到圆心的欧氏距离平方，与半径平方比较。',
+        bullets: [
+          '横坐标钳制到 x1 与 x2 之间。',
+          '纵坐标钳制到 y1 与 y2 之间。',
+          '求圆心到最近点的横向差。',
+          '求圆心到最近点的纵向差。',
+          '两个差的平方相加。',
+          '半径平方作为阈值。',
+          '小于等于返回真。',
+          '大于返回假。',
+        ],
+        code: `function checkOverlap(
+  radius: number,
+  xCenter: number,
+  yCenter: number,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+): boolean {
+  const closestX = Math.max(x1, Math.min(xCenter, x2))
+  const closestY = Math.max(y1, Math.min(yCenter, y2))
+
+  const dx = xCenter - closestX
+  const dy = yCenter - closestY
+
+  return dx * dx + dy * dy <= radius * radius
+}`,
+        callout:
+          '钳制坐标本质上是把小于下界的值拉到下界、大于上界的值拉到上界；如果圆心在矩形内部，最近点就是圆心本身，距离平方为零。',
+      },
+      {
+        id: 'circle-and-rectangle-overlapping-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在最近点计算、平方比较和相切边界上。',
+        bullets: [
+          '易错点 1：只比较圆心到矩形一个角的距离。',
+          '易错点 2：用距离本身而不是平方比较，忘记开方。',
+          '易错点 3：边界用严格小于导致相切被判为不相交。',
+          '易错点 4：把 x1 与 x2 的范围写反。',
+          '易错点 5：只比较横坐标忽略纵坐标。',
+          '易错点 6：圆心在矩形内部时最近点算出错误。',
+          '易错点 7：用浮点开方产生精度问题。',
+          '易错点 8：错误地把矩形当成圆处理。',
+          '延伸方向：几何最近点、坐标钳制与平方比较。',
+        ],
+      },
+    ],
+  },
 ];
