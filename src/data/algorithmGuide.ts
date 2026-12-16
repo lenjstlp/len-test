@@ -140060,4 +140060,108 @@ GROUP BY stock_name;`,
       },
     ],
   },
+  {
+    id: 'design-underground-system',
+    label: '1396. LeetCode 1396. 设计地铁系统',
+    difficulty: '中等',
+    description:
+      '实现 UndergroundSystem 类，记录乘客进出站，并查询任意两个站之间的平均行程时间。',
+    outcome: '你能用进站记录表加线路累计表完成在线统计。',
+    sections: [
+      {
+        id: 'design-underground-system-summary',
+        title: '题目在问什么',
+        summary:
+          '需要实现一个地铁系统类，支持三个操作：checkIn 记录乘客在某站进站的时间；checkOut 记录同一乘客在某站出站的时间；getAverageTime 查询从某站到某站的所有已完成行程的平均耗时。同一乘客不会连续两次进站。',
+        bullets: [
+          'checkIn 登记乘客与起始站时间。',
+          'checkOut 结算该乘客的这趟行程。',
+          'getAverageTime 查询两站平均时长。',
+          '平均耗时只统计完成的行车。',
+          '同一乘客进站后才出站。',
+          '两站之间可能有多次行程。',
+          '查询的站对之前一定出现过。',
+          '时间用整数表示。',
+          '返回浮点数。',
+          '需要维护累计总时长和次数。',
+        ],
+      },
+      {
+        id: 'design-underground-system-model',
+        title: '进站表加线路累计表',
+        summary:
+          '用哈希表保存每个乘客的进站站名和时间；出站时取出并删除该乘客的进站记录，把耗时累加到起点到终点这个键的总时长与次数里。查询时用总时长除以次数。',
+        bullets: [
+          '乘客进站用哈希表记录。',
+          '记录站名和时间。',
+          '出站时取出进站信息。',
+          '计算本次行程耗时。',
+          '按起点终点组合成键。',
+          '累加总耗时和行程次数。',
+          '查询时取对应键。',
+          '总耗时除以次数得平均。',
+        ],
+        callout:
+          '为什么不在查询时再遍历所有行程？提前把总时长和次数累加好，查询就是一次哈希查表加除法，常数很小；如果查询时才统计，多次查询会重复扫描。',
+      },
+      {
+        id: 'design-underground-system-solution',
+        title: '解法：双哈希表',
+        summary:
+          '维护两个 Map：一个把乘客编号映射到进站站名和时间，另一个把起点终点键映射到总时长与行程数。出站时迁移数据，查询时直接相除。',
+        bullets: [
+          '用 Map 保存进站信息。',
+          '出站后删除乘客的进站记录。',
+          '用起点终点拼出线路键。',
+          '线路键保存总时长和次数。',
+          '每次出站更新这两个值。',
+          '查询时取出线路统计。',
+          '返回总时长除以次数。',
+          '所有操作均摊常数时间。',
+        ],
+        code: `class UndergroundSystem {
+  private checkIns = new Map<number, { station: string; time: number }>()
+  private totals = new Map<string, { sum: number; count: number }>()
+
+  checkIn(id: number, stationName: string, t: number): void {
+    this.checkIns.set(id, { station: stationName, time: t })
+  }
+
+  checkOut(id: number, stationName: string, t: number): void {
+    const entry = this.checkIns.get(id)!
+    this.checkIns.delete(id)
+
+    const key = \`\${entry.station}->\${stationName}\`
+    const record = this.totals.get(key) ?? { sum: 0, count: 0 }
+    record.sum += t - entry.time
+    record.count++
+    this.totals.set(key, record)
+  }
+
+  getAverageTime(startStation: string, endStation: string): number {
+    const record = this.totals.get(\`\${startStation}->\${endStation}\`)!
+    return record.sum / record.count
+  }
+}`,
+        callout:
+          '线路键里的分隔符要避免站名冲突，比如用不会出现在站名里的字符拼接；出站后及时删除乘客的进站记录，可以防止同一乘客的旧数据被误用。',
+      },
+      {
+        id: 'design-underground-system-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在记录清理、键构造和累计统计上。',
+        bullets: [
+          '易错点 1：出站后没有删除乘客的进站记录。',
+          '易错点 2：把起点终点顺序拼反。',
+          '易错点 3：只保存最近一次行程而不是累计。',
+          '易错点 4：查询时用总时长除以乘客数。',
+          '易错点 5：把未完成的行程也算进平均。',
+          '易错点 6：线路键只用站名没有分隔符导致冲突。',
+          '易错点 7：出站时忘了计算时间差。',
+          '易错点 8：每次查询都重新遍历所有记录。',
+          '延伸方向：哈希表设计、在线聚合统计和键的构造。',
+        ],
+      },
+    ],
+  },
 ];
