@@ -140980,4 +140980,113 @@ HAVING SUM(CASE WHEN o.product_name = 'A' THEN 1 ELSE 0 END) > 0
       },
     ],
   },
+  {
+    id: 'longest-happy-string',
+    label: '1405. LeetCode 1405. 最长快乐字符串',
+    difficulty: '中等',
+    description:
+      '用给定数量的 a、b、c 构造最长字符串，且不能出现三个连续相同字符。每次优先放剩余最多的那个字符。',
+    outcome: '你能用贪心每轮选择剩余最多且不会造成三连的字符。',
+    sections: [
+      {
+        id: 'longest-happy-string-summary',
+        title: '题目在问什么',
+        summary:
+          '给定三个整数 a、b、c，分别表示字母 a、b、c 最多可以使用多少次。构造一个尽可能长的字符串，要求字符串中不能出现连续三个相同的字母。可以不用完所有字母，返回能构造出的最长字符串之一。',
+        bullets: [
+          '三种字母有各自可用上限。',
+          '字母可以不全部用完。',
+          '不能出现三个连续相同字母。',
+          '允许两个相同字母相邻。',
+          '目标是长度尽量长。',
+          '返回任意一个最长结果。',
+          '数量可以为零。',
+          '字母只有三种。',
+          '每次添加一个字符。',
+          '没有合法字符时结束。',
+        ],
+      },
+      {
+        id: 'longest-happy-string-model',
+        title: '每轮贪心取剩余最多的可用字符',
+        summary:
+          '每一步都从还能使用且不会造成连续三个相同的字母里，选择剩余次数最多的那个。尽量消耗数量最多的字母，可以防止它最后剩得太多而无法插入；当所有字母都用完或都被连续规则挡住时结束。',
+        bullets: [
+          '维护三种字母剩余次数。',
+          '每轮查看剩余次数。',
+          '排除会形成三连的字母。',
+          '在可用字母里选剩余最多的。',
+          '把选中的字母加入结果。',
+          '对应剩余次数减一。',
+          '没有可用字母就结束。',
+          '结果就是最长长度。',
+        ],
+        callout:
+          '为什么优先选剩余最多的字母？如果总先消耗少的字母，最多的字母会堆积到最后，连续三连的限制会让它无法全部用完；优先消耗最多的能保持三种数量相对均衡。',
+      },
+      {
+        id: 'longest-happy-string-solution',
+        title: '解法：排序候选逐个尝试',
+        summary:
+          '每轮把剩余次数大于零的字母按数量降序排列，依次检查是否会造成连续三个相同；选第一个合法的字母追加到结果并扣减次数，如果没有任何合法字母就跳出循环。',
+        bullets: [
+          '维护字母剩余次数映射。',
+          '每轮筛选还有剩余的字母。',
+          '按剩余次数降序排序。',
+          '依次检查候选字母。',
+          '结果末尾已连续两个相同则跳过该字母。',
+          '找到第一个合法字母就使用。',
+          '扣减次数并继续下一轮。',
+          '无合法字母时结束。',
+        ],
+        code: `function longestDiverseString(a: number, b: number, c: number): string {
+  const counts: Record<string, number> = { a, b, c }
+  const result: string[] = []
+
+  while (true) {
+    const entries = Object.entries(counts)
+      .filter(([, count]) => count > 0)
+      .sort((x, y) => y[1] - x[1])
+
+    if (entries.length === 0) break
+
+    let picked = false
+
+    for (const [char] of entries) {
+      const len = result.length
+      if (len >= 2 && result[len - 1] === char && result[len - 2] === char) {
+        continue
+      }
+      result.push(char)
+      counts[char]--
+      picked = true
+      break
+    }
+
+    if (!picked) break
+  }
+
+  return result.join('')
+}`,
+        callout:
+          '检查连续两个相同只需看结果末尾两个字符，不需要额外统计连续长度；如果连剩余最多的字母都被跳过，就要尝试第二多的字母，不能直接结束。',
+      },
+      {
+        id: 'longest-happy-string-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在贪心选择、连续规则和终止条件上。',
+        bullets: [
+          '易错点 1：每次都只选数量最多的字母，被挡住就直接结束。',
+          '易错点 2：忘记检查是否已经连续两个相同。',
+          '易错点 3：认为可以用完所有字母。',
+          '易错点 4：选择最少的字母优先消耗。',
+          '易错点 5：扣减次数时用错字母。',
+          '易错点 6：当所有候选都被挡住时死循环。',
+          '易错点 7：连续规则写成不能出现两个相同。',
+          '易错点 8：数量为零的字母仍然参与选择。',
+          '延伸方向：贪心构造、优先队列和多条件约束。',
+        ],
+      },
+    ],
+  },
 ];
