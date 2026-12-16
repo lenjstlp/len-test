@@ -140781,4 +140781,99 @@ HAVING SUM(CASE WHEN o.product_name = 'A' THEN 1 ELSE 0 END) > 0
       },
     ],
   },
+  {
+    id: 'minimum-subsequence-in-non-increasing-order',
+    label: '1403. LeetCode 1403. 非递增顺序的最小子序列',
+    difficulty: '简单',
+    description:
+      '选出元素个数最少、和严格大于剩余元素和的子序列。排序后从最大的开始累加即可。',
+    outcome: '你能用降序贪心把最小个数且严格过半一次算出来。',
+    sections: [
+      {
+        id: 'minimum-subsequence-in-non-increasing-order-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个正整数数组 nums。选出一个子序列，使它的元素之和严格大于剩余元素之和，并且长度尽可能小。如果有多个长度相同的方案，取元素和最大的，结果按非递增顺序返回。',
+        bullets: [
+          '输入是正整数数组。',
+          '子序列的和要严格大于剩余部分。',
+          '子序列长度要求最小。',
+          '长度相同时取元素和最大。',
+          '输出按非递增顺序排列。',
+          '元素可以任意挑选。',
+          '正整数保证贪心有效。',
+          '返回子序列而不是和。',
+          '顺序只要求非递增。',
+          '至少要选一个元素。',
+        ],
+      },
+      {
+        id: 'minimum-subsequence-in-non-increasing-order-model',
+        title: '降序排序后贪心取最大',
+        summary:
+          '因为所有数都是正数，要让子序列和尽快越过剩余和，应该按从大到小挑选元素。排序后依次累加，直到当前子序列和大于剩余元素之和，此时选出的元素个数最少；按同样长度比较时，取最大的若干个也保证元素和最大。',
+        bullets: [
+          '先把数组按降序排序。',
+          '计算数组总和。',
+          '子序列和从零开始累加。',
+          '每次取当前最大的元素。',
+          '直到子序列和严格大于总和一半。',
+          '已选元素个数自然最少。',
+          '相同长度下取到的和也最大。',
+          '已选元素保持降序。',
+        ],
+        callout:
+          '为什么是严格大于总和的一半？子序列和要大于剩余部分，而两者相加等于总和，所以子序列和必须严格大于总和除以二。',
+      },
+      {
+        id: 'minimum-subsequence-in-non-increasing-order-solution',
+        title: '解法：降序贪心累加',
+        summary:
+          '将数组降序排序并求总和，从前往后把元素放进结果，并用当前和与剩余和比较，一旦当前和严格大于剩余和就停止。',
+        bullets: [
+          '降序排序数组。',
+          '求出总和。',
+          '创建结果数组。',
+          '依次取元素加入结果。',
+          '更新当前和与剩余和。',
+          '当前和大于剩余和时停止。',
+          '返回结果数组。',
+          '结果是降序排列。',
+        ],
+        code: `function minSubsequence(nums: number[]): number[] {
+  const sorted = [...nums].sort((a, b) => b - a)
+  const total = sorted.reduce((sum, value) => sum + value, 0)
+
+  const result: number[] = []
+  let chosen = 0
+
+  for (const value of sorted) {
+    result.push(value)
+    chosen += value
+    if (chosen > total - chosen) break
+  }
+
+  return result
+}`,
+        callout:
+          '比较时要用严格大于，等于时还不满足条件；例如总和为偶数且恰好对半，必须再多选一个元素。用副本排序可以不改动调用方传入的数组。',
+      },
+      {
+        id: 'minimum-subsequence-in-non-increasing-order-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在比较符号、排序方向和结果构造上。',
+        bullets: [
+          '易错点 1：比较用大于等于而不是严格大于。',
+          '易错点 2：按升序排序取最小元素。',
+          '易错点 3：返回元素和而不是子序列。',
+          '易错点 4：结果没有按非递增顺序输出。',
+          '易错点 5：原地排序改变了输入数组却没意识到。',
+          '易错点 6：用子序列和与总和比较而不是剩余和。',
+          '易错点 7：每次重新计算剩余和导致复杂度过高。',
+          '易错点 8：碰到第一个元素就停止。',
+          '延伸方向：排序贪心、过半条件和结果构造。',
+        ],
+      },
+    ],
+  },
 ];
