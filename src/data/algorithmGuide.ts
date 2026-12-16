@@ -140300,4 +140300,93 @@ function findGoodStrings(n: number, s1: string, s2: string, evil: string): numbe
       },
     ],
   },
+  {
+    id: 'customers-who-bought-products-a-and-b-but-not-c',
+    label: '1398. LeetCode 1398. 购买了产品 A 和产品 B 却没有购买产品 C 的顾客',
+    difficulty: '中等',
+    description:
+      '找出同时买过产品 A 和 B、但没有买过产品 C 的顾客。连接订单表后按顾客分组做条件聚合即可。',
+    outcome: '你能用条件聚合一次扫描判断多个产品购买条件。',
+    sections: [
+      {
+        id: 'customers-who-bought-products-a-and-b-but-not-c-summary',
+        title: '题目在问什么',
+        summary:
+          'Customers 表保存顾客编号和姓名，Orders 表记录每笔订单对应的顾客与产品名。要求找出同时买过 A 和 B、但从未买过 C 的顾客，返回顾客编号和姓名。',
+        bullets: [
+          'Customers 保存顾客基本信息。',
+          'Orders 记录顾客买过的产品。',
+          '条件一：买过 A。',
+          '条件二：买过 B。',
+          '条件三：没有买过 C。',
+          '一个顾客可能有多笔订单。',
+          '同一产品可能重复购买。',
+          '结果包含编号和姓名。',
+          '顺序不作要求。',
+          '只需要顾客维度输出。',
+        ],
+      },
+      {
+        id: 'customers-who-bought-products-a-and-b-but-not-c-model',
+        title: '按顾客分组做条件聚合',
+        summary:
+          '把顾客表和订单表按顾客连接，再按顾客分组。在每组内分别判断是否存在 A、是否存在 B、是否不存在 C，用条件求和表达这三个条件。',
+        bullets: [
+          '连接顾客表和订单表。',
+          '按顾客编号姓名分组。',
+          '条件求和统计 A 订单数。',
+          '条件求和统计 B 订单数。',
+          '条件求和统计 C 订单数。',
+          'A 计数大于零。',
+          'B 计数大于零且 C 计数等于零。',
+          '三个条件同时满足才保留。',
+        ],
+        callout:
+          '为什么用条件聚合而不是连接三次订单表？同一张订单表连接多次容易放大行数并产生重复，分组后一次扫描就能同时得到三个产品的购买情况。',
+      },
+      {
+        id: 'customers-who-bought-products-a-and-b-but-not-c-solution',
+        title: '解法：HAVING 条件过滤',
+        summary:
+          '连接两张表后按顾客分组，在 HAVING 中用 CASE 分别统计 A、B、C 的记录数量，保留 A 和 B 都大于零且 C 等于零的顾客。',
+        bullets: [
+          '从 Customers 与 Orders 连接。',
+          '按顾客编号和姓名分组。',
+          '用 CASE 统计产品 A。',
+          '用 CASE 统计产品 B。',
+          '用 CASE 统计产品 C。',
+          'A 数量要求大于零。',
+          'B 数量要求大于零。',
+          'C 数量要求等于零。',
+        ],
+        code: `SELECT
+  c.customer_id,
+  c.customer_name
+FROM Customers c
+JOIN Orders o ON o.customer_id = c.customer_id
+GROUP BY c.customer_id, c.customer_name
+HAVING SUM(CASE WHEN o.product_name = 'A' THEN 1 ELSE 0 END) > 0
+  AND SUM(CASE WHEN o.product_name = 'B' THEN 1 ELSE 0 END) > 0
+  AND SUM(CASE WHEN o.product_name = 'C' THEN 1 ELSE 0 END) = 0;`,
+        callout:
+          '必须用 HAVING 而不是 WHERE 过滤产品计数，因为聚合条件要在分组之后判断；另外按顾客编号和姓名一起分组，才能直接输出姓名。',
+      },
+      {
+        id: 'customers-who-bought-products-a-and-b-but-not-c-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在布尔组合、分组方式和聚合位置。',
+        bullets: [
+          '易错点 1：用 OR 连接 A 和 B 的条件。',
+          '易错点 2：只检查买过 A 而漏掉 B。',
+          '易错点 3：忘记排除买过 C 的顾客。',
+          '易错点 4：用 COUNT 时没有区分产品。',
+          '易错点 5：同一个顾客重复输出多行。',
+          '易错点 6：在 WHERE 里写聚合条件。',
+          '易错点 7：分组时只按编号导致姓名无法选取。',
+          '易错点 8：把没有买过 C 写成 C 计数为空。',
+          '延伸方向：条件聚合、HAVING 过滤和多表连接。',
+        ],
+      },
+    ],
+  },
 ];
