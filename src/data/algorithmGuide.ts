@@ -140389,4 +140389,109 @@ HAVING SUM(CASE WHEN o.product_name = 'A' THEN 1 ELSE 0 END) > 0
       },
     ],
   },
+  {
+    id: 'count-largest-group',
+    label: '1399. LeetCode 1399. 统计最大组的数目',
+    difficulty: '简单',
+    description:
+      '把 1 到 n 按各位数字之和分组，求人数最多的组有几个。遍历统计每个数字和的出现次数即可。',
+    outcome: '你能用数组计数直接找最大组的个数。',
+    sections: [
+      {
+        id: 'count-largest-group-summary',
+        title: '题目在问什么',
+        summary:
+          '编号从 1 到 n 的 n 个人，按编号的各位数字之和分组。数字和相同的人在同一组。求包含人数最多的组一共有多少个。',
+        bullets: [
+          '编号范围从一到 n。',
+          '分组依据是各位数字之和。',
+          '同一个数字和为一组。',
+          '求人数最多的组大小。',
+          '再数有多少组达到最大。',
+          '组只统计出现过的数字和。',
+          '返回组数。',
+          'n 最大到一万左右。',
+          '数字和上限较小。',
+          '不需要输出具体成员。',
+        ],
+      },
+      {
+        id: 'count-largest-group-model',
+        title: '数组计数数字和',
+        summary:
+          '先算出一到 n 每个数的各位数字之和，用数组统计每个数字和分到多少人。遍历计数数组找出最大人数，再数有多少个数字和达到这个最大人数。',
+        bullets: [
+          '计数数组下标是数字和。',
+          '遍历一到 n 求数字和。',
+          '对应计数加一。',
+          '遍历计数数组找最大值。',
+          '再遍历一次数最大值的出现次数。',
+          '数字和为零不会出现。',
+          '只需线性时间。',
+          '额外空间很小。',
+        ],
+        callout:
+          '为什么第二次还要检查计数大于零？未出现的数字和计数为零；最大人数至少为一，零不会等于最大值，写清大于零能让边界更直观。',
+      },
+      {
+        id: 'count-largest-group-solution',
+        title: '解法：数组频次统计',
+        summary:
+          '用数组统计每个数字和对应的编号个数，然后扫描数组得到最大组大小以及达到该大小的组数。',
+        bullets: [
+          '建立计数数组。',
+          '遍历每个编号。',
+          '循环取余求数字和。',
+          '对应位置计数加一。',
+          '扫描得到最大计数。',
+          '再扫描统计等于最大值的组数。',
+          '返回组数。',
+          '只统计计数非零的元素。',
+        ],
+        code: `function countLargestGroup(n: number): number {
+  const counts = new Array<number>(37).fill(0)
+
+  for (let i = 1; i <= n; i++) {
+    let sum = 0
+    let x = i
+    while (x > 0) {
+      sum += x % 10
+      x = Math.floor(x / 10)
+    }
+    counts[sum]++
+  }
+
+  let maxSize = 0
+  for (const count of counts) {
+    if (count > maxSize) maxSize = count
+  }
+
+  let groups = 0
+  for (const count of counts) {
+    if (count === maxSize) groups++
+  }
+
+  return groups
+}`,
+        callout:
+          '计数数组大小要覆盖数字和的最大值；如果 n 的范围变大，直接按位数乘九开数组，或者改用 Map 更稳妥。',
+      },
+      {
+        id: 'count-largest-group-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在数字和计算、最大值筛选和组数统计上。',
+        bullets: [
+          '易错点 1：把数字和当成编号本身。',
+          '易错点 2：求数字和时忘记取整。',
+          '易错点 3：最大值初始化为负一导致空组干扰。',
+          '易错点 4：数最大组数时把零计数也算进去。',
+          '易错点 5：返回最大组的人数而不是组数。',
+          '易错点 6：编号从零开始统计。',
+          '易错点 7：计数数组太小越界或结果错误。',
+          '易错点 8：用字符串拼接统计数字和效率低。',
+          '延伸方向：数位拆分、频次统计和最大值统计。',
+        ],
+      },
+    ],
+  },
 ];
