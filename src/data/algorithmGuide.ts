@@ -140876,4 +140876,108 @@ HAVING SUM(CASE WHEN o.product_name = 'A' THEN 1 ELSE 0 END) > 0
       },
     ],
   },
+  {
+    id: 'number-of-steps-to-reduce-a-number-in-binary-representation-to-one',
+    label: '1404. LeetCode 1404. 将二进制表示减到 1 的步骤数',
+    difficulty: '中等',
+    description:
+      '给定二进制字符串表示的正整数，按规则把它变成 1：偶数右移一位，奇数加一，求操作次数。直接模拟字符串即可。',
+    outcome: '你能在二进制字符串上正确处理进位而不转成整数。',
+    sections: [
+      {
+        id: 'number-of-steps-to-reduce-a-number-in-binary-representation-to-one-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个用二进制字符串表示的正整数 s。重复以下操作直到数字变成 1：如果当前是偶数，就除以 2；如果当前是奇数，就加 1。求总共需要多少步。',
+        bullets: [
+          '输入是二进制字符串。',
+          '字符串长度最多几百位。',
+          '数值可能超出普通整数范围。',
+          '偶数操作是除以二。',
+          '奇数操作是加一。',
+          '每一步只执行一个操作。',
+          '直到数值变为一。',
+          '求总步数。',
+          '字符串没有前导零。',
+          '至少一位且首位为一。',
+        ],
+      },
+      {
+        id: 'number-of-steps-to-reduce-a-number-in-binary-representation-to-one-model',
+        title: '在字符数组上模拟二进制运算',
+        summary:
+          '二进制字符串直接模拟即可：末尾是零说明是偶数，去掉末尾一位相当于除以二；末尾是一说明是奇数，加一要从末尾向前处理连续的 1，把它们变成零并向前进一位，必要时在最前面补一。',
+        bullets: [
+          '末尾零表示偶数。',
+          '偶数直接删掉末尾零。',
+          '末尾一表示奇数。',
+          '奇数加一向前进位。',
+          '连续的一都变成零。',
+          '遇到零把它改成一结束进位。',
+          '全是一时在最左侧补一。',
+          '每轮操作计数加一。',
+        ],
+        callout:
+          '为什么不用 Number 把字符串转成整数？二进制长度最多五百位，远超普通浮点数的精确表示范围而且会溢出，所以在字符数组上模拟才是正确做法。',
+      },
+      {
+        id: 'number-of-steps-to-reduce-a-number-in-binary-representation-to-one-solution',
+        title: '解法：字符数组逐位模拟',
+        summary:
+          '把字符串拆成字符数组，循环直到数组只剩一位。根据末位判断奇偶：偶数弹出末位；奇数从后往前把连续的 1 置零，并把前一个 0 置一或在前端补一。每次循环步数加一。',
+        bullets: [
+          '把字符串拆成字符数组。',
+          '只要长度大于一就循环。',
+          '末位为零直接弹出。',
+          '末位为一时执行加一。',
+          '从后向前遍历连续的 1。',
+          '把遍历到的 1 改成 0。',
+          '遇到 0 改成 1 或前面补 1。',
+          '每轮步数加一。',
+        ],
+        code: `function numSteps(s: string): number {
+  const bits = s.split('')
+  let steps = 0
+
+  while (bits.length > 1) {
+    if (bits[bits.length - 1] === '0') {
+      bits.pop()
+    } else {
+      let i = bits.length - 1
+      while (i >= 0 && bits[i] === '1') {
+        bits[i] = '0'
+        i--
+      }
+      if (i >= 0) {
+        bits[i] = '1'
+      } else {
+        bits.unshift('1')
+      }
+    }
+    steps++
+  }
+
+  return steps
+}`,
+        callout:
+          '奇数加一后数组会产生新的进位，例如连续的 1 全部清零；如果只把最后一位改掉，就会得到错误的二进制数，后续步数也会算错。',
+      },
+      {
+        id: 'number-of-steps-to-reduce-a-number-in-binary-representation-to-one-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在精度、进位和循环终止条件上。',
+        bullets: [
+          '易错点 1：把二进制字符串用 Number 转换导致精度丢失。',
+          '易错点 2：奇数加一时只改末位不处理进位。',
+          '易错点 3：全是一时忘记在最前面补一。',
+          '易错点 4：终止条件写成数组为空而不是长度为一时。',
+          '易错点 5：偶数操作删掉的是首位而不是末位。',
+          '易错点 6：一次循环里同时执行加一和除以二。',
+          '易错点 7：加一的进位循环边界写错越界。',
+          '易错点 8：把长度为一时还继续做操作。',
+          '延伸方向：二进制进位模拟、大整数表示和字符串处理。',
+        ],
+      },
+    ],
+  },
 ];
