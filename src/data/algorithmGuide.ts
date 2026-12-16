@@ -139955,4 +139955,109 @@ GROUP BY stock_name;`,
       },
     ],
   },
+  {
+    id: 'count-number-of-teams',
+    label: '1395. LeetCode 1395. 统计作战单位数',
+    difficulty: '中等',
+    description:
+      '从左到右选出三名士兵，要求评分严格递增或严格递减，求方案总数。枚举中间的士兵最方便。',
+    outcome: '你能用枚举中间人把三元组计数降到平方级。',
+    sections: [
+      {
+        id: 'count-number-of-teams-summary',
+        title: '题目在问什么',
+        summary:
+          '给定 n 名士兵的评分数组 rating。要选出下标 i 小于 j 小于 k 的三名士兵，满足评分严格递增或者严格递减。求满足条件的三人组数量。',
+        bullets: [
+          '输入是长度 n 的评分数组。',
+          '下标必须严格递增。',
+          '三元组只能严格递增或严格递减。',
+          '相等不算严格。',
+          '同一个下标只能用一次。',
+          '要求返回方案总数。',
+          'n 最大到一千左右。',
+          '枚举三人的立方做法会超时。',
+          '答案可能很大。',
+          '不需要输出具体方案。',
+        ],
+      },
+      {
+        id: 'count-number-of-teams-model',
+        title: '枚举中间士兵，左右分别计数',
+        summary:
+          '固定中间士兵 j，统计它左边比它小的个数和右边比它大的个数，相乘就是递增三元组数量；再统计左边比它大和右边比它小的，相乘得到递减数量。对所有 j 累加即可。',
+        bullets: [
+          '固定中间位置 j。',
+          '左边找比 rating[j] 小的。',
+          '右边找比 rating[j] 大的。',
+          '两者相乘得到递增方案。',
+          '左边找比它大的。',
+          '右边找比它小的。',
+          '两者相乘得到递减方案。',
+          '对所有 j 累加。',
+        ],
+        callout:
+          '为什么枚举中间而不是枚举两端？递增和递减两个条件都能拆成中间人左右两侧各选一个，乘法原理直接给出方案数；枚举两端则还要再扫描中间，复杂度更高。',
+      },
+      {
+        id: 'count-number-of-teams-solution',
+        title: '解法：左右扫描计数',
+        summary:
+          '对每个下标 j，分别统计它左侧小于和大于它的元素个数，以及右侧大于和小于它的元素个数。把递增和递减的乘积加进答案。',
+        bullets: [
+          '外层遍历中间下标 j。',
+          '用四个计数器记录左右大小关系。',
+          '向左扫描统计小与大的个数。',
+          '向右扫描统计大与小的个数。',
+          '递增贡献为左小乘右大。',
+          '递减贡献为左大乘右小。',
+          '两类贡献累加到答案。',
+          '返回总方案数。',
+        ],
+        code: `function numTeams(rating: number[]): number {
+  const n = rating.length
+  let teams = 0
+
+  for (let j = 0; j < n; j++) {
+    let leftSmaller = 0
+    let leftLarger = 0
+    let rightLarger = 0
+    let rightSmaller = 0
+
+    for (let i = 0; i < j; i++) {
+      if (rating[i] < rating[j]) leftSmaller++
+      else if (rating[i] > rating[j]) leftLarger++
+    }
+
+    for (let k = j + 1; k < n; k++) {
+      if (rating[k] > rating[j]) rightLarger++
+      else if (rating[k] < rating[j]) rightSmaller++
+    }
+
+    teams += leftSmaller * rightLarger + leftLarger * rightSmaller
+  }
+
+  return teams
+}`,
+        callout:
+          '比较时用严格小于和严格大于，相等评分既不算递增也不算递减；如果写成小于等于，会错误地把相等评分计入方案。',
+      },
+      {
+        id: 'count-number-of-teams-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在严格比较、乘法和左右两侧计数上。',
+        bullets: [
+          '易错点 1：把相等评分算进递增或递减。',
+          '易错点 2：枚举全部三元组，复杂度立方。',
+          '易错点 3：只统计递增而漏掉递减。',
+          '易错点 4：左小乘右小而不是左小乘右大。',
+          '易错点 5：左右两侧的计数方向弄反。',
+          '易错点 6：忘记固定中间人 j 直接从 0 到 n。',
+          '易错点 7：下标范围写错，把 j 自己算进一侧。',
+          '易错点 8：多个计数器清零不彻底导致串值。',
+          '延伸方向：乘法原理、枚举中间元素和二维偏序计数。',
+        ],
+      },
+    ],
+  },
 ];
