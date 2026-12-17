@@ -141089,4 +141089,104 @@ HAVING SUM(CASE WHEN o.product_name = 'A' THEN 1 ELSE 0 END) > 0
       },
     ],
   },
+  {
+    id: 'stone-game-iii',
+    label: '1406. LeetCode 1406. 石子游戏 III',
+    difficulty: '困难',
+    description:
+      '两人从石子堆中轮流拿石子，每次可以拿一到三堆，双方都采取最优策略，判断最终谁的总分更高。用后缀动态规划即可。',
+    outcome: '你能用当前玩家相对对手的最大分差写出博弈 DP。',
+    sections: [
+      {
+        id: 'stone-game-iii-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个表示石子价值的数组 stoneValue，Alice 和 Bob 轮流从数组开头取走一到三堆石子，取到的石子价值累加到各自得分。Alice 先手，双方都采用最优策略。求最后得分更高的一方是谁；相等则平局。',
+        bullets: [
+          '输入是石子价值数组。',
+          '每次只能从开头连续拿。',
+          '每次可以拿一到三堆。',
+          '拿到的价值计入自己的分数。',
+          'Alice 先手。',
+          '双方都采取最优策略。',
+          '石子价值可能为负。',
+          '比较两人的总得分。',
+          '返回 Alice 或 Bob 或 Tie。',
+          '拿完所有石子为止。',
+        ],
+      },
+      {
+        id: 'stone-game-iii-model',
+        title: '后缀 DP 记录分差',
+        summary:
+          '定义 dp[i] 表示只剩从 i 开始的石子时，当前行动者最终能比对手多拿多少分。当前玩家可以拿一到三堆，拿到价值 sum 后，对手在剩余位置的领先分差是 dp[i+k]，所以这一次选择带来的净分差是 sum 减 dp[i+k]。取所有选择的最大值。',
+        bullets: [
+          '状态是后缀起点 i。',
+          'dp[i] 表示当前玩家相对对手的分差。',
+          '枚举拿一堆。',
+          '枚举拿两堆。',
+          '枚举拿三堆。',
+          '得分 sum 减去对手的 dp。',
+          '所有选择取最大值。',
+          '从后向前递推。',
+        ],
+        callout:
+          '为什么用分差而不是分别记录两人的分数？当前玩家拿多少、对手拿多少只需要一个差就能描述；转移时把对手的最优分差反过来减，天然体现零和博弈。',
+      },
+      {
+        id: 'stone-game-iii-solution',
+        title: '解法：递推后缀最大分差',
+        summary:
+          '从后往前计算 dp 数组。对每个位置 i，依次累加拿一到三堆的石子价值，用当前累加和减去对应后续位置的 dp 值，取最大值作为 dp[i]。最后根据 dp[0] 的符号返回结果。',
+        bullets: [
+          'dp 长度多留余量防止越界。',
+          '从最后一个石子向前遍历。',
+          'sum 累加本回合拿到的价值。',
+          '尝试拿一到三堆。',
+          '计算 sum 减 dp[i+take]。',
+          '用最大值更新 dp[i]。',
+          '根据 dp[0] 正负判断胜负。',
+          '零分差返回平局。',
+        ],
+        code: `function stoneGameIII(stoneValue: number[]): string {
+  const n = stoneValue.length
+  const dp = new Array<number>(n + 4).fill(0)
+
+  for (let i = n - 1; i >= 0; i--) {
+    let sum = 0
+    let best = -Infinity
+
+    for (let take = 1; take <= 3 && i + take <= n; take++) {
+      sum += stoneValue[i + take - 1]
+      best = Math.max(best, sum - dp[i + take])
+    }
+
+    dp[i] = best
+  }
+
+  if (dp[0] > 0) return 'Alice'
+  if (dp[0] < 0) return 'Bob'
+  return 'Tie'
+}`,
+        callout:
+          '注意边界条件 i 加上拿取数量不能超过 n；石子价值可以为负，所以初始最优值要设成负无穷而不是零。',
+      },
+      {
+        id: 'stone-game-iii-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在状态含义、转移符号和边界处理上。',
+        bullets: [
+          '易错点 1：只考虑拿当前最大的一堆，忽略后续影响。',
+          '易错点 2：dp 表示当前玩家得分而不是分差。',
+          '易错点 3：转移时加上对手得分而不是减去对手分差。',
+          '易错点 4：可以拿三堆但循环只写到二。',
+          '易错点 5：数组含负数时把最优值初始化为零。',
+          '易错点 6：数组下标越界，忘记判断 i + take 不超过 n。',
+          '易错点 7：dp 数组长度没有预留后面三个位置。',
+          '易错点 8：返回字符串大小写或拼写不一致。',
+          '延伸方向：零和博弈、后缀动态规划与滚动数组优化。',
+        ],
+      },
+    ],
+  },
 ];
