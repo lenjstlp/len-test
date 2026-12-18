@@ -141969,4 +141969,109 @@ ORDER BY s.student_id;`,
       },
     ],
   },
+  {
+    id: 'the-k-th-lexicographical-string-of-all-happy-strings-of-length-n',
+    label: '1415. LeetCode 1415. 长度为 n 的开心字符串中字典序第 k 小的字符串',
+    difficulty: '中等',
+    description:
+      '按字典序生成所有只含 a、b、c 且相邻字符不同的长度为 n 的字符串，返回第 k 个。按序回溯即可。',
+    outcome: '你能用深度优先搜索按字典序枚举并提前剪枝。',
+    sections: [
+      {
+        id: 'the-k-th-lexicographical-string-of-all-happy-strings-of-length-n-summary',
+        title: '题目在问什么',
+        summary:
+          '给定整数 n 和 k。开心字符串是由字母 a、b、c 组成且任意两个相邻字符都不相同的字符串。要求按字典序排列所有长度为 n 的开心字符串，返回其中第 k 个，k 从一开始；如果总数不足 k 个，返回空字符串。',
+        bullets: [
+          '字符串只含 a、b、c。',
+          '长度恰好为 n。',
+          '相邻字符不能相同。',
+          '要按字典序排序。',
+          '返回第 k 个字符串。',
+          'k 从一开始计数。',
+          '数量不够时返回空串。',
+          '三种字母顺序为 a、b、c。',
+          '同一个字符可以隔位重复。',
+          '需要找到合法排列中的第 k 个。',
+        ],
+      },
+      {
+        id: 'the-k-th-lexicographical-string-of-all-happy-strings-of-length-n-model',
+        title: '按字典序回溯枚举',
+        summary:
+          '因为字母顺序固定为 a、b、c，按深度优先顺序尝试每一个位置，就能自然按字典序生成所有开心字符串。每填入一个字符时跳过与上一个字符相同的选择，到达长度 n 时计数加一；计数达到 k 时记录答案并提前结束搜索。',
+        bullets: [
+          '从空字符串开始回溯。',
+          '每一层尝试 a、b、c。',
+          '跳过与末尾相同的字母。',
+          '长度达到 n 时计一个结果。',
+          '计数达到 k 时记录答案。',
+          '找到后逐层提前返回。',
+          '按顺序尝试保证字典序。',
+          '搜索完仍不足返回空串。',
+        ],
+        callout:
+          '为什么不用先生成所有字符串再排序？字典序就是按位比较的搜索顺序，每层严格按 a、b、c 尝试，天然得到字典序排列，k 较小时还能提前终止。',
+      },
+      {
+        id: 'the-k-th-lexicographical-string-of-all-happy-strings-of-length-n-solution',
+        title: '解法：DFS 按序计数',
+        summary:
+          '用深度优先搜索构造字符串，维护当前次数。每层按 a、b、c 顺序尝试不与前一个字符相同的字母，到叶子节点时把计数加一，等于 k 就保存当前字符串并返回成功，让上层立即停止。',
+        bullets: [
+          '定义回溯函数接收当前串。',
+          '长度等于 n 时计数。',
+          '计数等于 k 记录答案。',
+          '否则按 a、b、c 尝试。',
+          '跳过与末尾相同的字符。',
+          '递归填入下一个字符。',
+          '成功时逐层向上返回真。',
+          '搜索结束返回保存答案。',
+        ],
+        code: `function getHappyString(n: number, k: number): string {
+  let count = 0
+  let answer = ''
+
+  const dfs = (current: string): boolean => {
+    if (current.length === n) {
+      count++
+      if (count === k) {
+        answer = current
+        return true
+      }
+      return false
+    }
+
+    for (const ch of ['a', 'b', 'c']) {
+      if (current.length > 0 && current[current.length - 1] === ch) continue
+      if (dfs(current + ch)) return true
+    }
+
+    return false
+  }
+
+  dfs('')
+  return answer
+}`,
+        callout:
+          '返回布尔值是为了在找到第 k 个后立刻剪枝退出，不必继续枚举剩余字符串；当 k 大于总数量时，遍历结束 answer 仍为空字符串，正好符合题目要求。',
+      },
+      {
+        id: 'the-k-th-lexicographical-string-of-all-happy-strings-of-length-n-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在相邻约束、字典序顺序和提前终止上。',
+        bullets: [
+          '易错点 1：相邻字符相同没有过滤。',
+          '易错点 2：按字符集合遍历顺序不对导致字典序错误。',
+          '易错点 3：k 从零开始计数。',
+          '易错点 4：找到答案后没有停止，答案被后续覆盖。',
+          '易错点 5：总数量不足 k 时返回 null 而不是空串。',
+          '易错点 6：只在第一层检查相邻，后续层漏检。',
+          '易错点 7：把整个结果列表都生成再排序，效率低。',
+          '易错点 8：长度边界写错，把长度 n 减一当终止。',
+          '延伸方向：回溯剪枝、字典序枚举和计数优化。',
+        ],
+      },
+    ],
+  },
 ];
