@@ -141276,4 +141276,98 @@ ORDER BY travelled_distance DESC, u.name ASC;`,
       },
     ],
   },
+  {
+    id: 'string-matching-in-an-array',
+    label: '1408. LeetCode 1408. 数组中的字符串匹配',
+    difficulty: '简单',
+    description:
+      '找出数组中作为其他字符串子串出现的字符串。双重循环用 includes 判断即可。',
+    outcome: '你能用包含判断直接筛出所有子串字符串。',
+    sections: [
+      {
+        id: 'string-matching-in-an-array-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个字符串数组 words。如果某个字符串是数组中另一个字符串的连续子串，就把它加入结果。要求返回所有这样的字符串，顺序不限。',
+        bullets: [
+          '输入是字符串数组。',
+          '子串必须是连续的一段。',
+          '判断对象是数组中的另一个字符串。',
+          '不能把字符串自己和自己比较。',
+          '一个字符串可能匹配多个字符串。',
+          '结果中每个字符串只出现一次。',
+          '返回顺序不限。',
+          '字符串长度不一。',
+          '字符串均为小写英文。',
+          '没有匹配时返回空数组。',
+        ],
+      },
+      {
+        id: 'string-matching-in-an-array-model',
+        title: '双重循环枚举并包含判断',
+        summary:
+          '对每个字符串，遍历数组中其他字符串，检查它是否是对方的子串。只要找到一个不是自己的字符串包含它，就把它加入结果并停止检查。',
+        bullets: [
+          '外层枚举候选字符串。',
+          '内层枚举比较对象。',
+          '跳过相同下标自己。',
+          '用 includes 判断子串。',
+          '一旦匹配就记录。',
+          '记录后跳出当前内层。',
+          '继续检查下一个候选。',
+          '返回结果数组。',
+        ],
+        callout:
+          '为什么用 includes 而不是 startsWith？题目要求的是子串，可以出现在中间任意位置；startsWith 只检查前缀，会漏掉出现在后面的情况。',
+      },
+      {
+        id: 'string-matching-in-an-array-solution',
+        title: '解法：枚举下标对',
+        summary:
+          '两层循环遍历所有下标对，当 words[i] 是 words[j] 的子串且 i 不等于 j 时，把 words[i] 放入结果并跳出内层循环。',
+        bullets: [
+          '创建结果数组。',
+          '外层遍历每个下标 i。',
+          '内层遍历每个下标 j。',
+          '跳过 i 等于 j。',
+          '判断 words[j] 是否包含 words[i]。',
+          '包含时加入结果。',
+          '立刻跳出内层循环。',
+          '返回结果。',
+        ],
+        code: `function stringMatching(words: string[]): string[] {
+  const result: string[] = []
+
+  for (let i = 0; i < words.length; i++) {
+    for (let j = 0; j < words.length; j++) {
+      if (i !== j && words[j].includes(words[i])) {
+        result.push(words[i])
+        break
+      }
+    }
+  }
+
+  return result
+}`,
+        callout:
+          '由于一个字符串可能出现在多个其他字符串里，匹配成功后立即跳出内层循环，可以避免同一个字符串在结果中重复出现。',
+      },
+      {
+        id: 'string-matching-in-an-array-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在自身比较、匹配方向和结果去重上。',
+        bullets: [
+          '易错点 1：没有跳过自身比较，所有字符串都会被匹配。',
+          '易错点 2：用 startsWith 代替 includes。',
+          '易错点 3：匹配多个后重复加入结果。',
+          '易错点 4：判断方向写反，检查候选是否包含别的字符串。',
+          '易错点 5：用下标比较而不是值去重。',
+          '易错点 6：只比较长度更长的字符串时判断写错。',
+          '易错点 7：返回布尔值而不是字符串列表。',
+          '易错点 8：修改了原数组导致遍历异常。',
+          '延伸方向：字符串匹配、包含判断与去重。',
+        ],
+      },
+    ],
+  },
 ];
