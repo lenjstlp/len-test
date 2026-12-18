@@ -141677,4 +141677,101 @@ ORDER BY travelled_distance DESC, u.name ASC;`,
       },
     ],
   },
+  {
+    id: 'find-the-quiet-students-in-every-exam',
+    label: '1412. LeetCode 1412. 查询参加考试的安静学生',
+    difficulty: '中等',
+    description:
+      '找出参加了考试但每场考试都不是最高分也不是最低分的学生。按学生分组做条件聚合即可。',
+    outcome: '你能用相关子查询和条件求和排除最高分与最低分。',
+    sections: [
+      {
+        id: 'find-the-quiet-students-in-every-exam-summary',
+        title: '题目在问什么',
+        summary:
+          'Student 表保存学生编号和姓名，Exam 表记录每场考试中每个学生的成绩。安静学生指至少参加了一场考试，并且在参加的每一场考试中既不是最高分也不是最低分的学生。返回其编号和姓名，按编号升序排列。',
+        bullets: [
+          'Student 保存学生信息。',
+          'Exam 保存考试与成绩。',
+          '必须至少参加一场考试。',
+          '每场考试都有最高分。',
+          '每场考试都有最低分。',
+          '任何一场拿到最高分都不算安静。',
+          '任何一场拿到最低分也不算安静。',
+          '并列最高或最低也算。',
+          '返回学生编号和姓名。',
+          '按学生编号升序排列。',
+        ],
+      },
+      {
+        id: 'find-the-quiet-students-in-every-exam-model',
+        title: '按学生分组排除极值',
+        summary:
+          '把学生表和考试表连接后按学生分组。对每一场考试分别计算该场的最高分与最低分，检查这个学生在该场是否命中其中之一；只要命中过一次，就不符合安静学生条件。没有命中任何极值且至少有一条考试记录的学生保留。',
+        bullets: [
+          '连接学生表和考试表。',
+          '按学生分组。',
+          '用相关子查询求该场最高分。',
+          '用相关子查询求该场最低分。',
+          '比较该学生成绩是否等于极值。',
+          '命中任一个记一次违规。',
+          '违规次数为零才保留。',
+          '没有考试记录的学生不会出现。',
+        ],
+        callout:
+          '为什么并列最高分也要排除？题目要求成绩不是最高也不是最低，只要与最高分相等就已经达到最高档，即使有多个并列最高也一样不符合。',
+      },
+      {
+        id: 'find-the-quiet-students-in-every-exam-solution',
+        title: '解法：条件聚合加相关子查询',
+        summary:
+          '连接两张表并按学生编号与姓名分组，在 HAVING 中用 CASE 统计该学生每场考试是否达到该场最高分或最低分，保留违规次数为零的学生，最后按编号排序。',
+        bullets: [
+          '查询学生编号和姓名。',
+          '连接学生表与考试表。',
+          '按编号和姓名分组。',
+          '在 HAVING 中做条件求和。',
+          '子查询取同场最高分。',
+          '子查询取同场最低分。',
+          '命中极值记为违规。',
+          '违规总数为零才保留。',
+          '按学生编号升序排序。',
+          '返回安静学生信息。',
+        ],
+        code: `SELECT
+  s.student_id,
+  s.student_name
+FROM Student s
+JOIN Exam e ON e.student_id = s.student_id
+GROUP BY s.student_id, s.student_name
+HAVING SUM(
+  CASE
+    WHEN e.score = (SELECT MAX(score) FROM Exam WHERE exam_id = e.exam_id)
+      OR e.score = (SELECT MIN(score) FROM Exam WHERE exam_id = e.exam_id)
+    THEN 1
+    ELSE 0
+  END
+) = 0
+ORDER BY s.student_id;`,
+        callout:
+          'HAVING 条件必须基于分组后的检查结果；内连接同时保证学生至少参加了一场考试，没参加任何考试的学生不会被输出。',
+      },
+      {
+        id: 'find-the-quiet-students-in-every-exam-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在考试范围、极值并列和过滤位置上。',
+        bullets: [
+          '易错点 1：没参加考试的学生也被输出。',
+          '易错点 2：只在全体考试里比最大最小，而不是每场考试分别比较。',
+          '易错点 3：把并列最高分排除在外。',
+          '易错点 4：用 WHERE 代替 HAVING。',
+          '易错点 5：用 AND 连接高低分判断导致条件永远不成立。',
+          '易错点 6：成绩只取最大值没取最小值。',
+          '易错点 7：忘记按学生编号升序排列。',
+          '易错点 8：按学生编号分组却输出了未包含的姓名。',
+          '延伸方向：相关子查询、条件聚合与极值排除。',
+        ],
+      },
+    ],
+  },
 ];
