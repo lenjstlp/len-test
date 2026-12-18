@@ -141370,4 +141370,101 @@ ORDER BY travelled_distance DESC, u.name ASC;`,
       },
     ],
   },
+  {
+    id: 'queries-on-a-permutation-with-key',
+    label: '1409. LeetCode 1409. 查询带键的排列',
+    difficulty: '中等',
+    description:
+      '维护一个排列，每次查询值所在位置后把它移到最前面，返回每次查询的位置。直接数组模拟即可。',
+    outcome: '你能用数组查找、删除与头部插入模拟题意。',
+    sections: [
+      {
+        id: 'queries-on-a-permutation-with-key-summary',
+        title: '题目在问什么',
+        summary:
+          '给定查询数组 queries 和整数 m，初始排列是从 1 到 m 的升序数组。对每个查询值，先返回它在当前排列中的位置，从零开始，然后把它移动到排列最前面。求所有查询返回的位置序列。',
+        bullets: [
+          '初始排列为 1 到 m。',
+          '排列下标从零开始。',
+          '每次查询给定一个值。',
+          '先记录该值当前下标。',
+          '再把该值移到最前面。',
+          '删除原位置后插入头部。',
+          '查询值一定在排列中。',
+          '返回每次查询的位置。',
+          '需要按查询顺序返回。',
+          '查询次数可能很多。',
+        ],
+      },
+      {
+        id: 'queries-on-a-permutation-with-key-model',
+        title: '数组模拟查找与移动',
+        summary:
+          '用一个数组保存当前排列。每次查询时用 indexOf 找到目标值的下标并记录，然后把这个元素从原位置删除，再插入到数组开头，保持其余元素的相对顺序。',
+        bullets: [
+          '初始化升序排列数组。',
+          '每次查询用 indexOf 找下标。',
+          '把下标加入结果。',
+          '用 splice 删除该值。',
+          '用 unshift 放回开头。',
+          '其余元素顺序不变。',
+          '继续处理下一次查询。',
+          '最后返回结果数组。',
+        ],
+        callout:
+          '为什么移动时先删除再插入头部？直接覆盖会丢失元素；删除目标元素后再放到开头，其余元素会自然向前平移，排列始终保持原相对顺序。',
+      },
+      {
+        id: 'queries-on-a-permutation-with-key-solution',
+        title: '解法：indexOf 加 splice 和 unshift',
+        summary:
+          '构造从 1 到 m 的数组，遍历查询，依次定位、记录下标、删除并插入到头部。',
+        bullets: [
+          '构造初始排列。',
+          '创建结果数组。',
+          '遍历每个查询值。',
+          '用 indexOf 查找位置。',
+          '记录当前位置到结果。',
+          '用 splice 删除该位置元素。',
+          '用 unshift 插入到最前面。',
+          '返回结果数组。',
+        ],
+        code: `function processQueries(queries: number[], m: number): number[] {
+  const permutation: number[] = []
+  for (let value = 1; value <= m; value++) {
+    permutation.push(value)
+  }
+
+  const result: number[] = []
+
+  for (const query of queries) {
+    const index = permutation.indexOf(query)
+    result.push(index)
+    permutation.splice(index, 1)
+    permutation.unshift(query)
+  }
+
+  return result
+}`,
+        callout:
+          '题目位置从零开始计数，正好对应数组下标；如果误从一输出，每个答案都会多一。数组模拟在本题规模下足够，规模更大时可改用树状数组优化。',
+      },
+      {
+        id: 'queries-on-a-permutation-with-key-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在位置基准、移动方向和顺序保持上。',
+        bullets: [
+          '易错点 1：位置从一输出而不是从零。',
+          '易错点 2：先移动再记录位置。',
+          '易错点 3：移动到末尾而不是最前面。',
+          '易错点 4：删除原位置后忘记插入。',
+          '易错点 5：直接覆盖而不是删除导致元素错位。',
+          '易错点 6：初始排列从零开始到 m 减一。',
+          '易错点 7：每次查询重新创建排列丢失前面的移动。',
+          '易错点 8：返回查询值而不是位置。',
+          '延伸方向：数组模拟、动态顺序维护和树状数组。',
+        ],
+      },
+    ],
+  },
 ];
