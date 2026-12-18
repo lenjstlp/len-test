@@ -141580,4 +141580,101 @@ ORDER BY travelled_distance DESC, u.name ASC;`,
       },
     ],
   },
+  {
+    id: 'number-of-ways-to-paint-n-3-grid',
+    label: '1411. LeetCode 1411. 给 N x 3 网格图涂色的方案数',
+    difficulty: '困难',
+    description:
+      '用三种颜色给 N 乘 3 的网格涂色，相邻格子颜色不同，求方案总数。按每行配色类型压缩成两个状态递推。',
+    outcome: '你能把每行合法配色归纳为两类并用状态递推计数。',
+    sections: [
+      {
+        id: 'number-of-ways-to-paint-n-3-grid-summary',
+        title: '题目在问什么',
+        summary:
+          '给定整数 n，表示一个 n 行 3 列的网格。要用三种颜色给每个格子涂色，要求相邻格子的颜色不同，这里的相邻指共享一条边。求所有合法的涂色方案数，对 10 的 9 次方加 7 取模。',
+        bullets: [
+          '网格有 n 行三列。',
+          '共有三种颜色可用。',
+          '相邻格子颜色必须不同。',
+          '上下左右都算相邻。',
+          '每行长度固定为三。',
+          '求方案总数。',
+          '结果要对模数取余。',
+          'n 可能很大。',
+          '不能枚举所有涂色。',
+          '同一个颜色可以在不同行重复。',
+        ],
+      },
+      {
+        id: 'number-of-ways-to-paint-n-3-grid-model',
+        title: '把每行合法配色归为两类',
+        summary:
+          '单独看一行三列，相邻颜色不同的合法配色只有两种结构：首尾同色的 ABA 型，共六种；三个颜色各不相同的 ABC 型，也共六种。相邻两行之间的兼容关系只取决于这两种类型，于是可以用两个数量递推每一行。',
+        bullets: [
+          '每行合法配色分两类。',
+          'ABA 型首尾颜色相同。',
+          'ABA 型共有六种。',
+          'ABC 型三个颜色各不相同。',
+          'ABC 型共有六种。',
+          'ABA 后接 ABA 有三种。',
+          'ABA 后接 ABC 有两种。',
+          'ABC 后接 ABA 有两种。',
+          'ABC 后接 ABC 有两种。',
+          '每行只记录两类各自数量。',
+        ],
+        callout:
+          '为什么类型之间可以这样合并？每种 ABA 型配色的兼容下一行数量都相同，每种 ABC 型也一样，所以不需要逐个配色记录，只要记录两类配色各有多少种即可。',
+      },
+      {
+        id: 'number-of-ways-to-paint-n-3-grid-solution',
+        title: '解法：两类状态递推',
+        summary:
+          '第一行 ABA 型有六种，ABC 型有六种。以后每一行根据上一行的类型数量递推：新 ABA 等于旧 ABA 乘三加旧 ABC 乘二，新 ABC 等于旧 ABA 乘二加旧 ABC 乘二。迭代 n 减一行后返回两者之和。',
+        bullets: [
+          '初始化两类数量都为六。',
+          '从第二行开始迭代。',
+          '计算新 ABA 型数量。',
+          '旧 ABA 贡献乘三。',
+          '旧 ABC 贡献乘二。',
+          '计算新 ABC 型数量。',
+          '两种旧类型各贡献乘二。',
+          '每步都对模数取余。',
+          '返回两类数量之和。',
+        ],
+        code: `function numOfWays(n: number): number {
+  const MOD = 1_000_000_007
+  let twoColor = 6
+  let threeColor = 6
+
+  for (let row = 2; row <= n; row++) {
+    const nextTwo = (twoColor * 3 + threeColor * 2) % MOD
+    const nextThree = (twoColor * 2 + threeColor * 2) % MOD
+    twoColor = nextTwo
+    threeColor = nextThree
+  }
+
+  return (twoColor + threeColor) % MOD
+}`,
+        callout:
+          '第一行已经计为初始值，所以循环从第二行开始；每步乘法后立即取模可以避免整数超出安全范围。',
+      },
+      {
+        id: 'number-of-ways-to-paint-n-3-grid-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在状态划分、转移系数和模数处理上。',
+        bullets: [
+          '易错点 1：把 ABA 和 ABC 型都当成同一种类型。',
+          '易错点 2：转移系数写错，比如 ABA 后接 ABA 写成二。',
+          '易错点 3：忘记两种类型初始值各为六。',
+          '易错点 4：循环从第一行开始导致多算一行。',
+          '易错点 5：没有对结果取模。',
+          '易错点 6：把相邻只理解为左右忽略上下。',
+          '易错点 7：按单个配色枚举导致状态爆炸。',
+          '易错点 8：ABA 型首尾不同却归为一类。',
+          '延伸方向：状态压缩、递推计数与矩阵快速幂。',
+        ],
+      },
+    ],
+  },
 ];
