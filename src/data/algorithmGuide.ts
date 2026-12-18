@@ -141467,4 +141467,117 @@ ORDER BY travelled_distance DESC, u.name ASC;`,
       },
     ],
   },
+  {
+    id: 'html-entity-parser',
+    label: '1410. LeetCode 1410. HTML 实体解析器',
+    difficulty: '中等',
+    description:
+      '把字符串中的特殊 HTML 实体替换成对应字符，注意每个实体只解析一次。一次从左到右扫描即可。',
+    outcome: '你能用单次扫描匹配避免实体被重复解析。',
+    sections: [
+      {
+        id: 'html-entity-parser-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个字符串 text，其中包含若干 HTML 实体，例如引号、撇号、与号、大于号、小于号和斜杠。要求把所有特殊实体替换成对应的单个字符。注意替换只解析一次，例如与号实体后面跟普通字母不会再次触发解析。',
+        bullets: [
+          '输入是普通字符串。',
+          '需要识别六种特殊实体。',
+          '实体以与号开头分号结尾。',
+          '引号实体替换成双引号。',
+          '撇号实体替换成单引号。',
+          '与号实体替换成与号。',
+          '大于号和小于号替换成对应符号。',
+          '斜杠实体替换成斜杠。',
+          '每个实体只解析一次。',
+          '返回替换后的字符串。',
+        ],
+      },
+      {
+        id: 'html-entity-parser-model',
+        title: '从左到右单次扫描匹配',
+        summary:
+          '逐个字符扫描原字符串。如果当前字符是与号，就尝试从当前位置匹配六种实体之一；匹配成功就追加对应字符并跳过整个实体，否则当作普通字符复制。这样可以保证替换结果不会被再次解析。',
+        bullets: [
+          '维护结果字符串。',
+          '用下标从左到右扫描。',
+          '遇到与号尝试匹配实体。',
+          '按实体表逐一检查前缀。',
+          '匹配成功追加替换字符。',
+          '同时跳过整个实体长度。',
+          '匹配失败按普通字符复制。',
+          '单次扫描避免重复解析。',
+        ],
+        callout:
+          '为什么不能链式调用多次 replace？如果先替换与号再替换其他实体，与号实体还原出的内容可能被后续替换二次解析，导致一次解析变成多次解析。',
+      },
+      {
+        id: 'html-entity-parser-solution',
+        title: '解法：实体表加前缀匹配',
+        summary:
+          '把六种实体和替换字符放进映射表，扫描 text 时在与号位置用 startsWith 检查是否有实体匹配，匹配就替换并跳过，否则原样复制当前字符。',
+        bullets: [
+          '建立实体到字符的映射。',
+          '扫描下标从零开始。',
+          '判断当前字符是否与号。',
+          '遍历映射表做前缀匹配。',
+          '匹配时追加对应字符。',
+          '下标增加实体长度。',
+          '未匹配时复制当前字符。',
+          '下标加一并继续扫描。',
+        ],
+        code: `function entityParser(text: string): string {
+  const entities: Record<string, string> = {
+    '&quot;': '"',
+    '&apos;': "'",
+    '&amp;': '&',
+    '&gt;': '>',
+    '&lt;': '<',
+    '&frasl;': '/',
+  }
+
+  let result = ''
+  let i = 0
+
+  while (i < text.length) {
+    if (text[i] === '&') {
+      let matched = false
+      for (const [entity, char] of Object.entries(entities)) {
+        if (text.startsWith(entity, i)) {
+          result += char
+          i += entity.length
+          matched = true
+          break
+        }
+      }
+      if (matched) continue
+    }
+
+    result += text[i]
+    i++
+  }
+
+  return result
+}`,
+        callout:
+          '匹配时要确保实体完整匹配，例如与号实体的分号不能漏掉；从左到右扫描并用原字符串判断，替换结果不会进入后续匹配。',
+      },
+      {
+        id: 'html-entity-parser-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在替换次数、匹配完整性和下标推进上。',
+        bullets: [
+          '易错点 1：连续调用 replace 导致嵌套实体被二次解析。',
+          '易错点 2：替换顺序不当把与号实体提前展开。',
+          '易错点 3：只匹配实体前缀而没有检查分号。',
+          '易错点 4：替换后忘记跳过长字符串，重复输出。',
+          '易错点 5：遗漏斜杠实体。',
+          '易错点 6：匹配失败时漏复制当前字符。',
+          '易错点 7：把所有与号都直接替换成分号后面的内容。',
+          '易错点 8：用正则全局替换但没考虑未闭合实体。',
+          '延伸方向：单次扫描、前缀匹配和字符串转义。',
+        ],
+      },
+    ],
+  },
 ];
