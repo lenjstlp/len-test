@@ -141189,4 +141189,91 @@ HAVING SUM(CASE WHEN o.product_name = 'A' THEN 1 ELSE 0 END) > 0
       },
     ],
   },
+  {
+    id: 'top-travellers',
+    label: '1407. LeetCode 1407. 每位旅行者的累计行程距离',
+    difficulty: '简单',
+    description:
+      '查询每位旅行者的累计行程距离，没有行程记为零，按距离降序和姓名升序排列。',
+    outcome: '你能用左连接加 COALESCE 补零并处理多键排序。',
+    sections: [
+      {
+        id: 'top-travellers-summary',
+        title: '题目在问什么',
+        summary:
+          '给定 Users 表和 Rides 表。Users 保存用户编号和姓名，Rides 记录每次行程所属用户与距离。要求输出每个用户的姓名和累计行程距离；没有行程的用户距离为零。结果按累计距离降序排列，距离相同按姓名升序排列。',
+        bullets: [
+          'Users 表有用户编号和姓名。',
+          'Rides 表有用户编号和距离。',
+          '需要统计每个用户的总距离。',
+          '没有行程的用户也要输出。',
+          '没有行程时距离记为零。',
+          '结果包含姓名和总距离。',
+          '按总距离降序排列。',
+          '距离相同按姓名升序。',
+          '一个用户可能有多条行程。',
+          '用户名可能重名但编号不同。',
+        ],
+      },
+      {
+        id: 'top-travellers-model',
+        title: '左连接后分组求和',
+        summary:
+          '用户表左连接行程表，保证没有行程的用户也会保留。按用户分组，用 SUM 累加距离，再用 COALESCE 把空和替换为零。最后按累计距离降序、姓名升序排序。',
+        bullets: [
+          '从 Users 表出发。',
+          '左连接 Rides 表。',
+          '按用户编号和姓名分组。',
+          'SUM 累加行程距离。',
+          'COALESCE 把空值补零。',
+          '别名用于输出列。',
+          '按距离降序排序。',
+          '距离相同按姓名升序。',
+        ],
+        callout:
+          '为什么用 LEFT JOIN 而不是 INNER JOIN？没有行程的用户在行程表里没有匹配行，内连接会直接丢掉他们，但题目要求这些人也以距离零输出。',
+      },
+      {
+        id: 'top-travellers-solution',
+        title: '解法：左连接与 COALESCE',
+        summary:
+          '用左连接把用户和行程关联，按用户分组求和并用 COALESCE 处理空值，最后按题目要求排序。',
+        bullets: [
+          '选择姓名和累计距离。',
+          '从 Users 左连接 Rides。',
+          '连接条件是用户编号。',
+          '按用户编号和姓名分组。',
+          '对 distance 求和。',
+          'COALESCE 指定零作为默认值。',
+          '距离降序排列。',
+          '姓名升序作为第二排序键。',
+        ],
+        code: `SELECT
+  u.name,
+  COALESCE(SUM(r.distance), 0) AS travelled_distance
+FROM Users u
+LEFT JOIN Rides r ON r.user_id = u.id
+GROUP BY u.id, u.name
+ORDER BY travelled_distance DESC, u.name ASC;`,
+        callout:
+          '排序时用别名或重复聚合表达式都可以，但要确保距离和姓名的方向一致：距离降序、姓名升序。',
+      },
+      {
+        id: 'top-travellers-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在连接类型、空值处理和排序方向上。',
+        bullets: [
+          '易错点 1：用内连接导致没有行程的用户丢失。',
+          '易错点 2：忘记把空距离补成零。',
+          '易错点 3：只按用户姓名分组而不是编号。',
+          '易错点 4：距离排序写成升序。',
+          '易错点 5：姓名第二排序键写成降序。',
+          '易错点 6：没有给累计距离起别名。',
+          '易错点 7：把行程条数当成累计距离。',
+          '易错点 8：连接条件写错匹配到其他用户。',
+          '延伸方向：左连接补零、分组聚合和多键排序。',
+        ],
+      },
+    ],
+  },
 ];
