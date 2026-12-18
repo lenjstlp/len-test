@@ -141867,4 +141867,106 @@ ORDER BY s.student_id;`,
       },
     ],
   },
+  {
+    id: 'find-the-minimum-number-of-fibonacci-numbers-whose-sum-is-k',
+    label: '1414. LeetCode 1414. 和为 K 的最少斐波那契数字数目',
+    difficulty: '中等',
+    description:
+      '用最少的斐波那契数字之和凑出 k，每个数字可以重复使用。从大到小贪心选取即可。',
+    outcome: '你能用斐波那契数列贪心证明最少个数。',
+    sections: [
+      {
+        id: 'find-the-minimum-number-of-fibonacci-numbers-whose-sum-is-k-summary',
+        title: '题目在问什么',
+        summary:
+          '给定整数 k。需要选出最少数量的斐波那契数字，使它们的和恰好等于 k。同一个斐波那契数字可以被多次选用。斐波那契数列从一开始，依次是一、二、三、五这样递增。求最少需要的数字个数。',
+        bullets: [
+          '斐波那契数列从一一开始。',
+          '数字可以重复使用。',
+          '目标和恰好为 k。',
+          '要求使用的数字个数最少。',
+          '返回最少个数。',
+          'k 为正整数。',
+          '只需要计数不需要方案。',
+          '贪心从最大可用数字开始。',
+          '斐波那契数字增长很快。',
+          '可以先生成不超过 k 的数列。',
+        ],
+      },
+      {
+        id: 'find-the-minimum-number-of-fibonacci-numbers-whose-sum-is-k-model',
+        title: '从不超过 k 的最大斐波那契数贪心',
+        summary:
+          '先列出不超过 k 的所有斐波那契数字。然后反复选取当前能用的最大斐波那契数，从 k 中减去它并计数，直到 k 变为零。因为每个斐波那契数都可以重复使用，每轮都取最大值可以最快地减少剩余目标。',
+        bullets: [
+          '生成不超过 k 的斐波那契数。',
+          '从最大的数字开始尝试。',
+          '如果当前数字不超过剩余值就使用。',
+          '每使用一次计数加一。',
+          '从剩余值中减去该数字。',
+          '同一个数字可以重复使用多次。',
+          '继续尝试更小的数字。',
+          '剩余值为零时结束。',
+        ],
+        callout:
+          '为什么贪心取最大一定最优？相邻斐波那契数之间满足前两项之和等于后一项，用若干个更小的数替代一个更大的数不会减少个数，反而可能更多，所以尽量使用最大的数字不会吃亏。',
+      },
+      {
+        id: 'find-the-minimum-number-of-fibonacci-numbers-whose-sum-is-k-solution',
+        title: '解法：生成数列后降序贪心',
+        summary:
+          '先生成所有不超过 k 的斐波那契数字，再从大到小遍历，对每个数字尽可能多地减去，统计总使用次数。',
+        bullets: [
+          '初始化斐波那契数列。',
+          '继续生成直到超过 k。',
+          '剩余值设为 k。',
+          '从数列末尾向前遍历。',
+          '当前数字不超过剩余值时使用。',
+          '循环减去直到剩余值更小。',
+          '每次使用计数加一。',
+          '剩余值归零后结果确定。',
+          '返回使用次数。',
+        ],
+        code: `function findMinFibonacciNumbers(k: number): number {
+  const fib: number[] = [1, 1]
+
+  while (true) {
+    const next = fib[fib.length - 1] + fib[fib.length - 2]
+    if (next > k) break
+    fib.push(next)
+  }
+
+  let remaining = k
+  let count = 0
+
+  for (let i = fib.length - 1; i >= 0; i--) {
+    while (fib[i] <= remaining) {
+      remaining -= fib[i]
+      count++
+    }
+  }
+
+  return count
+}`,
+        callout:
+          '数列从一到一开始，重复的一不影响结果；生成时一旦下一项超过 k 就停止，因为更大的数字不可能用于凑出 k。',
+      },
+      {
+        id: 'find-the-minimum-number-of-fibonacci-numbers-whose-sum-is-k-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在重复使用、生成边界和贪心方向上。',
+        bullets: [
+          '易错点 1：认为每个斐波那契数字只能用一次。',
+          '易错点 2：生成数列包含超过 k 的数字。',
+          '易错点 3：从最小的斐波那契数字开始贪心。',
+          '易错点 4：忘记同一个数字可以重复使用。',
+          '易错点 5：把重复的一当成限制导致结果错误。',
+          '易错点 6：剩余值没有随使用递减导致死循环。',
+          '易错点 7：返回的是斐波那契数列本身而不是个数。',
+          '易错点 8：用除法计算使用次数时边界遗漏。',
+          '延伸方向：斐波那契性质、贪心证明与金额凑数。',
+        ],
+      },
+    ],
+  },
 ];
