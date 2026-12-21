@@ -143002,4 +143002,109 @@ LEFT JOIN NPV n ON n.id = q.id AND n.year = q.year;`,
       },
     ],
   },
+  {
+    id: 'constrained-subsequence-sum',
+    label: '1425. LeetCode 1425. 带限制的子序列和',
+    difficulty: '困难',
+    description:
+      '求一个非空子序列的最大和，要求相邻选中元素下标差不超过 k。用单调队列优化 DP。',
+    outcome: '你能用单调队列维护滑动窗口内的最优前驱状态。',
+    sections: [
+      {
+        id: 'constrained-subsequence-sum-summary',
+        title: '题目在问什么',
+        summary:
+          '给定整数数组 nums 和整数 k。需要选出一个非空子序列，满足子序列中任意两个相邻元素在原数组中的下标之差不超过 k。求这个子序列能得到的最大元素和。',
+        bullets: [
+          '子序列保持原数组顺序。',
+          '子序列不能为空。',
+          '相邻选中元素下标差不超过 k。',
+          '可以不连续选取。',
+          '第一个元素可以任意位置开始。',
+          '数组元素可能为负。',
+          '求子序列最大和。',
+          'k 必须为正。',
+          '只需要返回最大和。',
+          '不能直接选全部元素。',
+        ],
+      },
+      {
+        id: 'constrained-subsequence-sum-model',
+        title: 'DP 加滑动窗口最大值',
+        summary:
+          '定义 dp[i] 表示以第 i 个元素结尾的合法子序列最大和。它可以只包含自己，也可以接在前面距离不超过 k 的某个最优结尾后面，所以 dp[i] 等于 nums[i] 加上前 k 个 dp 值与零中的最大值。用单调队列维护这个窗口最大值。',
+        bullets: [
+          'dp[i] 表示以 i 结尾的最大和。',
+          '可以单独从 i 开始。',
+          '可以接前 k 个位置的某个状态。',
+          '前驱状态小于零时不如不接。',
+          '用单调队列维护窗口。',
+          '队列存下标并按 dp 递减。',
+          '过期下标从队头移除。',
+          '队头是窗口内最大 dp。',
+          '计算 dp 后更新答案。',
+        ],
+        callout:
+          '为什么单调队列可以优化？dp[i] 只依赖前 k 个位置的最大值，窗口每移动一步只新增一个位置、淘汰一个位置，单调队列能以均摊常数时间维护窗口最大值。',
+      },
+      {
+        id: 'constrained-subsequence-sum-solution',
+        title: '解法：单调队列维护前驱最值',
+        summary:
+          '遍历数组，每次先移除队列中距离超过 k 的过期下标。取队头 dp 值与零的较大者加上当前元素得到 dp[i]。更新答案后，从队尾弹出不大于当前 dp 的下标，再把当前下标加入队列。',
+        bullets: [
+          '创建 dp 数组和单调队列。',
+          '用数组加头指针模拟队列。',
+          '遍历每个位置 i。',
+          '移除过期下标。',
+          '取队头最大前驱值。',
+          '前驱为负则按零处理。',
+          '计算当前位置 dp。',
+          '更新全局最大值。',
+          '维护队列递减性质。',
+          '把当前下标加入队列。',
+        ],
+        code: `function constrainedSubsetSum(nums: number[], k: number): number {
+  const n = nums.length
+  const dp = new Array<number>(n).fill(0)
+  const deque: number[] = []
+  let head = 0
+  let answer = -Infinity
+
+  for (let i = 0; i < n; i++) {
+    while (head < deque.length && deque[head] < i - k) head++
+
+    const bestPrevious = head < deque.length ? Math.max(0, dp[deque[head]]) : 0
+    dp[i] = nums[i] + bestPrevious
+    answer = Math.max(answer, dp[i])
+
+    while (deque.length > head && dp[deque[deque.length - 1]] <= dp[i]) {
+      deque.pop()
+    }
+    deque.push(i)
+  }
+
+  return answer
+}`,
+        callout:
+          '队列里保存的是下标而不是值，因为需要用下标判断是否超出距离 k；当队头 dp 小于零时选择从当前位置重新开始，结果一定不差。',
+      },
+      {
+        id: 'constrained-subsequence-sum-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在非空约束、窗口边界和队列维护上。',
+        bullets: [
+          '易错点 1：允许子序列为空导致答案是零。',
+          '易错点 2：窗口范围写成前 k 减一个位置。',
+          '易错点 3：距离判断写反导致保留过期下标。',
+          '易错点 4：没有使用单调队列退化成平方复杂度。',
+          '易错点 5：队列维护成递增而不是递减。',
+          '易错点 6：当前元素为负时错误地丢弃它。',
+          '易错点 7：只在 dp 大于零时才加入队列。',
+          '易错点 8：把相邻下标差理解成元素值差。',
+          '延伸方向：动态规划、单调队列与滑动窗口最值。',
+        ],
+      },
+    ],
+  },
 ];
