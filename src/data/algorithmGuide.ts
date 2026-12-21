@@ -142801,4 +142801,101 @@ LEFT JOIN NPV n ON n.id = q.id AND n.year = q.year;`,
       },
     ],
   },
+  {
+    id: 'maximum-points-you-can-obtain-from-cards',
+    label: '1423. LeetCode 1423. 可获得的最大点数',
+    difficulty: '中等',
+    description:
+      '每次从数组两端取牌，共取 k 张，求能获得的最大点数。滑动窗口枚举左右取牌数量。',
+    outcome: '你能用定长滑动窗口把两端取牌转化为连续区间和。',
+    sections: [
+      {
+        id: 'maximum-points-you-can-obtain-from-cards-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个表示纸牌点数的数组 cardPoints 和整数 k。每次可以从数组的最左端或最右端拿走一张牌，总共拿走恰好 k 张，求能获得的最大点数和。',
+        bullets: [
+          '每次只能从两端取一张。',
+          '总共必须取 k 张。',
+          '取出的牌离开数组。',
+          '求最大点数和。',
+          '可以只从一端取。',
+          '也可以两端混合取。',
+          'k 不超过数组长度。',
+          '牌面可能是正数。',
+          '剩余牌保持连续。',
+          '返回最大总和。',
+        ],
+      },
+      {
+        id: 'maximum-points-you-can-obtain-from-cards-model',
+        title: '枚举左右取牌数量',
+        summary:
+          '最终取走的牌由左边若干张和右边若干张组成。如果左边取 i 张，右边就取 k 减 i 张。可以先用滑动窗口维护前 k 张的和，然后不断把一个名额从左端移到右端，取所有情况的最大值。',
+        bullets: [
+          '先取最左边 k 张。',
+          '计算初始点数和。',
+          '作为当前最大得分。',
+          '枚举右边多取一张。',
+          '左边相应少取一张。',
+          '减去左边被放弃的最后一张。',
+          '加上右边新取的一张。',
+          '每次更新最大值。',
+        ],
+        callout:
+          '为什么只需要枚举 k 加一种情况？左边取牌数从零到 k 变化时，右边取牌数由 k 减去左边数量唯一确定，所有合法取法都对应这条滑动窗口路径。',
+      },
+      {
+        id: 'maximum-points-you-can-obtain-from-cards-solution',
+        title: '解法：滑动更新取牌和',
+        summary:
+          '初始化取走最左边 k 张的和，然后从右边依次加入一张牌，同时从左边窗口移除一张对应的牌，更新窗口和与最大值，最终返回最大和。',
+        bullets: [
+          '初始化窗口为左侧 k 张。',
+          '计算窗口内点数之和。',
+          '最大和设为初始和。',
+          '从一到 k 枚举右取数量。',
+          '移除左侧窗口末尾一张。',
+          '加入右侧对应一张。',
+          '更新最大点数和。',
+          '返回最大点数和。',
+        ],
+        code: `function maxScore(cardPoints: number[], k: number): number {
+  const n = cardPoints.length
+  let windowSum = 0
+  for (let i = 0; i < k; i++) {
+    windowSum += cardPoints[i]
+  }
+
+  let maxSum = windowSum
+
+  for (let right = 1; right <= k; right++) {
+    windowSum -= cardPoints[k - right]
+    windowSum += cardPoints[n - right]
+    maxSum = Math.max(maxSum, windowSum)
+  }
+
+  return maxSum
+}`,
+        callout:
+          '变量 right 表示从右端取了多少张，移除的左端位置是 k 减 right；如果下标写错会重复计算同一张牌或漏掉某张牌。',
+      },
+      {
+        id: 'maximum-points-you-can-obtain-from-cards-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在窗口更新、下标对应和枚举完整性上。',
+        bullets: [
+          '易错点 1：只考虑整段从左或整段从右取。',
+          '易错点 2：滑动时移除和加入的牌位置不对应。',
+          '易错点 3：把剩余的连续区间当成取走的牌。',
+          '易错点 4：循环只到 k 减一漏掉全从右取的情况。',
+          '易错点 5：初始窗口长度取成 k 减一。',
+          '易错点 6：没有更新最大值只保留初始值。',
+          '易错点 7：两端取牌时允许重复计数同一张牌。',
+          '易错点 8：把 k 当成最多取牌数而不是恰好取。',
+          '延伸方向：滑动窗口、前缀和与枚举分配。',
+        ],
+      },
+    ],
+  },
 ];
