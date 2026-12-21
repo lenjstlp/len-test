@@ -142275,4 +142275,113 @@ ORDER BY s.student_id;`,
       },
     ],
   },
+  {
+    id: 'display-table-of-food-orders-in-a-restaurant',
+    label: '1418. LeetCode 1418. 点菜展示表',
+    difficulty: '中等',
+    description:
+      '根据订单记录生成点菜展示表，列是排序后的菜品，行是排序后的桌号，单元格是数量。',
+    outcome: '你能用集合与嵌套哈希表整理二维报表。',
+    sections: [
+      {
+        id: 'display-table-of-food-orders-in-a-restaurant-summary',
+        title: '题目在问什么',
+        summary:
+          '给定订单列表 orders，每条订单包含顾客名、桌号和菜品名。需要生成展示表：第一行第一列是 Table，后面按字典序排列所有出现过的菜品；后续每行第一列是桌号，按桌号数值升序排列，其余单元格是该桌点对应菜品的数量。',
+        bullets: [
+          '每条订单有顾客桌号和菜品。',
+          '第一行是表头。',
+          '表头第一列为 Table。',
+          '表头其余列是出现过的菜品。',
+          '菜品列按字典序升序。',
+          '数据行第一列是桌号。',
+          '桌号行按数值升序。',
+          '单元格是对应菜品的数量。',
+          '没有点某菜时数量为零。',
+          '单元格输出为字符串。',
+        ],
+      },
+      {
+        id: 'display-table-of-food-orders-in-a-restaurant-model',
+        title: '集合去重加嵌套哈希计数',
+        summary:
+          '用一个集合收集所有菜品名，排序后作为列头；用一个哈希表按桌号分组，每组再记录各菜品的数量。最后按桌号数值升序生成每一行，照菜品列顺序填入数量或零。',
+        bullets: [
+          '遍历订单收集菜品集合。',
+          '把菜品集合排序成列。',
+          '用映射按桌号归组。',
+          '每组内用映射统计菜品数。',
+          '桌号键转数值后排序。',
+          '表头先放 Table 和菜品。',
+          '每行先放桌号字符串。',
+          '依次按菜品列取数量补零。',
+        ],
+        callout:
+          '为什么菜品用字典序而桌号用数值排序？题目规定菜品列按字符串排序，而桌号本质是数字，字典序会把十排在二前面，所以桌号必须转换成数字比较。',
+      },
+      {
+        id: 'display-table-of-food-orders-in-a-restaurant-solution',
+        title: '解法：哈希表分组统计',
+        summary:
+          '建立菜品集合和桌号到菜品计数的嵌套映射，收集完成后分别排序菜品和桌号，构造表头与数据行并转换成字符串矩阵。',
+        bullets: [
+          '创建菜品集合。',
+          '创建桌号映射表。',
+          '遍历订单提取桌号和菜品。',
+          '新增菜品到集合。',
+          '给对应桌号计数加一。',
+          '菜品按字典序排序。',
+          '桌号按数值升序排序。',
+          '构造表头和每个数据行。',
+          '数量转换成字符串。',
+          '返回二维字符串数组。',
+        ],
+        code: `function displayTable(orders: string[][]): string[][] {
+  const foodSet = new Set<string>()
+  const tableOrders = new Map<string, Map<string, number>>()
+
+  for (const [, table, food] of orders) {
+    foodSet.add(food)
+    if (!tableOrders.has(table)) tableOrders.set(table, new Map())
+    const counts = tableOrders.get(table)!
+    counts.set(food, (counts.get(food) ?? 0) + 1)
+  }
+
+  const foods = [...foodSet].sort()
+  const tables = [...tableOrders.keys()].sort((a, b) => Number(a) - Number(b))
+
+  const result: string[][] = [['Table', ...foods]]
+
+  for (const table of tables) {
+    const counts = tableOrders.get(table)!
+    const row = [table]
+    for (const food of foods) {
+      row.push(String(counts.get(food) ?? 0))
+    }
+    result.push(row)
+  }
+
+  return result
+}`,
+        callout:
+          '输出矩阵中所有元素都必须是字符串，包括数量零；桌号本身也是以字符串形式放进第一列，便于统一类型。',
+      },
+      {
+        id: 'display-table-of-food-orders-in-a-restaurant-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在排序方式、补零和字符串输出上。',
+        bullets: [
+          '易错点 1：桌号按字符串字典序排序。',
+          '易错点 2：菜品列没有排序。',
+          '易错点 3：没有点某菜时遗漏零单元格。',
+          '易错点 4：表头第一列写成 Table 的大小写不一致。',
+          '易错点 5：把顾客名也放进展示表。',
+          '易错点 6：单元格数量输出成数字而不是字符串。',
+          '易错点 7：同一桌同一菜品多次下单没有累加。',
+          '易错点 8：只使用出现过的桌号而漏掉重复桌的合并。',
+          '延伸方向：二维报表构造、集合去重与嵌套哈希表。',
+        ],
+      },
+    ],
+  },
 ];
