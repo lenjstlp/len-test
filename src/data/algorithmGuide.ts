@@ -142173,4 +142173,106 @@ ORDER BY s.student_id;`,
       },
     ],
   },
+  {
+    id: 'reformat-the-string',
+    label: '1417. LeetCode 1417. 重新格式化字符串',
+    difficulty: '简单',
+    description:
+      '把字母和数字交错排列，使相邻字符类型不同，无法做到时返回空字符串。统计两类数量后交替拼接。',
+    outcome: '你能用数量差判断可行性并交替构造字符串。',
+    sections: [
+      {
+        id: 'reformat-the-string-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个由小写字母和数字组成的字符串 s。要求重新排列字符，使任意两个相邻字符一个是字母一个是数字，也就是类型不同。如果无法做到，返回空字符串；否则返回任意一个满足条件的结果。',
+        bullets: [
+          '输入包含字母和数字。',
+          '只区分字母与数字两种类型。',
+          '相邻字符类型必须不同。',
+          '字符数量不能增删。',
+          '顺序可以任意调整。',
+          '无法排列时返回空串。',
+          '字母保持小写。',
+          '数字仍是单个字符。',
+          '返回任意合法方案。',
+          '只有一种类型时无法交错。',
+        ],
+      },
+      {
+        id: 'reformat-the-string-model',
+        title: '数量差判断可行性',
+        summary:
+          '要让两类字符完全交错，两类数量的差的绝对值不能超过一。如果相差更多，必然有两个同类型字符相邻，直接返回空串。否则从数量多的一类开始，依次交替放入两类字符。',
+        bullets: [
+          '分别收集字母和数字。',
+          '统计两类字符数量。',
+          '数量差大于一时无解。',
+          '从数量多的一类开始。',
+          '交替取两类字符拼接。',
+          '数量相同时任选一类开头。',
+          '较少的一类可能先取完。',
+          '最后返回拼接结果。',
+        ],
+        callout:
+          '为什么数量差不超过一是充要条件？交错排列中两类字符的位置此消彼长，数量差最大为一；反过来只要差不超过一，把多的一类放在首尾交替的位置就一定能排成。',
+      },
+      {
+        id: 'reformat-the-string-solution',
+        title: '解法：分组后交替拼接',
+        summary:
+          '扫描字符串把字母和数字分别放进两个数组。检查长度差，超过一返回空串。然后选出较长的一组作为起始组，循环交替加入结果数组，最后拼接成字符串。',
+        bullets: [
+          '创建字母数组和数字数组。',
+          '遍历字符按类型分到两个数组。',
+          '比较两个数组长度差。',
+          '差超过一返回空串。',
+          '选择较长数组先放。',
+          '循环交替追加两类字符。',
+          '较短数组为空时停止追加。',
+          '返回拼接后的字符串。',
+        ],
+        code: `function reformat(s: string): string {
+  const letters: string[] = []
+  const digits: string[] = []
+
+  for (const ch of s) {
+    if (ch >= 'a' && ch <= 'z') letters.push(ch)
+    else digits.push(ch)
+  }
+
+  if (Math.abs(letters.length - digits.length) > 1) return ''
+
+  const first = letters.length >= digits.length ? letters : digits
+  const second = first === letters ? digits : letters
+  const result: string[] = []
+
+  for (let i = 0; i < first.length; i++) {
+    result.push(first[i])
+    if (i < second.length) result.push(second[i])
+  }
+
+  return result.join('')
+}`,
+        callout:
+          '判断字符是否为字母可以用范围比较，保证只把 a 到 z 归入字母组；用两个指针交替取元素比排序或交换更直接，复杂度为线性。',
+      },
+      {
+        id: 'reformat-the-string-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在数量差判断、起始类型和结果拼接上。',
+        bullets: [
+          '易错点 1：把数字和字母都当成普通字符直接拼接。',
+          '易错点 2：没有检查数量差就构造。',
+          '易错点 3：数量差刚好一时从少的一类开始导致结尾不合法。',
+          '易错点 4：从少的一类开始时没有正确终止。',
+          '易错点 5：无法排列时返回 null 而不是空串。',
+          '易错点 6：把大写字母误判为数字或字母组。',
+          '易错点 7：只取出一半字符导致字符丢失。',
+          '易错点 8：交替时先追加第二个再追加第一个导致开头类型出错。',
+          '延伸方向：计数判定、字符串重排与双指针。',
+        ],
+      },
+    ],
+  },
 ];
