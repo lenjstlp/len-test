@@ -142497,4 +142497,124 @@ ORDER BY s.student_id;`,
       },
     ],
   },
+  {
+    id: 'build-array-where-you-can-find-the-maximum-exactly-k-comparisons',
+    label: '1420. LeetCode 1420. 生成数组',
+    difficulty: '困难',
+    description:
+      '统计长度为 n、元素在一到 m 之间且从左到右严格刷新最大值恰好 k 次的数组个数。三维动态规划即可。',
+    outcome: '你能用位置、当前最大值和刷新次数构造计数 DP。',
+    sections: [
+      {
+        id: 'build-array-where-you-can-find-the-maximum-exactly-k-comparisons-summary',
+        title: '题目在问什么',
+        summary:
+          '给定三个整数 n、m 和 k。构造长度为 n 的数组 arr，每个元素都是一到 m 之间的整数。按从左到右扫描算法统计，每当遇到比之前最大值更大的元素时比较次数加一；要求最终比较次数恰好为 k。求满足条件的数组个数，对 10 的 9 次方加 7 取模。',
+        bullets: [
+          '数组长度为 n。',
+          '每个元素介于 1 和 m。',
+          '从左到右扫描数组。',
+          '第一次遇到元素一定刷新最大值。',
+          '后续元素严格大于当前最大值才计数。',
+          '要求刷新次数恰好为 k。',
+          '相等不算刷新最大值。',
+          '求合法数组数量。',
+          '结果要对模数取余。',
+          'k 不能超过数组长度。',
+        ],
+      },
+      {
+        id: 'build-array-where-you-can-find-the-maximum-exactly-k-comparisons-model',
+        title: '三维状态记录长度最大值和次数',
+        summary:
+          '定义 dp[len][max][cost] 表示前 len 个元素的最大值为 max 且已经刷新最大值 cost 次的数组个数。放下一个元素时，如果不超过当前最大值 max，最大值和次数都不变，有 max 种取值；如果超过当前最大值，则枚举新的最大值并让次数加一。',
+        bullets: [
+          '状态包含已填长度。',
+          '状态包含当前最大值。',
+          '状态包含刷新次数。',
+          '第一位元素单独初始化。',
+          '新元素不超过最大值则不变。',
+          '这部分有当前最大值种选择。',
+          '新元素超过最大值则枚举新值。',
+          '每次刷新次数加一。',
+          '不同状态累加方案数。',
+          '所有步骤取模。',
+        ],
+        callout:
+          '为什么不超过当前最大值时有 max 种取值？因为可选数字是一到当前最大值，它们都不会刷新最大值，所以数量直接乘 max；超过时每种新的最大值各对应一种选择，枚举相加即可。',
+      },
+      {
+        id: 'build-array-where-you-can-find-the-maximum-exactly-k-comparisons-solution',
+        title: '解法：递推三维计数',
+        summary:
+          '初始化长度为一时每个可能的最大值都有一种方案且刷新次数为一。按长度从二递推到 n，对每个旧状态分别处理不刷新和刷新两类转移。最后把长度为 n、刷新次数为 k 的所有最大值状态相加。',
+        bullets: [
+          '创建三维 dp 数组。',
+          '长度为一时初始化。',
+          '初始刷新次数为一。',
+          '从第二个位置开始递推。',
+          '遍历旧的最大值和次数。',
+          '不刷新时乘当前最大值。',
+          '刷新时枚举更大的新最大值。',
+          '刷新转移次数加一。',
+          '最后按最大值求和。',
+          '返回总方案数。',
+        ],
+        code: `function numOfArrays(n: number, m: number, k: number): number {
+  const MOD = 1_000_000_007
+  const dp: number[][][] = Array.from({ length: n + 1 }, () =>
+    Array.from({ length: m + 1 }, () => new Array<number>(k + 1).fill(0)),
+  )
+
+  for (let max = 1; max <= m; max++) {
+    dp[1][max][1] = 1
+  }
+
+  for (let len = 2; len <= n; len++) {
+    for (let prevMax = 1; prevMax <= m; prevMax++) {
+      for (let cost = 1; cost <= Math.min(k, len); cost++) {
+        const ways = dp[len - 1][prevMax][cost]
+        if (ways === 0) continue
+
+        dp[len][prevMax][cost] =
+          (dp[len][prevMax][cost] + ways * prevMax) % MOD
+
+        if (cost + 1 <= k) {
+          for (let newMax = prevMax + 1; newMax <= m; newMax++) {
+            dp[len][newMax][cost + 1] =
+              (dp[len][newMax][cost + 1] + ways) % MOD
+          }
+        }
+      }
+    }
+  }
+
+  let answer = 0
+  for (let max = 1; max <= m; max++) {
+    answer = (answer + dp[n][max][k]) % MOD
+  }
+
+  return answer
+}`,
+        callout:
+          '第一位的元素一定大于初始最大值零，所以刷新次数从一开始计数；如果刷新次数已经达到 k 就不必再枚举刷新转移，可以提前剪枝。',
+      },
+      {
+        id: 'build-array-where-you-can-find-the-maximum-exactly-k-comparisons-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在刷新定义、转移系数和边界处理上。',
+        bullets: [
+          '易错点 1：把相等元素也算作刷新最大值。',
+          '易错点 2：刷新次数从零开始计算第一位。',
+          '易错点 3：不刷新时忘记乘当前最大值的取值个数。',
+          '易错点 4：状态里没有记录当前最大值。',
+          '易错点 5：枚举新最大值时从当前最大值开始而不是加一。',
+          '易错点 6：每次累加后忘记取模。',
+          '易错点 7：k 大于 n 时仍然得到非零答案。',
+          '易错点 8：最后只取某个固定最大值状态而不是全部求和。',
+          '延伸方向：多维动态规划、计数转移与取模运算。',
+        ],
+      },
+    ],
+  },
 ];
