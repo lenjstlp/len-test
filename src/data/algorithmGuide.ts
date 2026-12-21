@@ -142384,4 +142384,117 @@ ORDER BY s.student_id;`,
       },
     ],
   },
+  {
+    id: 'minimum-number-of-frogs-croaking',
+    label: '1419. LeetCode 1419. 数青蛙',
+    difficulty: '中等',
+    description:
+      '统计最少需要多少只青蛙才能叫出给定字符串，叫声必须按 c r o a k 顺序完成。',
+    outcome: '你能用阶段计数模拟多只青蛙并发的叫声。',
+    sections: [
+      {
+        id: 'minimum-number-of-frogs-croaking-summary',
+        title: '题目在问什么',
+        summary:
+          '给定字符串 croakOfFrogs，它是若干只青蛙叫声的交错组合。每只青蛙的叫声由五个字母 c、r、o、a、k 按顺序组成，不同青蛙的叫声可以交错，一只青蛙叫完一轮后可以继续下一次。求完成所有叫声所需的最少青蛙数量；如果字符串不合法，返回负一。',
+        bullets: [
+          '合法叫声是 c r o a k。',
+          '字母必须按顺序出现。',
+          '多个青蛙可以同时叫。',
+          '一只青蛙叫完可继续下一轮。',
+          '字符不能跳过前置阶段。',
+          '非法字符或顺序错误无解。',
+          '求最少同时需要几只青蛙。',
+          '所有阶段最终必须清空。',
+          '返回青蛙数量。',
+          '非法时返回负一。',
+        ],
+      },
+      {
+        id: 'minimum-number-of-frogs-croaking-model',
+        title: '按叫声阶段计数',
+        summary:
+          '用五个计数器记录处于各个叫声阶段的青蛙数量。遇到字母时检查它的前一个阶段是否有青蛙，若没有则说明顺序非法；把前一个阶段的数量转移到当前阶段。遇到 c 时当前活跃青蛙数加一，遇到 k 时一只青蛙完成，活跃数减一，过程中最大的活跃数就是答案。',
+        bullets: [
+          '五个阶段对应五个字母。',
+          'c 阶段开始新的叫声。',
+          '其他字母检查前一阶段。',
+          '前一阶段为空说明非法。',
+          '转移一只青蛙到下一阶段。',
+          '记录同时活跃的最大数量。',
+          'k 完成后活跃数量减一。',
+          '结束后所有阶段必须为零。',
+        ],
+        callout:
+          '为什么最大值就是最少青蛙数？同一时刻处于叫声中间阶段的青蛙必须由不同个体承担，而已经叫完的青蛙可以立刻开始下一次叫，所以任意时刻的最大并发数就是所需的最少青蛙数。',
+      },
+      {
+        id: 'minimum-number-of-frogs-croaking-solution',
+        title: '解法：五阶段状态模拟',
+        summary:
+          '遍历字符串，用索引数组映射每个字母对应的阶段。遇到 c 增加第一阶段和活跃数，遇到其他字母要求前一阶段存在并完成转移，遇到 k 还要结束这只青蛙的活跃状态。非法字符或阶段为空直接返回负一，最后检查计数是否清零。',
+        bullets: [
+          '定义 croak 字母顺序。',
+          '创建五个阶段计数。',
+          '遍历字符串每个字符。',
+          '找到字符的阶段下标。',
+          '非法字符返回负一。',
+          'c 阶段直接增加计数。',
+          '其他阶段先检查前一阶段。',
+          '前一阶段为零返回负一。',
+          '转移计数并更新活跃数。',
+          '最终计数非零返回负一。',
+        ],
+        code: `function minNumberOfFrogs(croakOfFrogs: string): number {
+  const order = 'croak'
+  const counts = new Array<number>(5).fill(0)
+  let active = 0
+  let maxActive = 0
+
+  for (const ch of croakOfFrogs) {
+    const idx = order.indexOf(ch)
+    if (idx === -1) return -1
+
+    if (idx === 0) {
+      counts[0]++
+      active++
+      maxActive = Math.max(maxActive, active)
+    } else {
+      if (counts[idx - 1] === 0) return -1
+      counts[idx - 1]--
+      if (idx === 4) {
+        active--
+      } else {
+        counts[idx]++
+      }
+    }
+  }
+
+  for (const count of counts) {
+    if (count !== 0) return -1
+  }
+
+  return maxActive
+}`,
+        callout:
+          '注意 k 是最后一个阶段，处理它时不需要再增加到 counts[4]，而是直接完成并减少活跃数；循环结束后只要 counts 中还有非零阶段，就说明有叫声没有按顺序完整结束。',
+      },
+      {
+        id: 'minimum-number-of-frogs-croaking-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在阶段校验、并发计数和结束检查上。',
+        bullets: [
+          '易错点 1：遇到 r、o、a、k 时不检查前一阶段是否存在。',
+          '易错点 2：按字符出现次数简单除以五。',
+          '易错点 3：只记录全局数量没有区分阶段。',
+          '易错点 4：忽略非法字符直接跳过。',
+          '易错点 5：结束后不检查是否有未完成的叫声。',
+          '易错点 6：把最大活跃数算成 c 的总出现次数。',
+          '易错点 7：k 完成后忘记减少活跃数。',
+          '易错点 8：认为一只青蛙只能叫一次。',
+          '延伸方向：阶段状态机、并发计数和字符串合法性校验。',
+        ],
+      },
+    ],
+  },
 ];
