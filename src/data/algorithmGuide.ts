@@ -143389,4 +143389,115 @@ LEFT JOIN NPV n ON n.id = q.id AND n.year = q.year;`,
       },
     ],
   },
+  {
+    id: 'first-unique-number',
+    label: '1429. LeetCode 1429. 第一个唯一数字',
+    difficulty: '中等',
+    description:
+      '设计一个数据结构，支持动态添加数字并查询当前第一个只出现一次的数字。用频次哈希表加候选队列即可。',
+    outcome: '你能用懒删除队列维护按出现顺序排列的唯一候选。',
+    sections: [
+      {
+        id: 'first-unique-number-summary',
+        title: '题目在问什么',
+        summary:
+          '实现一个数据结构 FirstUnique，初始化时接收一个整数数组，支持两个操作：showFirstUnique 返回当前所有数字中第一个只出现一次的数字，不存在时返回负一；add 向结构中添加一个新数字。要求两个操作都能高效执行。',
+        bullets: [
+          '初始化传入初始数组。',
+          '需要记录每个数字出现次数。',
+          '查询第一个唯一数字。',
+          '不存在唯一数字返回负一。',
+          '支持动态添加新数字。',
+          '数字可能为负数。',
+          '添加后唯一性可能变化。',
+          '只关注最早出现的唯一数字。',
+          '初始化时可能包含重复数字。',
+          '返回查询结果或负一。',
+        ],
+      },
+      {
+        id: 'first-unique-number-model',
+        title: '频次哈希加唯一候选队列',
+        summary:
+          '用哈希表记录每个数字出现的次数，再用队列按首次出现顺序保存曾经只出现过一次的数字。查询时从队头不断跳过当前出现次数大于一的数字，队头剩下的就是第一个唯一数字；添加新数字时更新频次，若首次出现就加入队尾。',
+        bullets: [
+          '哈希表记录出现次数。',
+          '队列按顺序记录候选。',
+          '数字首次出现时入队。',
+          '重复出现不重复入队。',
+          '查询时检查队头频次。',
+          '频次大于一的队头跳过。',
+          '队头即为第一个唯一数字。',
+          '队列为空返回负一。',
+        ],
+        callout:
+          '为什么队列只需要在数字第一次出现时入队？查询需要的是最早出现的唯一数字，按首次出现顺序排队就能保证先后关系；出现多次的数字永远不可能唯一，查询时从队头跳过即可。',
+      },
+      {
+        id: 'first-unique-number-solution',
+        title: '解法：计数表加单向队列',
+        summary:
+          '维护计数映射和保存候选数字的队列与头指针。构造时依次调用添加逻辑。查询时不断跳过已重复的队头，添加时更新计数并仅在第一次见到该数字时入队。',
+        bullets: [
+          '创建频次映射。',
+          '创建候选队列和头指针。',
+          '构造函数依次调用添加。',
+          '添加时计数加一。',
+          '计数等于一则入队。',
+          '查询时检查队头。',
+          '队头计数大于一则跳过。',
+          '队列为空返回负一。',
+          '否则返回队头数字。',
+        ],
+        code: `class FirstUnique {
+  private counts = new Map<number, number>()
+  private queue: number[] = []
+  private head = 0
+
+  constructor(nums: number[]) {
+    for (const num of nums) {
+      this.add(num)
+    }
+  }
+
+  showFirstUnique(): number {
+    while (
+      this.head < this.queue.length &&
+      this.counts.get(this.queue[this.head])! > 1
+    ) {
+      this.head++
+    }
+
+    return this.head < this.queue.length ? this.queue[this.head] : -1
+  }
+
+  add(value: number): void {
+    const count = (this.counts.get(value) ?? 0) + 1
+    this.counts.set(value, count)
+    if (count === 1) {
+      this.queue.push(value)
+    }
+  }
+}`,
+        callout:
+          '用头指针代替每次从数组头部删除元素，可以避免队列移动造成的额外开销；查询只推动头指针向前，整体均摊复杂度为常数级。',
+      },
+      {
+        id: 'first-unique-number-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在重复跳过、入队时机和空结果返回上。',
+        bullets: [
+          '易错点 1：查询时没有跳过已经重复的候选。',
+          '易错点 2：数字重复出现时也加入队列。',
+          '易错点 3：没有记录出现次数只记录是否出现。',
+          '易错点 4：队列为空时返回零而不是负一。',
+          '易错点 5：每次查询重新扫描全部数字导致效率低。',
+          '易错点 6：添加数字后没有更新频次。',
+          '易错点 7：构造函数忘记初始化初始数组。',
+          '易错点 8：从队列中间删除重复元素导致顺序破坏。',
+          '延伸方向：懒删除、频次统计与数据结构设计。',
+        ],
+      },
+    ],
+  },
 ];
