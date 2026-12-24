@@ -144499,4 +144499,101 @@ ORDER BY ord;`,
       },
     ],
   },
+  {
+    id: 'evaluate-boolean-expression',
+    label: '1440. LeetCode 1440. 计算布尔表达式',
+    difficulty: '中等',
+    description:
+      '根据变量值计算每条比较表达式的结果，返回 true 或 false 字符串。两次连接变量表后判断即可。',
+    outcome: '你能用自连接把左右操作数替换成数值再做条件判断。',
+    sections: [
+      {
+        id: 'evaluate-boolean-expression-summary',
+        title: '题目在问什么',
+        summary:
+          '给定 Variables 表和 Expressions 表。Variables 保存变量名和变量值，Expressions 每行包含左操作数、运算符和右操作数。要求计算每条表达式的真假，输出左操作数、运算符、右操作数和计算结果，结果以字符串 true 或 false 表示。',
+        bullets: [
+          'Variables 表存变量名和值。',
+          'Expressions 表存表达式。',
+          '每条表达式有三个字段。',
+          '运算符有大于小于和等于。',
+          '左右两边都是变量名。',
+          '需要查出变量对应值。',
+          '比较结果为布尔值。',
+          '输出结果用 true 或 false。',
+          '输出保留原三个字段。',
+          '表达式行数不固定。',
+        ],
+      },
+      {
+        id: 'evaluate-boolean-expression-model',
+        title: '两次连接变量表再条件判断',
+        summary:
+          '把 Expressions 表分别与 Variables 表连接两次，一次取左操作数的值，一次取右操作数的值。得到两个数值后，用 CASE 根据运算符分别比较，返回 true 或 false 字符串。',
+        bullets: [
+          '用表达式表做主表。',
+          '第一次连接取左值。',
+          '连接条件左操作数等于变量名。',
+          '第二次连接取右值。',
+          '连接条件右操作数等于变量名。',
+          '根据运算符分支判断。',
+          '大于比较左值右值。',
+          '小于比较左值右值。',
+          '等于判断两值相等。',
+          '输出原字段和结果字符串。',
+        ],
+        callout:
+          '为什么要连接两次同一张表？一条表达式左右两边可能是不同变量，同一行需要同时取出两个变量的值；用两个不同别名连接才能互不干扰地取到左右值。',
+      },
+      {
+        id: 'evaluate-boolean-expression-solution',
+        title: '解法：双自连接加 CASE',
+        summary:
+          '从 Expressions 表查询三个原始字段，给 Variables 起两个别名分别连接两遍，用 CASE 按运算符返回 true 或 false 并命名结果列。',
+        bullets: [
+          '从 Expressions 选择字段。',
+          '左操作数保留原名。',
+          '运算符保留原名。',
+          '右操作数保留原名。',
+          '连接 Variables 第一份别名。',
+          '匹配左操作数变量名。',
+          '连接 Variables 第二份别名。',
+          '匹配右操作数变量名。',
+          'CASE 判断三种运算符。',
+          '结果列命名为 value。',
+        ],
+        code: `SELECT
+  e.left_operand,
+  e.operator,
+  e.right_operand,
+  CASE
+    WHEN e.operator = '>' AND v1.value > v2.value THEN 'true'
+    WHEN e.operator = '<' AND v1.value < v2.value THEN 'true'
+    WHEN e.operator = '=' AND v1.value = v2.value THEN 'true'
+    ELSE 'false'
+  END AS value
+FROM Expressions e
+JOIN Variables v1 ON v1.name = e.left_operand
+JOIN Variables v2 ON v2.name = e.right_operand;`,
+        callout:
+          '比较时使用数值列而不是字符串列，否则多位数字按字典序比较会得到错误结果；分支里要覆盖三种运算符并在最后给出 false 兜底。',
+      },
+      {
+        id: 'evaluate-boolean-expression-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在自连接别名、比较对象和输出格式上。',
+        bullets: [
+          '易错点 1：只连接一次变量表导致另一侧没有值。',
+          '易错点 2：两个连接使用相同别名导致冲突。',
+          '易错点 3：忘记输出原运算符或操作数字段。',
+          '易错点 4：结果返回布尔类型而不是字符串。',
+          '易错点 5：比较时使用变量名而不是变量值。',
+          '易错点 6：运算符判断分支遗漏等于。',
+          '易错点 7：连接条件把左右变量名写反。',
+          '易错点 8：大小写拼错 true 或 false。',
+          '延伸方向：自连接、条件表达式与多列比较。',
+        ],
+      },
+    ],
+  },
 ];
