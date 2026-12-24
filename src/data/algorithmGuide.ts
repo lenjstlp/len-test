@@ -143878,4 +143878,124 @@ LEFT JOIN NPV n ON n.id = q.id AND n.year = q.year;`,
       },
     ],
   },
+  {
+    id: 'number-of-ways-to-wear-different-hats-to-each-other',
+    label: '1434. LeetCode 1434. 每个人戴不同帽子的方案数',
+    difficulty: '困难',
+    description:
+      '每个人从喜欢的帽子中选一顶且互不相同，求方案数。按帽子编号做状态压缩动态规划。',
+    outcome: '你能用人员掩码逐顶帽子分配并统计方案数。',
+    sections: [
+      {
+        id: 'number-of-ways-to-wear-different-hats-to-each-other-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个二维数组 hats，其中 hats[i] 表示第 i 个人喜欢的帽子编号，帽子编号从一到四十。每个人要戴一顶自己喜欢的帽子，且每个人的帽子必须互不相同。求满足条件的不同分配方案数，对 10 的 9 次方加 7 取模。',
+        bullets: [
+          '每个人有一份喜欢的帽子列表。',
+          '共有四十种不同帽子。',
+          '每人必须选一顶喜欢的。',
+          '不同人不能选同一顶。',
+          '求所有合法分配方案数。',
+          '人数最多十人。',
+          '帽子的选择顺序无关。',
+          '结果要对模数取余。',
+          '某个人没有喜欢的帽子则无解。',
+          '帽子种类固定为四十。',
+        ],
+      },
+      {
+        id: 'number-of-ways-to-wear-different-hats-to-each-other-model',
+        title: '按帽子逐个做状态压缩 DP',
+        summary:
+          '反过来按帽子编号从一到四十处理。用二进制掩码表示哪些人已经分到帽子，dp[mask] 是方案数。对于每顶帽子，可以不用它，也可以把它分给一个喜欢它且还没戴帽子的人；处理完所有帽子后，所有人都分到帽子的状态就是答案。',
+        bullets: [
+          '掩码表示已分配的人。',
+          '状态只和已分配集合有关。',
+          '先统计每顶帽子被谁喜欢。',
+          '按帽子编号顺序处理。',
+          '不使用当前帽子保持状态。',
+          '使用则选一个未分配的人。',
+          '对应掩码增加一个位。',
+          '从旧状态向新状态累加。',
+          '每步都取模。',
+          '所有人都有帽子即目标状态。',
+        ],
+        callout:
+          '为什么按帽子而不是按人做 DP？人和帽子的数量不对等，按帽子处理时只需要记录人的分配情况，状态数最多是二的十次方；按人处理则需要记录使用了哪些帽子，状态空间太大。',
+      },
+      {
+        id: 'number-of-ways-to-wear-different-hats-to-each-other-solution',
+        title: '解法：按帽子转移掩码',
+        summary:
+          '建立每顶帽子到喜欢它的人列表。初始化 dp[0] 等于一，依次处理四十顶帽子，对每个状态先继承不使用帽子的方案，再枚举这顶帽子可以给哪些未分配的人并更新新状态。最后返回全一掩码对应的值。',
+        bullets: [
+          '把喜好列表转换成帽子视角。',
+          '创建人员掩码大小数组。',
+          '空掩码方案数初始化为一。',
+          '遍历一到四十号帽子。',
+          '新数组先复制旧数组。',
+          '遍历所有已有状态。',
+          '遍历喜欢该帽子的人。',
+          '跳过已经分配的人。',
+          '累加新掩码的方案数。',
+          '对累加结果取模。',
+          '返回全分配状态的方案数。',
+        ],
+        code: `function numberWays(hats: number[][]): number {
+  const MOD = 1_000_000_007
+  const n = hats.length
+  const hatsToPeople: number[][] = Array.from({ length: 41 }, () => [])
+
+  hats.forEach((list, person) => {
+    for (const hat of list) {
+      hatsToPeople[hat].push(person)
+    }
+  })
+
+  const size = 1 << n
+  let dp = new Array<number>(size).fill(0)
+  dp[0] = 1
+
+  for (let hat = 1; hat <= 40; hat++) {
+    const next = dp.slice()
+
+    for (let mask = 0; mask < size; mask++) {
+      const ways = dp[mask]
+      if (ways === 0) continue
+
+      for (const person of hatsToPeople[hat]) {
+        if ((mask & (1 << person)) === 0) {
+          const nextMask = mask | (1 << person)
+          next[nextMask] = (next[nextMask] + ways) % MOD
+        }
+      }
+    }
+
+    dp = next
+  }
+
+  return dp[size - 1]
+}`,
+        callout:
+          '不能直接在原数组上叠加，否则同一顶帽子会被重复分配给多个人；必须基于上一层的值写入新数组，并保留不使用当前帽子的分支。',
+      },
+      {
+        id: 'number-of-ways-to-wear-different-hats-to-each-other-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在状态更新方式、约束检查和取模上。',
+        bullets: [
+          '易错点 1：在同一层状态上原地更新导致同一帽子重复使用。',
+          '易错点 2：处理帽子时忘记保留不使用的分支。',
+          '易错点 3：按人而不是按帽子压缩状态导致状态爆炸。',
+          '易错点 4：没有检查人是否已经被分配。',
+          '易错点 5：帽子编号从零开始写错允许范围。',
+          '易错点 6：没有对累加结果取模。',
+          '易错点 7：最后返回所有状态求和而不是全分配状态。',
+          '易错点 8：喜欢列表中重复帽子导致重复计数。',
+          '延伸方向：状态压缩 DP、二分匹配计数与组合计数。',
+        ],
+      },
+    ],
+  },
 ];
