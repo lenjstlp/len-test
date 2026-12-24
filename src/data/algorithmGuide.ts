@@ -143998,4 +143998,103 @@ LEFT JOIN NPV n ON n.id = q.id AND n.year = q.year;`,
       },
     ],
   },
+  {
+    id: 'create-a-session-bar-chart',
+    label: '1435. LeetCode 1435. 创建会话柱状图',
+    difficulty: '中等',
+    description:
+      '按会话时长分成四个固定区间统计数量，没有记录的区间也要输出零。分段计数后合并即可。',
+    outcome: '你能用固定顺序的分段统计补齐缺失分组。',
+    sections: [
+      {
+        id: 'create-a-session-bar-chart-summary',
+        title: '题目在问什么',
+        summary:
+          '给定 Sessions 表，里面记录每个会话的编号和持续时长，时长单位是秒。需要按四个固定区间统计会话数量：小于五分钟、五到十分钟、十到十五分钟、十五分钟及以上。结果包含区间名称和总数，没有会话的区间也要显示零。',
+        bullets: [
+          'Sessions 表有会话编号。',
+          'duration 是持续秒数。',
+          '分成四个固定区间。',
+          '第一个区间小于三百秒。',
+          '第二个区间三百到六百秒前。',
+          '第三个区间六百到九百秒前。',
+          '第四个区间九百秒及以上。',
+          '每个区间都要输出。',
+          '没有数据时数量为零。',
+          '结果按固定顺序排列。',
+        ],
+      },
+      {
+        id: 'create-a-session-bar-chart-model',
+        title: '分段区间计数',
+        summary:
+          '把时长按三百秒、六百秒、九百秒三个边界切成四个区间。可以分别统计每个区间的行数，再通过 UNION ALL 或常量表左连接补齐所有区间，确保没有会话的区间也输出零。',
+        bullets: [
+          '确定四个区间的边界。',
+          '小于三百秒是第一段。',
+          '三百到六百秒是第二段。',
+          '六百到九百秒是第三段。',
+          '九百秒以上是第四段。',
+          '每段用 COUNT 统计。',
+          '用常量表列出所有区间。',
+          '左连接统计结果补零。',
+        ],
+        callout:
+          '为什么需要先准备四个固定区间？直接按 CASE 分组只能得到出现过的区间，某个区间没有任何会话时整行都会消失，而题目要求四个区间必须全部出现。',
+      },
+      {
+        id: 'create-a-session-bar-chart-solution',
+        title: '解法：四段计数合并排序',
+        summary:
+          '用四段 SELECT 分别统计四个区间的数量并 UNION ALL 合并，给每段加一个排序编号，最后按编号排序输出区间名称和总数。',
+        bullets: [
+          '第一段统计三百秒以下。',
+          '第二段统计三百到六百秒之间。',
+          '第三段统计六百到九百秒之间。',
+          '第四段统计九百秒及以上。',
+          '每段输出区间名称和计数。',
+          '用 UNION ALL 合并四段。',
+          '给每段加排序序号。',
+          '外层按序号排序输出。',
+        ],
+        code: `SELECT bin, total
+FROM (
+  SELECT 1 AS ord, '[0-5>' AS bin, COUNT(*) AS total
+  FROM Sessions
+  WHERE duration < 300
+  UNION ALL
+  SELECT 2, '[5-10>', COUNT(*)
+  FROM Sessions
+  WHERE duration >= 300 AND duration < 600
+  UNION ALL
+  SELECT 3, '[10-15>', COUNT(*)
+  FROM Sessions
+  WHERE duration >= 600 AND duration < 900
+  UNION ALL
+  SELECT 4, '15 or more', COUNT(*)
+  FROM Sessions
+  WHERE duration >= 900
+) AS chart
+ORDER BY ord;`,
+        callout:
+          '边界条件要写清楚：小于三百属于第一段，正好三百秒属于第二段；每一段的条件要首尾衔接不能重叠或遗漏。',
+      },
+      {
+        id: 'create-a-session-bar-chart-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在区间边界、零计数区间和排序上。',
+        bullets: [
+          '易错点 1：区间边界用小于等于导致边界会话归错段。',
+          '易错点 2：没有会话的区间被遗漏。',
+          '易错点 3：四个区间的顺序排错。',
+          '易错点 4：用 UNION 去重把数量相同的行合并。',
+          '易错点 5：忘记把秒换算成分钟边界。',
+          '易错点 6：只按 CASE 分组缺少零计数区间。',
+          '易错点 7：区间名称字符串写错。',
+          '易错点 8：把时长合计当成会话数量。',
+          '延伸方向：固定分桶、缺失分组补齐与 UNION ALL。',
+        ],
+      },
+    ],
+  },
 ];
