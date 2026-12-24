@@ -144282,4 +144282,124 @@ ORDER BY ord;`,
       },
     ],
   },
+  {
+    id: 'longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit',
+    label: '1438. LeetCode 1438. 绝对差不超过限制的最长连续子数组',
+    difficulty: '中等',
+    description:
+      '求最长连续子数组，使其中最大值与最小值之差不超过 limit。用滑动窗口加两个单调队列维护最值。',
+    outcome: '你能用双单调队列在滑动窗口内动态维护最大值和最小值。',
+    sections: [
+      {
+        id: 'longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit-summary',
+        title: '题目在问什么',
+        summary:
+          '给定整数数组 nums 和整数 limit。需要找到一个最长的连续子数组，使得子数组中任意两个元素的绝对差不超过 limit，等价于最大值减最小值不超过 limit。求这个最长子数组的长度。',
+        bullets: [
+          '输入是整数数组。',
+          '需要连续子数组。',
+          '子数组内最大最小差受限。',
+          '差值不超过 limit。',
+          '任意两元素差等价于极差。',
+          '求最长长度。',
+          '元素数量至少为一个。',
+          '元素可能为负。',
+          'limit 非负。',
+          '返回长度整数。',
+        ],
+      },
+      {
+        id: 'longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit-model',
+        title: '滑动窗口加双单调队列',
+        summary:
+          '用左右指针维护一个合法窗口。右指针每次向右扩展一个元素；如果窗口内最大值减最小值超过 limit，就不断移动左指针缩小窗口。用两个单调队列分别维护窗口最大值和最小值，使每次扩展和收缩都能快速取到极值。',
+        bullets: [
+          '右指针逐步扩展窗口。',
+          '最大值用递减队列维护。',
+          '最小值用递增队列维护。',
+          '队列保存元素下标。',
+          '新元素入队前弹出不利元素。',
+          '检查极差是否超限。',
+          '超限则移动左指针。',
+          '同步移除过期队头。',
+          '每次更新最大窗口长度。',
+          '返回最长长度。',
+        ],
+        callout:
+          '为什么用单调队列而不是每次扫描窗口？窗口只从右侧加入、从左侧删除，单调队列能以均摊常数时间维护最值，比每次扫描窗口或使用有序容器更简单高效。',
+      },
+      {
+        id: 'longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit-solution',
+        title: '解法：双队列维护极差',
+        summary:
+          '遍历数组，把当前下标分别加入最大值队列和最小值队列，按单调性弹出队尾。当队头极差超过 limit 时，左指针右移并清理队头过期元素。每次迭代后用窗口长度更新答案。',
+        bullets: [
+          '创建最大最小两个队列。',
+          '用数组和头指针模拟队列。',
+          '左指针初始为零。',
+          '遍历右指针每个位置。',
+          '维护最大值递减队列。',
+          '维护最小值递增队列。',
+          '极差超过限制时收缩。',
+          '移除左指针过期的队头。',
+          '计算当前窗口长度。',
+          '更新最长长度。',
+        ],
+        code: `function longestSubarray(nums: number[], limit: number): number {
+  const maxDeque: number[] = []
+  const minDeque: number[] = []
+  let maxHead = 0
+  let minHead = 0
+  let left = 0
+  let answer = 0
+
+  for (let right = 0; right < nums.length; right++) {
+    while (
+      maxDeque.length > maxHead &&
+      nums[maxDeque[maxDeque.length - 1]] <= nums[right]
+    ) {
+      maxDeque.pop()
+    }
+    maxDeque.push(right)
+
+    while (
+      minDeque.length > minHead &&
+      nums[minDeque[minDeque.length - 1]] >= nums[right]
+    ) {
+      minDeque.pop()
+    }
+    minDeque.push(right)
+
+    while (nums[maxDeque[maxHead]] - nums[minDeque[minHead]] > limit) {
+      if (maxDeque[maxHead] === left) maxHead++
+      if (minDeque[minHead] === left) minHead++
+      left++
+    }
+
+    answer = Math.max(answer, right - left + 1)
+  }
+
+  return answer
+}`,
+        callout:
+          '收缩窗口时要同步清理两个队列中下标等于左指针的队头，否则已经离开窗口的旧极值会影响下一次判断。',
+      },
+      {
+        id: 'longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在双队列维护、过期清理和窗口长度上。',
+        bullets: [
+          '易错点 1：只用一个队列同时维护最大值和最小值。',
+          '易错点 2：极差判断用严格小于而不是超过限制。',
+          '易错点 3：收缩窗口时没有清理过期队头。',
+          '易错点 4：队列弹出条件方向写反。',
+          '易错点 5：窗口长度计算成 right 减 left 少加一。',
+          '易错点 6：左指针超过右指针时继续移动。',
+          '易错点 7：用每次排序求极值导致复杂度过高。',
+          '易错点 8：把极差约束写成相邻元素差约束。',
+          '延伸方向：滑动窗口、单调队列与极差约束。',
+        ],
+      },
+    ],
+  },
 ];
