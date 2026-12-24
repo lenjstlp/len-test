@@ -143500,4 +143500,102 @@ LEFT JOIN NPV n ON n.id = q.id AND n.year = q.year;`,
       },
     ],
   },
+  {
+    id: 'check-if-a-string-is-a-valid-sequence-from-root-to-leaves-path-in-a-binary-tree',
+    label: '1430. LeetCode 1430. 判断给定序列是否为二叉树从根到叶子的合法路径',
+    difficulty: '中等',
+    description:
+      '判断数组是否恰好对应二叉树中一条从根到叶子的路径上的节点值序列。递归同步向下匹配即可。',
+    outcome: '你能用带下标的递归同时遍历树和序列。',
+    sections: [
+      {
+        id: 'check-if-a-string-is-a-valid-sequence-from-root-to-leaves-path-in-a-binary-tree-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一棵二叉树和一个整数数组 arr。如果 arr 中的元素恰好是从根节点到某个叶子节点路径上所有节点的值，按顺序一一对应，并且最后一个元素对应的是叶子节点，那么称这个序列是合法的。判断 arr 是否为合法序列。',
+        bullets: [
+          '二叉树节点有左右孩子。',
+          '序列从根节点开始。',
+          '路径必须一直走到叶子。',
+          '路径上的值要与序列一致。',
+          '最后一个元素对应叶子节点。',
+          '序列长度必须等于路径节点数。',
+          '路径沿途不能跳过节点。',
+          '节点值可能相同。',
+          '空树时序列不合法。',
+          '返回布尔值。',
+        ],
+      },
+      {
+        id: 'check-if-a-string-is-a-valid-sequence-from-root-to-leaves-path-in-a-binary-tree-model',
+        title: '带下标的深度优先匹配',
+        summary:
+          '从根节点和序列下标零开始递归。当前节点为空或节点值不等于当前下标对应的序列值时立即失败。如果下标已经是序列最后一个位置，必须同时满足当前节点是叶子；否则继续用左右孩子和下一个下标递归，任意一侧成功即可。',
+        bullets: [
+          '递归参数是节点和下标。',
+          '节点为空直接失败。',
+          '节点值不匹配直接失败。',
+          '下标越界直接失败。',
+          '到达序列末尾检查叶子。',
+          '叶子要求左右孩子都为空。',
+          '否则递归左孩子。',
+          '失败后再递归右孩子。',
+          '任意一侧成功即成功。',
+        ],
+        callout:
+          '为什么到达序列末尾必须检查叶子？题目要求路径终点是叶子节点；如果当前节点还有孩子，说明实际路径还没结束，序列却提前用完了，这条路径不合法。',
+      },
+      {
+        id: 'check-if-a-string-is-a-valid-sequence-from-root-to-leaves-path-in-a-binary-tree-solution',
+        title: '解法：同步递归剪枝',
+        summary:
+          '定义递归函数，先检查节点存在、下标合法和值相等，再处理序列末尾的叶子判定，最后把左右子树的结果做或运算返回。',
+        bullets: [
+          '判断节点是否为空。',
+          '判断下标是否越界。',
+          '比较节点值与序列值。',
+          '任意失败条件返回假。',
+          '下标等于末尾下标时。',
+          '检查左右孩子都为空。',
+          '是叶子返回真。',
+          '否则递归下一层。',
+          '左右结果用或连接。',
+          '返回最终布尔结果。',
+        ],
+        code: `function isValidSequence(root: TreeNode | null, arr: number[]): boolean {
+  const dfs = (node: TreeNode | null, index: number): boolean => {
+    if (node === null || index >= arr.length || node.val !== arr[index]) {
+      return false
+    }
+
+    if (index === arr.length - 1) {
+      return node.left === null && node.right === null
+    }
+
+    return dfs(node.left, index + 1) || dfs(node.right, index + 1)
+  }
+
+  return dfs(root, 0)
+}`,
+        callout:
+          '递归时下标加一，因为已经匹配了当前节点；如果先递归再比较值或忘记下标加一，会错位匹配或者提前在错误的层级结束。',
+      },
+      {
+        id: 'check-if-a-string-is-a-valid-sequence-from-root-to-leaves-path-in-a-binary-tree-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在叶子判定、左右递归和下标推进上。',
+        bullets: [
+          '易错点 1：序列结束时没有检查当前节点是否为叶子。',
+          '易错点 2：只搜索左子树遗漏右子树。',
+          '易错点 3：节点值为空时继续访问导致异常。',
+          '易错点 4：下标没有随着层数加一。',
+          '易错点 5：序列长度大于树高度时没有提前失败。',
+          '易错点 6：把序列末尾元素当成普通节点而不是终点。',
+          '易错点 7：左右子树都失败时返回真。',
+          '易错点 8：允许路径在内部节点提前结束。',
+          '延伸方向：树路径匹配、递归状态传递与回溯剪枝。',
+        ],
+      },
+    ],
+  },
 ];
