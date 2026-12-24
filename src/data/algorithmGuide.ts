@@ -143788,4 +143788,94 @@ LEFT JOIN NPV n ON n.id = q.id AND n.year = q.year;`,
       },
     ],
   },
+  {
+    id: 'check-if-all-characters-have-equal-number-of-occurrences',
+    label: '1433. LeetCode 1433. 检查所有字符出现次数是否相同',
+    difficulty: '简单',
+    description:
+      '统计每个字符出现次数，判断所有字符的频次是否完全一致。哈希计数后比较即可。',
+    outcome: '你能用哈希计数把频次一致性检查变成一次遍历。',
+    sections: [
+      {
+        id: 'check-if-all-characters-have-equal-number-of-occurrences-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个字符串 s，统计其中每个字符出现的次数。如果所有出现过的字符出现次数都相同，返回真，否则返回假。没有出现过的字符不需要统计。',
+        bullets: [
+          '输入是字符串。',
+          '统计每个字符出现次数。',
+          '只考虑出现过的字符。',
+          '所有出现次数必须相等。',
+          '重复字符按频率计算。',
+          '返回布尔值。',
+          '字符串非空。',
+          '字符顺序无关。',
+          '不需要统计未出现字符。',
+          '只需一次频率统计。',
+        ],
+      },
+      {
+        id: 'check-if-all-characters-have-equal-number-of-occurrences-model',
+        title: '哈希表统计频次后比较',
+        summary:
+          '用哈希表或数组记录每个字符出现的次数，取出所有出现过的字符的频次数值。只要第一个频次作为基准，后面所有频次都与它相等，就返回真。',
+        bullets: [
+          '创建频次映射。',
+          '遍历字符串累加频次。',
+          '取出所有频次数值。',
+          '用第一个频次作基准。',
+          '检查后续每个频次。',
+          '有不相等就返回假。',
+          '全部相等返回真。',
+          '只需一次遍历加比较。',
+        ],
+        callout:
+          '为什么可以任取第一个频次作为基准？题目要求所有频次两两相等，如果每个都等于第一个，自然全部相等；不需要额外找最大值或最小值。',
+      },
+      {
+        id: 'check-if-all-characters-have-equal-number-of-occurrences-solution',
+        title: '解法：频次映射加逐一比较',
+        summary:
+          '遍历字符串用 Map 统计字符频次，得到频次数组后用 every 检查每个值是否都等于第一个值。',
+        bullets: [
+          '建立字符计数映射。',
+          '遍历每个字符。',
+          '对应计数加一。',
+          '获取所有计数。',
+          '取第一个计数为基准。',
+          '逐个比较其他计数。',
+          '全部相同返回真。',
+          '否则返回假。',
+        ],
+        code: `function areOccurrencesEqual(s: string): boolean {
+  const counts = new Map<string, number>()
+
+  for (const ch of s) {
+    counts.set(ch, (counts.get(ch) ?? 0) + 1)
+  }
+
+  const values = [...counts.values()]
+  return values.every((count) => count === values[0])
+}`,
+        callout:
+          '用 Map 而不是长度固定的数组可以处理任意字符；统计完成后直接比较频次本身，不要把字符种类数混进比较。',
+      },
+      {
+        id: 'check-if-all-characters-have-equal-number-of-occurrences-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在统计对象、未出现字符和频次比较上。',
+        bullets: [
+          '易错点 1：比较字符种类数而不是频次。',
+          '易错点 2：把未出现字符的零频次也纳入比较。',
+          '易错点 3：只比较最大和最小频次但统计有误。',
+          '易错点 4：用集合去重后忘记统计原始频次。',
+          '易错点 5：统计时下标越界或字符编码处理错误。',
+          '易错点 6：空频次数组时访问第一个元素异常。',
+          '易错点 7：把所有字符都算进数组但数组未初始化零。',
+          '易错点 8：把频次相乘而不是比较相等。',
+          '延伸方向：哈希计数、频次一致性与集合比较。',
+        ],
+      },
+    ],
+  },
 ];
