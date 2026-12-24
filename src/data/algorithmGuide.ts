@@ -144402,4 +144402,101 @@ ORDER BY ord;`,
       },
     ],
   },
+  {
+    id: 'find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows',
+    label: '1439. LeetCode 1439. 有序矩阵中的第 k 个最小数组和',
+    difficulty: '困难',
+    description:
+      '每行选一个数使总和第 k 小，矩阵每行已排序。逐行合并只保留前 k 个最小的和即可。',
+    outcome: '你能用截断的前 k 小列表逐行合并组合和。',
+    sections: [
+      {
+        id: 'find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个 m 行 n 列的矩阵 mat，每一行都按非递减顺序排列。需要从每一行恰好选出一个元素，把这些元素相加得到一个数组和。求所有可能数组和中第 k 小的那个。',
+        bullets: [
+          '矩阵每行非递减有序。',
+          '每行必须选恰好一个元素。',
+          '所有选中元素求和。',
+          '一共有多种组合方式。',
+          '求第 k 小的和。',
+          'k 从一开始计数。',
+          '可能有重复的和。',
+          '行数和列数都不大。',
+          '不需要输出选中方案。',
+          '返回第 k 小的和值。',
+        ],
+      },
+      {
+        id: 'find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows-model',
+        title: '逐行合并保留前 k 小',
+        summary:
+          '先假设没有选任何行，可能的和只有零。每加入新的一行，就把上一轮保留的每个和与新行每个元素两两相加，排序后只保留前 k 个最小的结果。处理完所有行后，列表第 k 个就是答案。',
+        bullets: [
+          '初始和列表只有零。',
+          '逐行处理矩阵。',
+          '旧和列表与新行两两相加。',
+          '生成所有候选和。',
+          '对候选和排序。',
+          '只保留前 k 个。',
+          '继续处理下一行。',
+          '最后取列表第 k 项。',
+        ],
+        callout:
+          '为什么每轮只保留前 k 小就够了？对于任意后续行的同一种选法，前 k 小的部分和加上这组后续元素后仍然不大于更大的部分和加上同组元素，所以更大的部分和不可能后来居上进入前 k。',
+      },
+      {
+        id: 'find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows-solution',
+        title: '解法：两两求和截断排序',
+        summary:
+          '从只含零的和列表开始，依次遍历矩阵的每一行，把当前列表元素和该行元素两两相加放入候选数组，排序后截取前 k 个作为新的和列表，最后返回第 k 项。',
+        bullets: [
+          '初始和列表为零数组。',
+          '遍历矩阵每一行。',
+          '创建候选数组。',
+          '旧和与新行元素组合。',
+          '把每个组合和加入候选。',
+          '对候选数组升序排序。',
+          '截取前 k 个元素。',
+          '作为新的和列表。',
+          '最后返回第 k 个元素。',
+        ],
+        code: `function kthSmallest(mat: number[][], k: number): number {
+  let sums = [0]
+
+  for (const row of mat) {
+    const next: number[] = []
+    for (const base of sums) {
+      for (const value of row) {
+        next.push(base + value)
+      }
+    }
+    next.sort((a, b) => a - b)
+    sums = next.slice(0, k)
+  }
+
+  return sums[k - 1]
+}`,
+        callout:
+          '每轮截断到 k 个可以控制数组长度，避免组合数量指数增长；因为最后只关心第 k 小，保留更多更大的部分和没有意义。',
+      },
+      {
+        id: 'find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在截断时机、下标和组合生成上。',
+        bullets: [
+          '易错点 1：每轮不截断导致组合数爆炸。',
+          '易错点 2：从第一行开始重复初始化导致结果错误。',
+          '易错点 3：把最后结果取下标 k 而不是 k 减一。',
+          '易错点 4：忘记排序直接截取。',
+          '易错点 5：只加同一列而不遍历新行所有列。',
+          '易错点 6：每次用旧数组元素相加后没有生成新数组。',
+          '易错点 7：把每行选多个元素而不是恰好一个。',
+          '易错点 8：把矩阵行顺序当成列优先处理。',
+          '延伸方向：多路归并、堆优化与截断动态规划。',
+        ],
+      },
+    ],
+  },
 ];
