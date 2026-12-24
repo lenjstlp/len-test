@@ -143598,4 +143598,88 @@ LEFT JOIN NPV n ON n.id = q.id AND n.year = q.year;`,
       },
     ],
   },
+  {
+    id: 'kids-with-the-greatest-number-of-candies',
+    label: '1431. LeetCode 1431. 拥有最多糖果的孩子',
+    difficulty: '简单',
+    description:
+      '给每个孩子加上额外的糖果后，判断其数量是否能达到或超过原来的最大值。',
+    outcome: '你能用一次求最大值加一次映射比较解决问题。',
+    sections: [
+      {
+        id: 'kids-with-the-greatest-number-of-candies-summary',
+        title: '题目在问什么',
+        summary:
+          '给定每个孩子已有的糖果数量数组 candies 和额外的糖果数量 extraCandies。可以把这 extraCandies 颗糖全部分给某一个孩子，其他孩子保持不变。对每个孩子判断，分配额外糖果后他是否能拥有所有孩子中最多的糖果，数量允许并列。',
+        bullets: [
+          '输入是每个孩子的糖果数。',
+          '额外糖果可以全给一个孩子。',
+          '其他孩子数量保持不变。',
+          '对每个孩子分别判断。',
+          '加上额外糖果后比较。',
+          '达到或超过最大值都算。',
+          '允许并列最多。',
+          '返回布尔值数组。',
+          '顺序与原数组一致。',
+          '额外糖果不能拆分给多人。',
+        ],
+      },
+      {
+        id: 'kids-with-the-greatest-number-of-candies-model',
+        title: '先找最大值再逐个判断',
+        summary:
+          '如果某个孩子加上全部额外糖果后都不少于原数组的最大值，那么他就能达到或并列最多；否则即使其他人不增加，他也追不上。因此先求出原始最大值，再对每个孩子检查加上 extraCandies 后是否大于等于它。',
+        bullets: [
+          '遍历数组求原始最大值。',
+          '对每个孩子依次判断。',
+          '计算当前糖果加额外糖果。',
+          '与原始最大值比较。',
+          '大于等于记录真。',
+          '小于记录假。',
+          '结果顺序与原数组一致。',
+          '返回布尔数组。',
+        ],
+        callout:
+          '为什么比较基准是原始最大值而不是别人加糖后的值？额外糖果只分给一个孩子，其他孩子不会增加；判断某个孩子能否成为最多时，基准就是其他人原本的最大值。',
+      },
+      {
+        id: 'kids-with-the-greatest-number-of-candies-solution',
+        title: '解法：最值预处理加映射',
+        summary:
+          '先用 Math.max 求出 candies 的最大值，再用 map 把每个孩子加糖后的数量和最大值比较，生成布尔数组返回。',
+        bullets: [
+          '求出原始糖果最大值。',
+          '遍历每个孩子糖果数。',
+          '加上额外糖果数量。',
+          '判断是否不小于最大值。',
+          '生成对应布尔值。',
+          '保持原数组顺序。',
+          '返回布尔数组。',
+          '只需两次线性遍历。',
+        ],
+        code: `function kidsWithCandies(candies: number[], extraCandies: number): boolean[] {
+  const max = Math.max(...candies)
+  return candies.map((count) => count + extraCandies >= max)
+}`,
+        callout:
+          '使用大于等于而不是严格大于，因为题目允许并列拥有最多糖果；如果要求严格超越，就会把并列的情况误判为假。',
+      },
+      {
+        id: 'kids-with-the-greatest-number-of-candies-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在比较符号、分配方式和结果顺序上。',
+        bullets: [
+          '易错点 1：比较时使用严格大于导致并列被排除。',
+          '易错点 2：把额外糖果平均分给所有孩子。',
+          '易错点 3：最大值的计算对象不是原始数组。',
+          '易错点 4：只判断一个孩子没有返回数组。',
+          '易错点 5：输出顺序与输入不一致。',
+          '易错点 6：比较对象写成当前孩子自己的糖果数。',
+          '易错点 7：返回数组元素是数字而不是布尔值。',
+          '易错点 8：忘记其他孩子不会获得额外糖果。',
+          '延伸方向：最值预处理、映射变换与条件判断。',
+        ],
+      },
+    ],
+  },
 ];
