@@ -143682,4 +143682,110 @@ LEFT JOIN NPV n ON n.id = q.id AND n.year = q.year;`,
       },
     ],
   },
+  {
+    id: 'max-difference-you-can-get-from-changing-an-integer',
+    label: '1432. LeetCode 1432. 改变一个整数能得到的最大差值',
+    difficulty: '中等',
+    description:
+      '通过替换数字得到最大和最小的新整数，注意不能产生前导零，求两者之差。分别贪心构造即可。',
+    outcome: '你能按数位贪心构造最大与最小可替换结果。',
+    sections: [
+      {
+        id: 'max-difference-you-can-get-from-changing-an-integer-summary',
+        title: '题目在问什么',
+        summary:
+          '给定整数 num。需要执行两次操作来得到两个新整数：每次选择一个数字 x 和一个数字 y，把 num 中所有出现的 x 都替换成 y，且新整数不能有前导零。求可以得到的最大新整数与最小新整数之差。',
+        bullets: [
+          '输入是正整数 num。',
+          '每次操作选择两个数字。',
+          '替换所有相同数字。',
+          '共执行两次操作。',
+          '新整数不能有前导零。',
+          '可以选相同数字不变。',
+          '求最大可能值。',
+          '求最小可能值。',
+          '返回两者之差。',
+          '数字以十进制表示。',
+        ],
+      },
+      {
+        id: 'max-difference-you-can-get-from-changing-an-integer-model',
+        title: '分别贪心构造最大值和最小值',
+        summary:
+          '求最大值时，从最高位开始找到第一个不是九的数字，把所有该数字替换成九就是最大结果。求最小值时，如果最高位不是一，把它替换成一；如果最高位已经是一，就从第二位开始找第一个大于一的数字，把它全部替换成零。',
+        bullets: [
+          '最大：找首个非九数字。',
+          '最大：替换成九。',
+          '最小：最高位不是一时。',
+          '最小：把最高位替换成一。',
+          '最小：最高位是一时。',
+          '最小：跳过第一位找大于一的数字。',
+          '最小：把找到的数字替换成零。',
+          '计算最大值减最小值。',
+        ],
+        callout:
+          '为什么最小值里最高位等于一时要去后面找？选择最高位的一替换成零会产生前导零，非法；替换其他为更大的数字也不会更小，所以只能找后面第一个能变成零的数字。',
+      },
+      {
+        id: 'max-difference-you-can-get-from-changing-an-integer-solution',
+        title: '解法：字符串替换贪心',
+        summary:
+          '把数字转成字符串，分别按贪心规则构造最大字符串和最小字符串，再转回数字相减。替换使用 split 和 join 完成全局替换。',
+        bullets: [
+          '数字转字符串。',
+          '遍历找首个非九数字。',
+          '全局替换成九得到最大串。',
+          '判断首位是否为一。',
+          '首位不是一则替换成一。',
+          '首位是一则从第二位扫描。',
+          '找到大于一的数字替换成零。',
+          '把两个字符串转回数字。',
+          '返回二者之差。',
+        ],
+        code: `function maxDiff(num: number): number {
+  const digits = String(num)
+
+  let maxStr = digits
+  for (const ch of digits) {
+    if (ch !== '9') {
+      maxStr = digits.split(ch).join('9')
+      break
+    }
+  }
+
+  let minStr = digits
+  if (digits[0] !== '1') {
+    minStr = digits.split(digits[0]).join('1')
+  } else {
+    for (let i = 1; i < digits.length; i++) {
+      if (digits[i] > '1') {
+        minStr = digits.split(digits[i]).join('0')
+        break
+      }
+    }
+  }
+
+  return Number(maxStr) - Number(minStr)
+}`,
+        callout:
+          '如果没有可替换的数字，例如全是九或者没有任何大于一的数字，就保持原数字不变；因为操作允许选相同的数字，所以不改变也是合法结果。',
+      },
+      {
+        id: 'max-difference-you-can-get-from-changing-an-integer-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在前导零、全局替换和最值方向上。',
+        bullets: [
+          '易错点 1：最小值时把首位一替换成零产生前导零。',
+          '易错点 2：最大时只替换单个字符没有替换所有相同数字。',
+          '易错点 3：最小值查找范围包含首位导致非法。',
+          '易错点 4：把最大值和最小值顺序减反得到负数。',
+          '易错点 5：没有考虑数字已经全为九的情况。',
+          '易错点 6：用数字取位时丢失前导位置信息。',
+          '易错点 7：最小值没有跳过一而去找零。',
+          '易错点 8：替换时修改的是原数字而不是字符串副本。',
+          '延伸方向：贪心构造、数位替换与边界处理。',
+        ],
+      },
+    ],
+  },
 ];
