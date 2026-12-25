@@ -145542,4 +145542,100 @@ FROM Sales;`,
       },
     ],
   },
+  {
+    id: 'number-of-students-doing-homework-at-a-given-time',
+    label: '1450. LeetCode 1450. 在既定时间做作业的学生人数',
+    difficulty: '简单',
+    description:
+      '统计满足开始时间不晚于查询时间且结束时间不早于查询时间的学生人数。一次遍历判断即可。',
+    outcome: '你能用一次遍历直接完成区间包含判断。',
+    sections: [
+      {
+        id: 'number-of-students-doing-homework-at-a-given-time-summary',
+        title: '题目在问什么',
+        summary:
+          '给定两个整数数组 startTime 和 endTime，分别表示每个学生开始和结束做作业的时间，以及一个整数 queryTime。如果某个学生在 queryTime 时刻正在做作业，也就是开始时间小于等于它且结束时间大于等于它，就计入答案。求人数。',
+        bullets: [
+          '输入包含开始时间数组。',
+          '输入包含结束时间数组。',
+          '两个数组下标一一对应。',
+          '查询时刻是整数。',
+          '开始时间不晚于查询时刻。',
+          '结束时间不早于查询时刻。',
+          '两个条件同时满足才计数。',
+          '端点时间也算正在做。',
+          '返回学生人数。',
+          '数组长度可能为零。',
+        ],
+      },
+      {
+        id: 'number-of-students-doing-homework-at-a-given-time-model',
+        title: '逐个学生判断区间包含',
+        summary:
+          '查询时刻落在某个学生的闭区间内，这个学生就在做作业。遍历所有学生，检查 queryTime 是否同时大于等于开始时间并且小于等于结束时间，满足就计数加一。',
+        bullets: [
+          '遍历每个学生下标。',
+          '取对应开始时间。',
+          '取对应结束时间。',
+          '判断查询时间不早于开始。',
+          '判断查询时间不晚于结束。',
+          '两个条件都满足。',
+          '当前学生计数加一。',
+          '继续检查下一个。',
+          '返回总人数。',
+        ],
+        callout:
+          '为什么两个端点都算？题目说在查询时刻正在做作业，开始那一刻已经开始，结束那一刻还没结束，所以判断要用大于等于和小于等于，不能写成开区间。',
+      },
+      {
+        id: 'number-of-students-doing-homework-at-a-given-time-solution',
+        title: '解法：一次遍历统计',
+        summary:
+          '用一个计数器遍历所有学生下标，只要开始时间和结束时间把查询时间夹在中间就加一，最后返回计数器。',
+        bullets: [
+          '初始化人数为零。',
+          '遍历所有学生下标。',
+          '读取开始时间。',
+          '读取结束时间。',
+          '比较开始时间。',
+          '比较结束时间。',
+          '满足条件计数加一。',
+          '遍历结束返回人数。',
+        ],
+        code: `function busyStudent(
+  startTime: number[],
+  endTime: number[],
+  queryTime: number,
+): number {
+  let count = 0
+
+  for (let i = 0; i < startTime.length; i++) {
+    if (startTime[i] <= queryTime && queryTime <= endTime[i]) {
+      count++
+    }
+  }
+
+  return count
+}`,
+        callout:
+          '数组长度相同所以可以用同一个下标同时访问两个数组；如果误把两个条件写成或，几乎每个学生都会被算进去。',
+      },
+      {
+        id: 'number-of-students-doing-homework-at-a-given-time-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在边界符号、条件连接和数组对应上。',
+        bullets: [
+          '易错点 1：端点用严格不等号导致边界学生漏算。',
+          '易错点 2：两个条件之间写成或。',
+          '易错点 3：把开始和结束数组下标错位。',
+          '易错点 4：只比较一个端点。',
+          '易错点 5：计数变量没有初始化。',
+          '易错点 6：把时间差当成是否正在做作业。',
+          '易错点 7：返回布尔数组而不是人数。',
+          '易错点 8：查询时间和条件顺序写反，比如查询小于开始。',
+          '延伸方向：区间判断、一次遍历与闭区间边界。',
+        ],
+      },
+    ],
+  },
 ];
