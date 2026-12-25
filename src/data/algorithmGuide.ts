@@ -145724,4 +145724,118 @@ FROM Sales;`,
       },
     ],
   },
+  {
+    id: 'people-whose-list-of-favorite-companies-is-not-a-subset-of-another-list',
+    label: '1452. LeetCode 1452. 收藏清单',
+    difficulty: '中等',
+    description:
+      '找出收藏公司列表不是其他人收藏列表子集的人。把每人列表转成集合后逐一判断包含关系即可。',
+    outcome: '你能用集合包含判断快速排除子集关系。',
+    sections: [
+      {
+        id: 'people-whose-list-of-favorite-companies-is-not-a-subset-of-another-list-summary',
+        title: '题目在问什么',
+        summary:
+          '给定二维字符串数组 favoriteCompanies，第 i 个数组表示第 i 个人收藏的公司列表。如果存在另一个人的收藏列表包含了第 i 个人的所有公司，也就是第 i 个人的列表是对方列表的子集，那么第 i 个人需要被排除。返回所有没有被任何其他人列表包含的人的编号，按升序排列。',
+        bullets: [
+          '每人有一个公司列表。',
+          '公司名称是字符串。',
+          '判断一个列表是否为另一个的子集。',
+          '子集意味着所有元素都包含。',
+          '排除被其他人包含的人。',
+          '自己不算其他人。',
+          '重复列表也会互相包含。',
+          '返回人员编号列表。',
+          '编号按升序排列。',
+          '公司列表长度可能不同。',
+        ],
+      },
+      {
+        id: 'people-whose-list-of-favorite-companies-is-not-a-subset-of-another-list-model',
+        title: '集合大小过滤加包含检查',
+        summary:
+          '先把每个人的公司列表转换成集合，方便常数时间判断某个公司是否存在。对每个人 i，遍历其他人 j；如果 i 的集合大小不超过 j 的集合大小，就检查 i 的每个公司是否都在 j 的集合里。只要找到一个 j 完全包含 i，就排除 i。',
+        bullets: [
+          '把每个列表转换成集合。',
+          '遍历每个人 i。',
+          '遍历其他人 j。',
+          '跳过自己。',
+          '如果 i 的集合更大不可能被包含。',
+          '检查 i 的每个公司。',
+          '公司不在 j 集合则失败。',
+          '全部存在则标记被包含。',
+          '只有未被包含的人保留。',
+          '返回结果编号列表。',
+        ],
+        callout:
+          '为什么先比较集合大小？如果 i 的公司数比 j 还多，j 不可能包含 i 的全部公司，直接跳过可以少做一次完整检查。',
+      },
+      {
+        id: 'people-whose-list-of-favorite-companies-is-not-a-subset-of-another-list-solution',
+        title: '解法：集合数组逐一检查',
+        summary:
+          '把公司列表映射成 Set 数组。对每个 i 检查是否存在另一个 j 且 j 的集合包含 i 的全部公司；用大小过滤和逐元素 has 检查实现，收集所有没有被包含的编号。',
+        bullets: [
+          '创建集合数组。',
+          '创建结果数组。',
+          '遍历每个人员下标。',
+          '初始化被包含标记为假。',
+          '遍历候选包含者下标。',
+          '跳过自己与更小的集合。',
+          '逐个检查公司存在性。',
+          '发现缺失则结束当前检查。',
+          '全部存在则设置标记并跳出。',
+          '未被包含则记录编号。',
+          '返回结果数组。',
+        ],
+        code: `function peopleIndexes(favoriteCompanies: string[][]): number[] {
+  const sets = favoriteCompanies.map((list) => new Set(list))
+  const result: number[] = []
+
+  for (let i = 0; i < sets.length; i++) {
+    let isSubset = false
+
+    for (let j = 0; j < sets.length; j++) {
+      if (i === j || sets[i].size > sets[j].size) continue
+
+      let contained = true
+      for (const company of sets[i]) {
+        if (!sets[j].has(company)) {
+          contained = false
+          break
+        }
+      }
+
+      if (contained) {
+        isSubset = true
+        break
+      }
+    }
+
+    if (!isSubset) result.push(i)
+  }
+
+  return result
+}`,
+        callout:
+          '检查子集时只遍历 i 的公司集合，不用遍历 j；一旦发现某个公司不在 j 中就可以立即失败，减少不必要的比较。',
+      },
+      {
+        id: 'people-whose-list-of-favorite-companies-is-not-a-subset-of-another-list-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在自身排除、判断方向和集合查询上。',
+        bullets: [
+          '易错点 1：忘记跳过自己导致所有人被判定包含。',
+          '易错点 2：判断方向写反检查 j 是否是 i 的子集。',
+          '易错点 3：列表大小过滤条件写反。',
+          '易错点 4：集合中发现一个缺失还继续检查。',
+          '易错点 5：返回被包含的人而不是未被包含的人。',
+          '易错点 6：输出编号没有按升序排列。',
+          '易错点 7：用数组 includes 嵌套查找导致复杂度过高。',
+          '易错点 8：把公司名称比较写成大小写不敏感。',
+          '延伸方向：集合包含关系、子集判断与索引筛选。',
+        ],
+      },
+    ],
+  },
 ];
