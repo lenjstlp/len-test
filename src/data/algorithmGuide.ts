@@ -144907,4 +144907,138 @@ JOIN Variables v2 ON v2.name = e.right_operand;`,
       },
     ],
   },
+  {
+    id: 'number-of-ways-of-cutting-a-pizza',
+    label: '1444. LeetCode 1444. 切披萨的方案数',
+    difficulty: '困难',
+    description:
+      '按规则横切或竖切披萨，每块至少含一个苹果，求切成 k 块的方案数。二维后缀和加记忆化搜索即可。',
+    outcome: '你能用后缀苹果计数与状态搜索统计切割方案数。',
+    sections: [
+      {
+        id: 'number-of-ways-of-cutting-a-pizza-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个 m 行 n 列的矩形字符矩阵 pizza，每个单元格是苹果或空格。需要切 k 减一刀，把披萨分成 k 块，每一块都至少包含一个苹果。每次切刀必须沿着网格横切或竖切其中一块。求不同的切割方案数，对 10 的 9 次方加 7 取模。',
+        bullets: [
+          '披萨是矩形字符网格。',
+          '字符表示有苹果或空格。',
+          '需要切成恰好 k 块。',
+          '每块必须至少有一个苹果。',
+          '每次只能切一刀。',
+          '切割方向是水平或垂直。',
+          '每次切一整块披萨。',
+          '刀不能拐弯。',
+          '求不同方案数。',
+          '结果对模数取余。',
+        ],
+      },
+      {
+        id: 'number-of-ways-of-cutting-a-pizza-model',
+        title: '后缀苹果数加记忆化切割',
+        summary:
+          '先计算每个位置右下角矩形中的苹果总数，用于快速判断一块披萨是否有苹果。定义状态表示当前剩余披萨从某行某列开始，还要切成剩余块数时的方案数。如果苹果总数小于剩余块数直接无解；剩余块数等于一时只要当前块有苹果就是一种方案。',
+        bullets: [
+          '预计算二维后缀苹果数。',
+          '后缀数组多留一行一列。',
+          '状态是当前左上角坐标。',
+          '状态包含还要切的块数。',
+          '苹果不足块数直接剪枝。',
+          '只剩一块判断是否有苹果。',
+          '枚举水平切割位置。',
+          '上半部分必须有苹果。',
+          '枚举垂直切割位置。',
+          '左半部分必须有苹果。',
+        ],
+        callout:
+          '为什么只检查切出去的那一半有苹果？递归会继续处理剩余的一半，并在下一层继续检查每一块；只要每次切出的部分有苹果且最终剩余部分也有苹果，就能保证所有块都有苹果。',
+      },
+      {
+        id: 'number-of-ways-of-cutting-a-pizza-solution',
+        title: '解法：后缀和与记忆化搜索',
+        summary:
+          '倒序构建二维后缀苹果计数数组。用记忆化搜索枚举水平切和垂直切的位置，切出的上半部分或左半部分苹果数必须大于零，然后递归剩余部分并让剩余块数减一，所有结果累加取模。',
+        bullets: [
+          '建立后缀苹果计数矩阵。',
+          '行列各多留一个边界。',
+          '从右下向左上累加苹果。',
+          '定义带缓存的递归函数。',
+          '当前苹果不足剩余块数返回零。',
+          '只剩一块返回是否非空。',
+          '枚举水平切割线。',
+          '上半部分有苹果则递归下半。',
+          '枚举垂直切割线。',
+          '左半部分有苹果则递归右半。',
+          '结果累加取模并缓存。',
+        ],
+        code: `function ways(pizza: string[], k: number): number {
+  const MOD = 1_000_000_007
+  const m = pizza.length
+  const n = pizza[0].length
+  const apples: number[][] = Array.from({ length: m + 1 }, () =>
+    new Array<number>(n + 1).fill(0),
+  )
+
+  for (let r = m - 1; r >= 0; r--) {
+    for (let c = n - 1; c >= 0; c--) {
+      apples[r][c] =
+        (pizza[r][c] === 'A' ? 1 : 0) +
+        apples[r + 1][c] +
+        apples[r][c + 1] -
+        apples[r + 1][c + 1]
+    }
+  }
+
+  const memo = new Map<string, number>()
+
+  const dfs = (r: number, c: number, remain: number): number => {
+    const totalApples = apples[r][c]
+    if (totalApples < remain) return 0
+    if (remain === 1) return totalApples > 0 ? 1 : 0
+
+    const key = \`\${r},\${c},\${remain}\`
+    const cached = memo.get(key)
+    if (cached !== undefined) return cached
+
+    let result = 0
+
+    for (let nr = r + 1; nr < m; nr++) {
+      if (apples[r][c] - apples[nr][c] > 0) {
+        result = (result + dfs(nr, c, remain - 1)) % MOD
+      }
+    }
+
+    for (let nc = c + 1; nc < n; nc++) {
+      if (apples[r][c] - apples[r][nc] > 0) {
+        result = (result + dfs(r, nc, remain - 1)) % MOD
+      }
+    }
+
+    memo.set(key, result)
+    return result
+  }
+
+  return dfs(0, 0, k)
+}`,
+        callout:
+          '后缀和计算要包含当前格子以及右边和下边的和，再减去右下角被重复计算的部分；判断上半部分苹果数时用当前总苹果减去下半部分的苹果数。',
+      },
+      {
+        id: 'number-of-ways-of-cutting-a-pizza-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在切出部分校验、状态递推和后缀和边界上。',
+        bullets: [
+          '易错点 1：切割后不要求当前切出的部分有苹果。',
+          '易错点 2：后缀苹果数组边界没有多留一行一列。',
+          '易错点 3：状态递推时剩余块数忘记减一。',
+          '易错点 4：水平切割枚举范围包含最后一行。',
+          '易错点 5：只统计苹果总数不判断每块。',
+          '易错点 6：没有使用记忆化导致重复搜索。',
+          '易错点 7：苹果总数小于块数时仍继续递归。',
+          '易错点 8：累加结果后忘记取模。',
+          '延伸方向：二维前缀后缀和、记忆化搜索与组合计数。',
+        ],
+      },
+    ],
+  },
 ];
