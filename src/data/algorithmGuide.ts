@@ -144798,4 +144798,113 @@ JOIN Variables v2 ON v2.name = e.right_operand;`,
       },
     ],
   },
+  {
+    id: 'minimum-time-to-collect-all-apples-in-a-tree',
+    label: '1443. LeetCode 1443. 收集树上所有苹果的最少时间',
+    difficulty: '中等',
+    description:
+      '从根节点出发收集所有苹果并回到根节点，每条不必要走的边不访问，求最少时间。后序统计需要走的子树边即可。',
+    outcome: '你能用 DFS 判断哪些子树含苹果并累加往返边耗时。',
+    sections: [
+      {
+        id: 'minimum-time-to-collect-all-apples-in-a-tree-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一棵包含 n 个节点的树，边以二维数组给出，节点零是根节点。每个节点有一个布尔值表示是否有苹果。从根节点出发，经过一条边需要一分钟，需要访问所有有苹果的节点并最终回到根节点。求最少需要的时间。',
+        bullets: [
+          '树有 n 个节点。',
+          '节点编号从零到 n 减一。',
+          '根节点编号为零。',
+          '从根节点出发。',
+          '必须回到根节点。',
+          '要访问所有有苹果的节点。',
+          '每条边耗时一分钟。',
+          '不需要访问不含苹果的分支。',
+          '每条必要边需要往返。',
+          '求最小总时间。',
+        ],
+      },
+      {
+        id: 'minimum-time-to-collect-all-apples-in-a-tree-model',
+        title: '后序 DFS 统计有苹果的子树',
+        summary:
+          '把树看成无向图后从根节点深度优先遍历。对于当前节点的每个孩子，先递归得到孩子子树内部需要的时间；如果孩子子树里存在苹果，就必须从当前节点走过去再回来，因此额外增加这条边的往返时间两分钟。',
+        bullets: [
+          '把边建成邻接表。',
+          '从根节点开始递归。',
+          '记录父节点避免回走。',
+          '递归处理每个孩子。',
+          '得到孩子子树内部时间。',
+          '孩子自己有苹果则需访问。',
+          '孩子子树有耗时也需访问。',
+          '此时加上往返这条边的两分钟。',
+          '返回当前子树总耗时。',
+          '根节点结果即答案。',
+        ],
+        callout:
+          '为什么每条需要的边都要算两分钟？路径从父节点进入孩子子树后最终还要回到根节点，这条边必然一进一出；如果孩子子树没有苹果且内部没有耗时，则完全不需要进入，避免浪费时间。',
+      },
+      {
+        id: 'minimum-time-to-collect-all-apples-in-a-tree-solution',
+        title: '解法：邻接表加递归后序',
+        summary:
+          '构建邻接表后定义深度优先函数返回当前子树完成收集并回到当前节点所需的时间。遍历孩子时跳过父节点，递归得到时间；只要孩子本身有苹果或孩子子树耗时不零，就把孩子的时间和二加入总和。',
+        bullets: [
+          '构建树的邻接表。',
+          '定义递归函数带父节点。',
+          '遍历当前节点邻居。',
+          '跳过父节点避免环路。',
+          '递归计算孩子耗时。',
+          '判断孩子是否有苹果。',
+          '判断孩子耗时是否非零。',
+          '条件成立加上孩子耗时加二。',
+          '返回当前节点总耗时。',
+          '从根节点调用并返回。',
+        ],
+        code: `function minTime(n: number, edges: number[][], hasApple: boolean[]): number {
+  const graph: number[][] = Array.from({ length: n }, () => [])
+
+  for (const [u, v] of edges) {
+    graph[u].push(v)
+    graph[v].push(u)
+  }
+
+  const dfs = (node: number, parent: number): number => {
+    let total = 0
+
+    for (const child of graph[node]) {
+      if (child === parent) continue
+
+      const childTime = dfs(child, node)
+      if (childTime > 0 || hasApple[child]) {
+        total += childTime + 2
+      }
+    }
+
+    return total
+  }
+
+  return dfs(0, -1)
+}`,
+        callout:
+          '不需要显式记录每个子树是否有苹果，只要子递归返回的耗时大于零，或者孩子节点自身有苹果，就说明这个分支需要走；叶子无苹果时返回零，父节点会自动跳过它。',
+      },
+      {
+        id: 'minimum-time-to-collect-all-apples-in-a-tree-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在成环、分支判断和往返时间上。',
+        bullets: [
+          '易错点 1：没有跳过父节点导致在树里来回循环。',
+          '易错点 2：只判断孩子自身有苹果而漏掉更深层苹果。',
+          '易错点 3：单程计算每条边只加一。',
+          '易错点 4：对不含苹果的分支也计入往返时间。',
+          '易错点 5：把树当成有向边只从父到子建表。',
+          '易错点 6：回到根节点的时间没有计入。',
+          '易错点 7：根节点自身有苹果时错误地增加边时间。',
+          '易错点 8：递归返回值包含根节点自身导致的重复计算。',
+          '延伸方向：树的后序遍历、邻接表建图与路径往返计数。',
+        ],
+      },
+    ],
+  },
 ];
