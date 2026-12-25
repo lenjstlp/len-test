@@ -144695,4 +144695,107 @@ JOIN Variables v2 ON v2.name = e.right_operand;`,
       },
     ],
   },
+  {
+    id: 'count-triplets-that-can-form-two-arrays-of-equal-xor',
+    label: '1442. LeetCode 1442. 形成两个异或相等数组的三元组数目',
+    difficulty: '中等',
+    description:
+      '统计满足两段异或和相等的三元组数量。利用前缀异或，把条件转化为两个前缀异或相等。',
+    outcome: '你能用前缀异或把区间异或等式化简成端点匹配。',
+    sections: [
+      {
+        id: 'count-triplets-that-can-form-two-arrays-of-equal-xor-summary',
+        title: '题目在问什么',
+        summary:
+          '给定整数数组 arr。需要统计下标三元组 i、j、k，满足 i 小于 j 小于等于 k，并且从 i 到 j 减一的子数组异或和等于从 j 到 k 的子数组异或和。求满足条件的三元组总数。',
+        bullets: [
+          '输入是整数数组。',
+          '三元组下标严格递增。',
+          'j 可以等于 k。',
+          '两段区间都是非空的。',
+          '第一段是 i 到 j 减一。',
+          '第二段是 j 到 k。',
+          '要求两段异或和相等。',
+          '求方案总数。',
+          '需要统计所有可能分割。',
+          '数组长度不大但立方枚举太慢。',
+        ],
+      },
+      {
+        id: 'count-triplets-that-can-form-two-arrays-of-equal-xor-model',
+        title: '前缀异或化简等式',
+        summary:
+          '定义前缀异或数组，其中前缀位置 t 表示数组前 t 个元素的异或和。第一段异或和为两个前缀端点异或，第二段同理；两者相等的条件是左右两个端点前缀相等，此时中间的所有位置都满足条件。',
+        bullets: [
+          '构建前缀异或数组。',
+          '前缀数组长度多一。',
+          '第一段异或为两端前缀异或。',
+          '第二段同理。',
+          '公共的中间前缀消去。',
+          '条件变成两个端点前缀相等。',
+          '固定左右端点。',
+          '中间每个位置都是一种 j。',
+          '方案数为两端距离减一。',
+          '累加所有端点对。',
+        ],
+        callout:
+          '为什么中间前缀可以消掉？异或运算满足交换律和结合律，并且一个数异或自己等于零，所以等式两边同时异或中间前缀后只剩两个端点前缀需要比较。',
+      },
+      {
+        id: 'count-triplets-that-can-form-two-arrays-of-equal-xor-solution',
+        title: '解法：枚举端点前缀',
+        summary:
+          '先计算前缀异或数组，再用两层循环枚举左端点和右端点前缀下标。只要这两个前缀异或值相等，就把它们之间可选的分割位置数量加到答案中。',
+        bullets: [
+          '计算前缀异或数组。',
+          '外层枚举左端点 i。',
+          '内层枚举右端点 end。',
+          '右端点从 i 加一开始。',
+          '比较两个前缀异或值。',
+          '相等则计算可选位置数量。',
+          '数量为 end 减 i 减一。',
+          '累加到答案。',
+          '返回总方案数。',
+        ],
+        code: `function countTriplets(arr: number[]): number {
+  const n = arr.length
+  const prefix = new Array<number>(n + 1).fill(0)
+
+  for (let i = 0; i < n; i++) {
+    prefix[i + 1] = prefix[i] ^ arr[i]
+  }
+
+  let triplets = 0
+
+  for (let i = 0; i < n; i++) {
+    for (let end = i + 1; end <= n; end++) {
+      if (prefix[i] === prefix[end]) {
+        triplets += end - i - 1
+      }
+    }
+  }
+
+  return triplets
+}`,
+        callout:
+          '右端点是 k 加一而不是 k，因此内层下标范围可以到 n；若直接拿 k 当右端点会漏掉 k 等于最后一个位置的合法三元组。',
+      },
+      {
+        id: 'count-triplets-that-can-form-two-arrays-of-equal-xor-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在前缀下标范围、方案数计算和条件化简上。',
+        bullets: [
+          '易错点 1：内层右端点范围只到 n 减一漏掉末尾。',
+          '易错点 2：方案数算成 end 减 i 而不是减一。',
+          '易错点 3：把前缀异或条件写成异或值不等。',
+          '易错点 4：忘记前缀数组长度是 n 加一。',
+          '易错点 5：把三元组下标允许相等导致区间为空。',
+          '易错点 6：每次重新计算区间异或导致立方复杂度。',
+          '易错点 7：把 j 的可能性只算一种。',
+          '易错点 8：把异或运算当成加减法处理。',
+          '延伸方向：前缀异或、区间异或与等式化简。',
+        ],
+      },
+    ],
+  },
 ];
