@@ -144596,4 +144596,103 @@ JOIN Variables v2 ON v2.name = e.right_operand;`,
       },
     ],
   },
+  {
+    id: 'build-an-array-with-stack-operations',
+    label: '1441. LeetCode 1441. 用栈操作构建数组',
+    difficulty: '中等',
+    description:
+      '按顺序处理数字 1 到 n，通过压栈和弹栈操作让栈中最终恰好只剩目标数组。逐个遍历目标元素补齐空缺即可。',
+    outcome: '你能用成对的 Push 和 Pop 跳过不需要的数字。',
+    sections: [
+      {
+        id: 'build-an-array-with-stack-operations-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个严格递增的目标数组 target 和一个整数 n。需要按顺序从 1 到 n 读取数字，并通过栈操作构造 target：每个数字可以执行 Push 压栈，也可以再执行 Pop 弹出。要求返回一组操作序列，使栈中最终恰好剩下 target 中的元素。题目保证存在方案。',
+        bullets: [
+          'target 严格递增。',
+          '数字从一到 n 依次处理。',
+          '操作为 Push 或 Pop。',
+          'Push 将当前数字压栈。',
+          'Pop 弹出栈顶元素。',
+          '最终栈中元素等于目标数组。',
+          '不需要用到所有数字。',
+          '跳过的数字需压入再弹出。',
+          '返回操作字符串数组。',
+          '目标元素按顺序保留。',
+        ],
+      },
+      {
+        id: 'build-an-array-with-stack-operations-model',
+        title: '逐个目标元素补齐空缺',
+        summary:
+          '按顺序遍历 target 中的每个值。维护一个当前数字指针，从 1 开始。对于目标值，如果当前数字小于它就执行一次 Push 和 Pop 跳过这个数字并前进；直到当前数字等于目标值时执行一次 Push 把它留在栈中，然后继续处理下一个目标值。',
+        bullets: [
+          '当前数字从一开始。',
+          '遍历目标数组每个元素。',
+          '当前数字小于目标值时。',
+          '压入后立刻弹出。',
+          '当前数字前进一位。',
+          '相等时只执行压入。',
+          '保留该数字在栈中。',
+          '当前数字前进并继续。',
+        ],
+        callout:
+          '为什么跳过的数字要执行 Push 再 Pop？题目只能通过压栈和弹栈操作影响栈内容，要把不需要的数字越过，只能先压入再立即弹出，相当于跳过它而不留在栈里。',
+      },
+      {
+        id: 'build-an-array-with-stack-operations-solution',
+        title: '解法：模拟跳过与保留',
+        summary:
+          '创建结果数组和当前数字变量，按目标顺序处理。对于每个目标值，先用 Push 和 Pop 成对跳过中间不要的数字，再用 Push 保留目标值，最后返回操作数组。',
+        bullets: [
+          '创建操作结果数组。',
+          '当前数字初始为一。',
+          '遍历目标值。',
+          '判断当前数字是否小于目标。',
+          '小于则追加压入。',
+          '再追加弹出。',
+          '当前数字加一继续比较。',
+          '等于目标时追加压入。',
+          '当前数字加一。',
+          '返回操作数组。',
+        ],
+        code: `function buildArray(target: number[], n: number): string[] {
+  const result: string[] = []
+  let current = 1
+
+  for (const value of target) {
+    while (current < value) {
+      result.push('Push')
+      result.push('Pop')
+      current++
+    }
+
+    result.push('Push')
+    current++
+  }
+
+  return result
+}`,
+        callout:
+          '遍历完目标数组就应立即结束，不需要继续处理到 n；题目只要求最终栈中等于目标，后面的数字不处理也不会影响结果。',
+      },
+      {
+        id: 'build-an-array-with-stack-operations-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在跳过操作配对、指针递增和结束时机上。',
+        bullets: [
+          '易错点 1：跳过数字时忘记成对添加 Pop。',
+          '易错点 2：对目标数字也执行了 Pop 导致被弹出。',
+          '易错点 3：当前数字没有随操作递增。',
+          '易错点 4：把操作顺序写反先 Pop 后 Push。',
+          '易错点 5：一直处理到 n 产生多余操作。',
+          '易错点 6：字符串大小写或拼写不一致。',
+          '易错点 7：把 target 当成需要构造的栈底到栈顶逆序。',
+          '易错点 8：跳过数字时只加 Push 不加 Pop 导致栈中残留。',
+          '延伸方向：栈模拟、操作序列构造与数组遍历。',
+        ],
+      },
+    ],
+  },
 ];
