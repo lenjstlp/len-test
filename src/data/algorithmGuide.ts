@@ -145041,4 +145041,90 @@ JOIN Variables v2 ON v2.name = e.right_operand;`,
       },
     ],
   },
+  {
+    id: 'apples-oranges',
+    label: '1445. LeetCode 1445. 苹果和橘子',
+    difficulty: '中等',
+    description:
+      '统计苹果销量减去橘子销量的差值。对同一张销售表用条件求和即可。',
+    outcome: '你能用 CASE 条件聚合直接计算两类产品的数量差。',
+    sections: [
+      {
+        id: 'apples-oranges-summary',
+        title: '题目在问什么',
+        summary:
+          '给定 Sales 表，记录每天销售的产品类型和数量，产品只有苹果和橘子两种。要求计算苹果总销量减去橘子总销量的差值。',
+        bullets: [
+          'Sales 表记录销售记录。',
+          '产品列区分苹果和橘子。',
+          '数量列表示销量。',
+          '需要分别汇总两类销量。',
+          '求苹果销量减橘子销量。',
+          '结果只有一列。',
+          '列名固定为 diff。',
+          '可能某类产品没有记录。',
+          '没有记录时销量记为零。',
+          '不需要按日期分组。',
+        ],
+      },
+      {
+        id: 'apples-oranges-model',
+        title: '条件求和作差',
+        summary:
+          '不需要按日期或产品分组，直接对整张 Sales 表做一次聚合。用 CASE 把苹果记录映射为数量、其他产品映射为零求和得到苹果总量；同理把橘子映射为数量求和，再将两者相减。',
+        bullets: [
+          '扫描整张 Sales 表。',
+          '苹果记录取数量参与求和。',
+          '其他记录记为零。',
+          '得到苹果总销量。',
+          '橘子记录取数量参与求和。',
+          '其他记录记为零。',
+          '得到橘子总销量。',
+          '两者相减得到差值。',
+        ],
+        callout:
+          '为什么用 CASE 条件求和而不是分别查询？两种产品在同一张表里，一次聚合就能同时算出各自总量，写法简单也避免空结果时连接出问题。',
+      },
+      {
+        id: 'apples-oranges-solution',
+        title: '解法：两个条件求和相减',
+        summary:
+          '在一条 SELECT 中写两个 SUM 条件表达式，分别统计苹果和橘子的数量，再把两个结果相减并命名为 diff。',
+        bullets: [
+          '选择 SUM 聚合结果。',
+          '第一个 CASE 取苹果数量。',
+          '苹果条件满足取 quantity。',
+          '否则取零。',
+          '第二个 CASE 取橘子数量。',
+          '橘子条件满足取 quantity。',
+          '否则取零。',
+          '两个 SUM 相减。',
+          '结果列命名为 diff。',
+          '返回单行单列。',
+        ],
+        code: `SELECT
+  SUM(CASE WHEN product = 'apples' THEN quantity ELSE 0 END) -
+  SUM(CASE WHEN product = 'oranges' THEN quantity ELSE 0 END) AS diff
+FROM Sales;`,
+        callout:
+          '产品名称字符串要与表中一致，苹果是复数 apples、橘子是 oranges；条件不匹配的记录会落到 ELSE 零，所以某类产品完全缺失时差值也能正确计算。',
+      },
+      {
+        id: 'apples-oranges-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在产品名称、统计数量类型和分组方式上。',
+        bullets: [
+          '易错点 1：产品字符串拼写成 apple 或 orange。',
+          '易错点 2：把数量换成价格列不存在或算错。',
+          '易错点 3：两个 SUM 顺序相减写反。',
+          '易错点 4：使用 COUNT 统计订单条数而不是数量。',
+          '易错点 5：按日期分组导致输出多行。',
+          '易错点 6：某类没有记录时结果为 null。',
+          '易错点 7：忘记给结果列起别名 diff。',
+          '易错点 8：用减法连接两张查询表产生笛卡尔积。',
+          '延伸方向：条件聚合、单行汇总与多类别差值。',
+        ],
+      },
+    ],
+  },
 ];
