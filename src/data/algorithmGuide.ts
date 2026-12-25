@@ -145425,4 +145425,121 @@ FROM Sales;`,
       },
     ],
   },
+  {
+    id: 'form-largest-integer-with-digits-that-add-up-to-target',
+    label: '1449. LeetCode 1449. 数位成本和为目标值的最大数字',
+    difficulty: '困难',
+    description:
+      '每个数字有对应成本，选数字使总成本恰好等于 target 且组成的整数最大。先 DP 求最大位数再贪心构造。',
+    outcome: '你能用完全背包求最长位数后按字典序从大到小还原数字。',
+    sections: [
+      {
+        id: 'form-largest-integer-with-digits-that-add-up-to-target-summary',
+        title: '题目在问什么',
+        summary:
+          '给定长度为九的数组 cost 和整数 target，其中 cost 第 i 项表示数字 i 加一的花费。需要选择若干数字，使它们的成本之和恰好等于 target，拼接这些数字组成一个整数，求能得到的最大整数。如果无法恰好凑出目标成本，返回字符串零。',
+        bullets: [
+          '数字一到九各有成本。',
+          '每个数字可以使用多次。',
+          '总成本恰好等于 target。',
+          '组成整数不含数字零。',
+          '求数值最大的整数。',
+          '数值最大等价于位数最多。',
+          '位数相同则字典序最大。',
+          '无法凑出返回零字符串。',
+          '返回结果用字符串表示。',
+          '输入成本为正整数。',
+        ],
+      },
+      {
+        id: 'form-largest-integer-with-digits-that-add-up-to-target-model',
+        title: '完全背包求最大位数再贪心还原',
+        summary:
+          '定义 dp[sum] 表示成本恰好为 sum 时最多能选多少个数字。因为每个数字可以重复使用，对每个总成本从小到大枚举九个数字做完全背包转移。如果 dp[target] 无解返回零；否则从最高位开始，每次优先尝试数字九到一，选第一个能使剩余成本继续凑出最大位数的数字。',
+        bullets: [
+          '状态是成本总和。',
+          'dp 存该成本下最大位数。',
+          '空成本对应位数零。',
+          '无法凑出的状态记负一。',
+          '遍历成本从小到大。',
+          '枚举九个数字。',
+          '成本可转移则更新最大位数。',
+          '目标无解返回零字符串。',
+          '还原时从九往一尝试。',
+          '选择后剩余成本也要最优。',
+        ],
+        callout:
+          '为什么位数最多就代表整数最大？正整数不含前导零，位数越多数值一定越大；位数相同时从高位开始比较字典序，所以还原阶段优先选最大的可行数字。',
+      },
+      {
+        id: 'form-largest-integer-with-digits-that-add-up-to-target-solution',
+        title: '解法：DP 求长度后贪心还原',
+        summary:
+          '初始化 dp 数组长度为 target 加一，dp[0] 等于零，其余负一。按成本从小到大枚举数字更新最大位数。若无解返回零；否则循环剩余成本，从数字九向下找到满足 dp 转移的数字追加到结果。',
+        bullets: [
+          '创建 dp 数组填负一。',
+          '零成本位数设为零。',
+          '外层遍历总成本。',
+          '内层遍历数字一到九。',
+          '检查当前成本是否够。',
+          '前驱状态可达才转移。',
+          '更新最大位数。',
+          '目标位数为负一返回零。',
+          '剩余成本大于零时循环。',
+          '从九到一找合法数字。',
+          '追加数字并扣减成本。',
+          '返回构造结果。',
+        ],
+        code: `function largestNumber(cost: number[], target: number): string {
+  const dp = new Array<number>(target + 1).fill(-1)
+  dp[0] = 0
+
+  for (let sum = 1; sum <= target; sum++) {
+    for (let digit = 1; digit <= 9; digit++) {
+      const c = cost[digit - 1]
+      if (sum >= c && dp[sum - c] !== -1) {
+        dp[sum] = Math.max(dp[sum], dp[sum - c] + 1)
+      }
+    }
+  }
+
+  if (dp[target] === -1) return '0'
+
+  let remaining = target
+  let result = ''
+
+  while (remaining > 0) {
+    for (let digit = 9; digit >= 1; digit--) {
+      const c = cost[digit - 1]
+      if (remaining >= c && dp[remaining - c] === dp[remaining] - 1) {
+        result += String(digit)
+        remaining -= c
+        break
+      }
+    }
+  }
+
+  return result
+}`,
+        callout:
+          '还原时的判断条件是剩余成本减去当前数字成本后的位数恰好比当前目标位数少一；否则即使当前数字能放进去，也无法保证剩余部分仍然是最优位数。',
+      },
+      {
+        id: 'form-largest-integer-with-digits-that-add-up-to-target-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在还原顺序、位数定义和可达性验证上。',
+        bullets: [
+          '易错点 1：还原时从数字一开始选导致结果偏小。',
+          '易错点 2：把 dp 定义成最大数值而不是最大位数。',
+          '易错点 3：无法凑出时返回空串而不是零。',
+          '易错点 4：还原时没有验证剩余状态可达。',
+          '易错点 5：数字与成本下标差一对应错误。',
+          '易错点 6：忘记数字可以重复使用。',
+          '易错点 7：外层成本遍历方向写反影响完全背包。',
+          '易错点 8：位数判断用错减一条件导致位数不匹配。',
+          '延伸方向：完全背包、字典序构造与贪心还原。',
+        ],
+      },
+    ],
+  },
 ];
