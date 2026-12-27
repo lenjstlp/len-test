@@ -146073,4 +146073,97 @@ ORDER BY a.id;`,
       },
     ],
   },
+  {
+    id: 'check-if-a-word-occurs-as-a-prefix-of-any-word-in-a-sentence',
+    label: '1455. LeetCode 1455. 检查单词是否为句中其他单词的前缀',
+    difficulty: '简单',
+    description:
+      '在句子中按顺序找第一个以给定单词为前缀的单词，返回其从一开始的序号。拆分后逐个 startsWith 即可。',
+    outcome: '你能用拆分和前缀判断直接定位第一个匹配单词。',
+    sections: [
+      {
+        id: 'check-if-a-word-occurs-as-a-prefix-of-any-word-in-a-sentence-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个句子字符串和一个搜索单词。句子由若干个单词组成，单词之间用单个空格分隔。需要按从左到右的顺序找到第一个以搜索单词为前缀的单词，返回这个单词在句子中的序号，序号从一开始；如果没有这样的单词，返回负一。',
+        bullets: [
+          '句子由多个单词组成。',
+          '单词之间用空格分隔。',
+          '搜索词需要是某个单词的前缀。',
+          '前缀必须从单词开头开始。',
+          '按顺序返回第一个匹配。',
+          '序号从一开始计数。',
+          '没有匹配返回负一。',
+          '搜索词可能比单词长。',
+          '大小写敏感。',
+          '返回整数序号。',
+        ],
+      },
+      {
+        id: 'check-if-a-word-occurs-as-a-prefix-of-any-word-in-a-sentence-model',
+        title: '拆分后逐个检查前缀',
+        summary:
+          '先把句子按空格拆分成单词数组。然后从头遍历每个单词，用 startsWith 判断搜索词是否为它的前缀；第一个满足条件的单词下标加一就是答案，遍历结束都没找到则返回负一。',
+        bullets: [
+          '按空格拆分句子。',
+          '维护当前单词序号。',
+          '遍历每个单词。',
+          '使用前缀判断。',
+          '前缀从单词开头比较。',
+          '第一个匹配立即返回。',
+          '序号为下标加一。',
+          '没有匹配返回负一。',
+          '不继续检查后续单词。',
+          '只需一次线性扫描。',
+        ],
+        callout:
+          '为什么用 startsWith 而不是 includes？题目要求搜索词是单词的前缀，必须从单词首字母出现；includes 会匹配出现在中间的片段，语义不符。',
+      },
+      {
+        id: 'check-if-a-word-occurs-as-a-prefix-of-any-word-in-a-sentence-solution',
+        title: '解法：拆分加前缀检查',
+        summary:
+          '将句子按空格切分为单词数组，遍历下标并检查每个单词是否以搜索词开头，匹配就返回下标加一，否则循环结束后返回负一。',
+        bullets: [
+          '拆分句子得到单词数组。',
+          '遍历单词数组。',
+          '获取当前单词。',
+          '判断是否以搜索词开头。',
+          '匹配则返回下标加一。',
+          '不匹配继续下一个。',
+          '遍历结束返回负一。',
+          '返回值为从一开始序号。',
+        ],
+        code: `function isPrefixOfWord(sentence: string, searchWord: string): number {
+  const words = sentence.split(' ')
+
+  for (let i = 0; i < words.length; i++) {
+    if (words[i].startsWith(searchWord)) {
+      return i + 1
+    }
+  }
+
+  return -1
+}`,
+        callout:
+          '返回值是单词从自然数一开始的序号，而数组下标从零开始，所以命中时一定要加一；完全没匹配时返回的是负一而不是零。',
+      },
+      {
+        id: 'check-if-a-word-occurs-as-a-prefix-of-any-word-in-a-sentence-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在前缀判断、序号基准和匹配顺序上。',
+        bullets: [
+          '易错点 1：用 includes 代替 startsWith。',
+          '易错点 2：返回下标而不是从一开始的序号。',
+          '易错点 3：遍历到最后一个匹配而不是第一个。',
+          '易错点 4：没有匹配时返回零。',
+          '易错点 5：按字符拆分而不是按空格拆分。',
+          '易错点 6：搜索词比单词长时仍然判断出错。',
+          '易错点 7：忽略大小写导致匹配错误。',
+          '易错点 8：找到匹配后继续遍历覆盖答案。',
+          '延伸方向：字符串拆分、前缀匹配与顺序查找。',
+        ],
+      },
+    ],
+  },
 ];
