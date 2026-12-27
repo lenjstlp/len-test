@@ -146166,4 +146166,105 @@ ORDER BY a.id;`,
       },
     ],
   },
+  {
+    id: 'maximum-number-of-vowels-in-a-substring-of-given-length',
+    label: '1456. LeetCode 1456. 定长子串中元音的最大数目',
+    difficulty: '中等',
+    description:
+      '求长度为 k 的子串中最多元音的个数。用固定长度滑动窗口维护元音计数即可。',
+    outcome: '你能用定长滑动窗口在常数时间更新区间统计量。',
+    sections: [
+      {
+        id: 'maximum-number-of-vowels-in-a-substring-of-given-length-summary',
+        title: '题目在问什么',
+        summary:
+          '给定字符串 s 和整数 k，s 只包含小写字母。元音字母是 a、e、i、o、u。要求找出所有长度恰好为 k 的子串中，包含元音字母数量的最大值。',
+        bullets: [
+          '字符串由小写字母组成。',
+          '子串长度固定为 k。',
+          '元音有五种字母。',
+          '统计子串内元音个数。',
+          '求所有长度 k 子串最大值。',
+          'k 不超过字符串长度。',
+          '非元音字母计为零。',
+          '窗口滑动时保持长度不变。',
+          '返回最大元音数量。',
+          '输入字母均为小写。',
+        ],
+      },
+      {
+        id: 'maximum-number-of-vowels-in-a-substring-of-given-length-model',
+        title: '固定长度滑动窗口',
+        summary:
+          '先统计前 k 个字符中的元音数量作为初始窗口。然后让窗口每次向右移动一位：新进入一个字符，左边离开一个字符；如果进入的是元音计数加一，如果离开的是元音计数减一，每次更新最大值。',
+        bullets: [
+          '初始化前 k 个字符窗口。',
+          '统计窗口内元音数量。',
+          '记录当前最大数量。',
+          '窗口右移一位。',
+          '新字符是元音则加一。',
+          '离开字符是元音则减一。',
+          '保持计数与窗口一致。',
+          '更新最大数量。',
+          '返回最大值。',
+        ],
+        callout:
+          '为什么窗口更新顺序不影响结果？计数只是整数，先加进入字符再减离开字符与反过来效果相同，只要两个操作都执行且窗口长度始终为 k 即可。',
+      },
+      {
+        id: 'maximum-number-of-vowels-in-a-substring-of-given-length-solution',
+        title: '解法：定长窗口滑动',
+        summary:
+          '定义元音判断函数，先计算前 k 个字符的元音数并设为当前最大值，再从下标 k 开始遍历，每步更新进入和离开字符对计数的影响并刷新最大值。',
+        bullets: [
+          '创建元音判断逻辑。',
+          '计数初始化零。',
+          '遍历前 k 个字符。',
+          '统计初始元音数。',
+          '最大值设为初始计数。',
+          '从下标 k 开始遍历。',
+          '加入新字符元音贡献。',
+          '减去离开字符元音贡献。',
+          '更新最大值。',
+          '返回最大值。',
+        ],
+        code: `function maxVowels(s: string, k: number): number {
+  const isVowel = (ch: string): boolean => 'aeiou'.includes(ch)
+  let count = 0
+
+  for (let i = 0; i < k; i++) {
+    if (isVowel(s[i])) count++
+  }
+
+  let max = count
+
+  for (let i = k; i < s.length; i++) {
+    if (isVowel(s[i])) count++
+    if (isVowel(s[i - k])) count--
+    max = Math.max(max, count)
+  }
+
+  return max
+}`,
+        callout:
+          '初始化窗口长度必须恰好为 k，右移时离开位置是当前下标减 k；如果离开位置写错会导致重复统计或漏算。',
+      },
+      {
+        id: 'maximum-number-of-vowels-in-a-substring-of-given-length-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在窗口更新、元音集合和最大值维护上。',
+        bullets: [
+          '易错点 1：忘记减去离开窗口的字符贡献。',
+          '易错点 2：窗口长度不是 k。',
+          '易错点 3：离开下标写成当前下标减一。',
+          '易错点 4：元音集合漏掉某个字母。',
+          '易错点 5：只在最后取计数没有记录最大值。',
+          '易错点 6：把子串当成非连续子序列。',
+          '易错点 7：遍历从 k 减一开始重复计算。',
+          '易错点 8：大小写元音没有区分导致判断错误。',
+          '延伸方向：滑动窗口、定长区间统计与字符集合。',
+        ],
+      },
+    ],
+  },
 ];
