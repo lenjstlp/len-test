@@ -146267,4 +146267,117 @@ ORDER BY a.id;`,
       },
     ],
   },
+  {
+    id: 'pseudo-palindromic-paths-in-a-binary-tree',
+    label: '1457. LeetCode 1457. 二叉树中的伪回文路径',
+    difficulty: '中等',
+    description:
+      '统计根到叶子路径中至多有一个数字出现奇数次的数量。DFS 用位掩码记录奇偶状态即可。',
+    outcome: '你能用路径掩码的异或翻转判断伪回文可行性。',
+    sections: [
+      {
+        id: 'pseudo-palindromic-paths-in-a-binary-tree-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一棵二叉树，节点值是一到九的整数。一条从根节点到叶子节点的路径是伪回文路径，当且仅当路径上节点值的某种排列可以形成回文序列，也就是最多只有一个数字出现奇数次。求树中伪回文路径的数量。',
+        bullets: [
+          '二叉树每个节点有一个数字。',
+          '路径必须从根走到叶子。',
+          '路径包含根和叶子节点。',
+          '要统计满足条件的叶子路径数。',
+          '回文条件是最多一个奇数次数字。',
+          '路径数字可以任意排列。',
+          '节点值范围是一到九。',
+          '叶子指没有孩子的节点。',
+          '返回路径数量。',
+          '不需要输出路径本身。',
+        ],
+      },
+      {
+        id: 'pseudo-palindromic-paths-in-a-binary-tree-model',
+        title: '路径奇偶掩码加叶子判断',
+        summary:
+          '用一个九位二进制掩码记录路径上每个数字出现次数的奇偶性。进入一个节点时，对当前节点值的对应位做异或翻转，表示该数字奇偶性取反。到达叶子时统计掩码中一的个数，如果不超过一，这条路径就是伪回文路径。',
+        bullets: [
+          '掩码记录每个数字奇偶。',
+          '当前节点对应位翻转。',
+          '掩码异或实现状态切换。',
+          '递归向下传递新掩码。',
+          '到达叶子节点停止。',
+          '统计掩码中一的个数。',
+          '个数不超过一计数加一。',
+          '否则该路径不合法。',
+          '返回累计路径数。',
+          '节点值从一到九映射到位。',
+        ],
+        callout:
+          '为什么掩码中一的个数不超过一就等价于可排列成回文？回文中至多有一个字符出现奇数次，它可以放在中心，其余出现奇数次的数字无法两两配对，所以统计奇数次值的种类数即可。',
+      },
+      {
+        id: 'pseudo-palindromic-paths-in-a-binary-tree-solution',
+        title: '解法：DFS 维护奇偶掩码',
+        summary:
+          '写一个递归函数接收节点和当前掩码。空节点直接返回；把当前节点值的位异或进掩码；如果是叶子节点就计算掩码二进制中一的个数，小于等于一时计数加一；否则继续递归左右孩子。',
+        bullets: [
+          '初始化路径计数为零。',
+          '定义位计数函数。',
+          '定义递归函数接节点和掩码。',
+          '节点为空直接返回。',
+          '翻转当前数字对应位。',
+          '判断是否叶子节点。',
+          '叶子时统计掩码位数。',
+          '位数不超过一则计数。',
+          '非叶子递归左右孩子。',
+          '返回最终计数。',
+        ],
+        code: `function pseudoPalindromicPaths(root: TreeNode | null): number {
+  let count = 0
+
+  const popcount = (x: number): number => {
+    let bits = 0
+    while (x > 0) {
+      bits += x & 1
+      x >>= 1
+    }
+    return bits
+  }
+
+  const dfs = (node: TreeNode | null, mask: number): void => {
+    if (node === null) return
+
+    const nextMask = mask ^ (1 << node.val)
+
+    if (node.left === null && node.right === null) {
+      if (popcount(nextMask) <= 1) count++
+      return
+    }
+
+    dfs(node.left, nextMask)
+    dfs(node.right, nextMask)
+  }
+
+  dfs(root, 0)
+  return count
+}`,
+        callout:
+          '每个数字对应一个独立位，节点值从一开始映射时要使用一左移节点值；异或同一位置两次会恢复原状态，正好表示出现偶数次。',
+      },
+      {
+        id: 'pseudo-palindromic-paths-in-a-binary-tree-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在叶子判断、掩码状态和位统计上。',
+        bullets: [
+          '易错点 1：到达非叶子节点就提前计数。',
+          '易错点 2：用加法累计数字次数而不是翻转奇偶。',
+          '易错点 3：掩码中位数统计条件写成等于零。',
+          '易错点 4：节点值映射位时下标偏移错误或越界。',
+          '易错点 5：递归没有传递更新后的掩码。',
+          '易错点 6：只检查左子树遗漏右子树。',
+          '易错点 7：把伪回文误解为整条路径必须完全相同。',
+          '易错点 8：根节点为空时返回一。',
+          '延伸方向：位运算、树路径遍历与回文奇偶性。',
+        ],
+      },
+    ],
+  },
 ];
