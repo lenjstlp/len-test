@@ -146380,4 +146380,112 @@ ORDER BY a.id;`,
       },
     ],
   },
+  {
+    id: 'max-dot-product-of-two-subsequences',
+    label: '1458. LeetCode 1458. 两个子序列的最大点积',
+    difficulty: '困难',
+    description:
+      '从两个数组各选非空子序列并计算最大点积。二维动态规划记录前缀最大点积即可。',
+    outcome: '你能用二维 DP 处理带跳过选择的子序列点积。',
+    sections: [
+      {
+        id: 'max-dot-product-of-two-subsequences-summary',
+        title: '题目在问什么',
+        summary:
+          '给定两个整数数组 nums1 和 nums2。需要从两个数组中分别选择长度相同且非空的子序列，按顺序一一对应求乘积之和，也就是点积。求所有选择方案中能得到的最大点积。',
+        bullets: [
+          '两个输入都是整数数组。',
+          '子序列保持原数组相对顺序。',
+          '两个子序列长度必须相同。',
+          '子序列不能为空。',
+          '对应位置元素相乘再求和。',
+          '元素可能为负数。',
+          '求最大点积。',
+          '可以跳过任意元素。',
+          '数组长度至少为一。',
+          '返回整数结果。',
+        ],
+      },
+      {
+        id: 'max-dot-product-of-two-subsequences-model',
+        title: '二维 DP 记录前缀最优',
+        summary:
+          '定义 dp[i][j] 表示使用 nums1 前 i 个元素和 nums2 前 j 个元素能得到的最大非空子序列点积。对于当前两个元素，可以选择只用它们单独开始，也可以接在前一对元素的最优结果后面，还可以跳过 nums1 当前元素或跳过 nums2 当前元素延续之前更优的方案。',
+        bullets: [
+          '状态是两数组前缀下标。',
+          '当前元素乘积累积。',
+          '可以单独用当前一对作为起点。',
+          '可以接左上前缀最优。',
+          '可以跳过 nums1 当前元素。',
+          '可以跳过 nums2 当前元素。',
+          '四种情况取最大值。',
+          '负数时单独开始可能更好。',
+          '最终答案是右下角状态。',
+          '所有状态保持非空含义。',
+        ],
+        callout:
+          '为什么转移中要保留单独用当前元素作为起点的选项？如果之前的前缀最优是负数，接上当前乘积反而变小，而对于负负得正的大乘积，单独开始可能才最优。',
+      },
+      {
+        id: 'max-dot-product-of-two-subsequences-solution',
+        title: '解法：二维 DP 四路转移',
+        summary:
+          '创建与两数组等大的二维 dp 数组。双重循环遍历每个位置，计算当前乘积，把当前乘积、上方状态、左方状态和左上状态加当前乘积四种候选取最大值写入当前状态，最后返回右下角结果。',
+        bullets: [
+          '创建二维 dp 数组。',
+          '遍历 nums1 每个位置。',
+          '遍历 nums2 每个位置。',
+          '计算当前两元素乘积。',
+          '候选一为单独取乘积。',
+          '候选二为上方状态。',
+          '候选三为左方状态。',
+          '候选四为左上状态加乘积。',
+          '四种候选取最大值。',
+          '返回右下角状态。',
+        ],
+        code: `function maxDotProduct(nums1: number[], nums2: number[]): number {
+  const n = nums1.length
+  const m = nums2.length
+  const dp: number[][] = Array.from({ length: n }, () =>
+    new Array<number>(m).fill(-Infinity),
+  )
+
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < m; j++) {
+      const product = nums1[i] * nums2[j]
+      let best = product
+
+      if (i > 0) best = Math.max(best, dp[i - 1][j])
+      if (j > 0) best = Math.max(best, dp[i][j - 1])
+      if (i > 0 && j > 0) {
+        best = Math.max(best, dp[i - 1][j - 1] + product)
+      }
+
+      dp[i][j] = best
+    }
+  }
+
+  return dp[n - 1][m - 1]
+}`,
+        callout:
+          '数组元素可能为负，不能把 dp 初始化为零；零会错误地代表空子序列，导致负点积结果被吞掉。',
+      },
+      {
+        id: 'max-dot-product-of-two-subsequences-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在非空约束、跳过转移和负数处理上。',
+        bullets: [
+          '易错点 1：允许空子序列导致结果为负时返回零。',
+          '易错点 2：dp 初始化为零覆盖负答案。',
+          '易错点 3：忘记跳过当前元素的两种转移。',
+          '易错点 4：从左上角状态转移时没有加当前乘积。',
+          '易错点 5：顺序对应错误打乱子序列顺序。',
+          '易错点 6：子序列长度不同仍配对计算。',
+          '易错点 7：只取两个数组末尾元素计算。',
+          '易错点 8：数组元素为负时直接放弃当前位置。',
+          '延伸方向：二维动态规划、子序列匹配与乘积最值。',
+        ],
+      },
+    ],
+  },
 ];
