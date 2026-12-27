@@ -145961,4 +145961,116 @@ FROM Sales;`,
       },
     ],
   },
+  {
+    id: 'active-users',
+    label: '1454. LeetCode 1454. 活跃用户',
+    difficulty: '中等',
+    description:
+      '找出连续登录至少五天的用户编号和姓名。去重登录日期后按日期减去序号分组即可。',
+    outcome: '你能用日期减序号的分组技巧识别连续日期。',
+    sections: [
+      {
+        id: 'active-users-summary',
+        title: '题目在问什么',
+        summary:
+          '给定 Accounts 表和 Logins 表。Accounts 保存用户编号和姓名，Logins 记录用户的登录编号与登录日期。如果某个用户存在连续至少五天登录的记录，就称他为活跃用户。要求输出活跃用户的编号和姓名，按编号升序排列。',
+        bullets: [
+          'Accounts 表有用户编号姓名。',
+          'Logins 表有登录记录。',
+          '同一用户同一天可能多条。',
+          '连续日期按自然日计算。',
+          '至少连续五天登录。',
+          '中间断一天不算连续。',
+          '输出用户编号和姓名。',
+          '按用户编号升序排列。',
+          '没有活跃用户返回空结果。',
+          '需要先对登录日期去重。',
+        ],
+      },
+      {
+        id: 'active-users-model',
+        title: '日期减序号形成连续分组',
+        summary:
+          '先把同一用户同一天的重复登录去掉，再按用户分组并按登录日期排序生成序号。用登录日期减去这个序号，连续登录的日期会得到相同的差值，因此按用户和这个差值分组后，组内数量达到五就是至少连续五天登录。',
+        bullets: [
+          '先去重用户登录日期。',
+          '按用户和日期排序编号。',
+          '用日期减去序号得到分组键。',
+          '连续日期得到同一分组键。',
+          '断开的日期分组键不同。',
+          '按用户和分组键分组。',
+          '统计每组登录天数。',
+          '天数至少五即为活跃。',
+          '关联账号表取姓名。',
+          '按用户编号排序输出。',
+        ],
+        callout:
+          '为什么日期减序号能识别连续？如果每天日期恰好加一，序号也恰好加一，两者之差保持不变；一旦中间断了一天，日期增量大于序号增量，差值就会改变。',
+      },
+      {
+        id: 'active-users-solution',
+        title: '解法：去重窗口函数加分组',
+        summary:
+          '用两层 CTE：第一层对登录记录去重，第二层用窗口函数计算每个用户按日期排序的序号并计算日期减序号的差值。最后筛选分组计数至少五的用户并连接账号表返回编号和姓名。',
+        bullets: [
+          '第一个 CTE 去重日期。',
+          '第二个 CTE 计算排名。',
+          '日期减去排名得到分组键。',
+          '外层按用户和分组键分组。',
+          '筛选组内数量至少五。',
+          '关联 Accounts 获取姓名。',
+          '用 EXISTS 避免重复用户行。',
+          '按用户编号升序排序。',
+          '返回编号和姓名。',
+        ],
+        code: `WITH DistinctLogins AS (
+  SELECT DISTINCT id, login_date
+  FROM Logins
+),
+Numbered AS (
+  SELECT
+    id,
+    login_date,
+    DENSE_RANK() OVER (PARTITION BY id ORDER BY login_date) AS rn
+  FROM DistinctLogins
+),
+Grouped AS (
+  SELECT
+    id,
+    DATE_SUB(login_date, INTERVAL rn DAY) AS grp
+  FROM Numbered
+)
+SELECT
+  a.id,
+  a.name
+FROM Accounts a
+WHERE EXISTS (
+  SELECT 1
+  FROM Grouped g
+  WHERE g.id = a.id
+  GROUP BY g.grp
+  HAVING COUNT(*) >= 5
+)
+ORDER BY a.id;`,
+        callout:
+          '必须先对用户和登录日期去重，否则同一天多条记录会让计数器虚增，把不足五天的连续登录误判为活跃。',
+      },
+      {
+        id: 'active-users-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在去重、分区和连续分组键上。',
+        bullets: [
+          '易错点 1：没有对登录日期去重导致天数虚增。',
+          '易错点 2：用日期减行号但行号包含不同用户导致混乱。',
+          '易错点 3：按日期字符串相减而不是日期运算。',
+          '易错点 4：分组计数阈值写成大于五而不是大于等于五。',
+          '易错点 5：窗口函数没有按用户分区。',
+          '易错点 6：没有关联账号表输出姓名。',
+          '易错点 7：同一用户输出多行。',
+          '易错点 8：结果没有按用户编号排序。',
+          '延伸方向：窗口函数、日期分组与连续区间识别。',
+        ],
+      },
+    ],
+  },
 ];
