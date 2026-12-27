@@ -145838,4 +145838,127 @@ FROM Sales;`,
       },
     ],
   },
+  {
+    id: 'maximum-number-of-darts-inside-of-a-circular-dartboard',
+    label: '1453. LeetCode 1453. 圆形靶内的最大飞镖数量',
+    difficulty: '困难',
+    description:
+      '给定飞镖落点和圆半径，求一个半径固定的圆最多能覆盖多少个点。枚举两点确定圆心并统计即可。',
+    outcome: '你能用两点定圆把几何覆盖问题转化为枚举与计数。',
+    sections: [
+      {
+        id: 'maximum-number-of-darts-inside-of-a-circular-dartboard-summary',
+        title: '题目在问什么',
+        summary:
+          '给定二维平面上若干飞镖落点坐标和一个整数半径 r。可以放置一个半径为 r 的圆形靶子，求靶子内部或边界上最多能包含多少个飞镖落点。',
+        bullets: [
+          '输入是若干平面点。',
+          '每个点有横纵坐标。',
+          '靶子半径固定为 r。',
+          '靶子位置可以任意放置。',
+          '边界上的点也算命中。',
+          '求最多覆盖点数。',
+          '点坐标可能为负。',
+          '点数量不超过一百。',
+          '返回最大数量。',
+          '半径为正数。',
+        ],
+      },
+      {
+        id: 'maximum-number-of-darts-inside-of-a-circular-dartboard-model',
+        title: '枚举两点确定候选圆心',
+        summary:
+          '最优圆可以平移直到至少有两个点在圆周上，除非只有一个点。因此枚举任意两点作为圆周上的点：如果两点距离不超过直径，就能算出经过这两点的两个圆心。对每个候选圆心统计距离不超过半径的点数并更新最大值。',
+        bullets: [
+          '结论是圆可放到两点在边界。',
+          '枚举所有点对。',
+          '两点距离超过直径则跳过。',
+          '计算两点中点。',
+          '计算圆心到中点的垂直偏移。',
+          '得到两个候选圆心。',
+          '遍历所有点统计距离。',
+          '距离不超过半径则计数。',
+          '更新最大覆盖数。',
+          '单点情况答案至少为一。',
+        ],
+        callout:
+          '为什么最优圆可以让两个点在边界上？对于覆盖点集的最优圆，若边界上少于两个点，可以平移圆直到某个点到达边界而覆盖数不变；继续平移还能让第二个点到达边界。',
+      },
+      {
+        id: 'maximum-number-of-darts-inside-of-a-circular-dartboard-solution',
+        title: '解法：枚举点对并统计圆心覆盖',
+        summary:
+          '先检查点数，答案初始为一。双重循环枚举点对，距离不超过两倍半径时求中点、垂直单位向量和圆心偏移量，分别构造两个圆心并统计每个圆心覆盖的点数，返回最大值。',
+        bullets: [
+          '答案初始为一。',
+          '枚举第一个点。',
+          '枚举第二个点。',
+          '计算两点横纵差。',
+          '求距离平方并与四倍半径平方比较。',
+          '计算中点坐标。',
+          '计算圆心偏移高度。',
+          '计算垂直方向单位向量。',
+          '枚举正负两个方向圆心。',
+          '统计圆内点并更新答案。',
+        ],
+        code: `function numPoints(points: number[][], r: number): number {
+  const n = points.length
+  let answer = n > 0 ? 1 : 0
+
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const dx = points[j][0] - points[i][0]
+      const dy = points[j][1] - points[i][1]
+      const distSq = dx * dx + dy * dy
+
+      if (distSq > 4 * r * r) continue
+
+      const dist = Math.sqrt(distSq)
+      if (dist === 0) continue
+
+      const mx = (points[i][0] + points[j][0]) / 2
+      const my = (points[i][1] + points[j][1]) / 2
+      const h = Math.sqrt(Math.max(0, r * r - (dist / 2) * (dist / 2)))
+      const ux = -dy / dist
+      const uy = dx / dist
+
+      for (const sign of [1, -1]) {
+        const cx = mx + sign * h * ux
+        const cy = my + sign * h * uy
+        let count = 0
+
+        for (const [x, y] of points) {
+          const ddx = x - cx
+          const ddy = y - cy
+          if (ddx * ddx + ddy * ddy <= r * r + 1e-5) count++
+        }
+
+        answer = Math.max(answer, count)
+      }
+    }
+  }
+
+  return answer
+}`,
+        callout:
+          '用距离平方与半径平方比较可以避免开方误差；圆心半途计算需要处理浮点误差，比较时给半径平方加一个极小量。',
+      },
+      {
+        id: 'maximum-number-of-darts-inside-of-a-circular-dartboard-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在圆心构造、点对范围和浮点比较上。',
+        bullets: [
+          '易错点 1：只考虑圆心在某个输入点上。',
+          '易错点 2：两点距离超过两倍半径仍然求圆心。',
+          '易错点 3：求圆心时忘记垂直方向单位向量归一化。',
+          '易错点 4：只算一个圆心漏掉另一个。',
+          '易错点 5：边界点不算在圆内。',
+          '易错点 6：只有一个点时答案返回零。',
+          '易错点 7：浮点比较完全没有容差导致边界点漏计。',
+          '易错点 8：把垂直偏移写成半径本身而不是勾股高度。',
+          '延伸方向：计算几何、定圆问题与浮点容差处理。',
+        ],
+      },
+    ],
+  },
 ];
