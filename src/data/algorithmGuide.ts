@@ -146668,4 +146668,113 @@ ORDER BY area DESC, p1 ASC, p2 ASC;`,
       },
     ],
   },
+  {
+    id: 'check-if-a-string-contains-all-binary-codes-of-size-k',
+    label:
+      '1461. LeetCode 1461. 检查一个字符串是否包含所有长度为 K 的二进制子串',
+    difficulty: '中等',
+    description:
+      '判断二进制字符串是否包含所有长度为 k 的二进制子串。用滑动窗口滚动编码并记录已出现的编码即可。',
+    outcome: '你能用位掩码滚动更新定长二进制编码并去重统计。',
+    sections: [
+      {
+        id: 'check-if-a-string-contains-all-binary-codes-of-size-k-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个二进制字符串 s 和整数 k。如果所有长度为 k 的二进制编码都至少作为 s 的一个连续子串出现过，返回真，否则返回假。',
+        bullets: [
+          '二进制字符串只含零和一。',
+          '编码长度固定为 k。',
+          '所有可能编码共有二的 k 次方个。',
+          '子串必须连续。',
+          '判断是否全部出现过。',
+          '出现多次只算一次。',
+          '返回布尔值。',
+          '不要求编码按顺序出现。',
+          'k 最大二十。',
+          '字符串长度可能很大。',
+        ],
+      },
+      {
+        id: 'check-if-a-string-contains-all-binary-codes-of-size-k-model',
+        title: '滑动窗口加编码去重计数',
+        summary:
+          '长度为 k 的二进制串总共只有二的 k 次方种。用大小为该数量的布尔数组记录每种编码是否出现，滑动窗口维护窗口内 k 位二进制对应的数值；每滑动一次更新编码值，新编码第一次出现时计数加一，计数等于总数时返回真。',
+        bullets: [
+          '总编码数等于二的 k 次方。',
+          '布尔数组按编码值记录。',
+          '滑动窗口长度为 k。',
+          '新字符左移进入窗口。',
+          '用掩码保留低 k 位。',
+          '窗口长度足够才计数。',
+          '新编码首次出现计数加一。',
+          '计数达到总数返回真。',
+          '遍历结束仍未达到返回假。',
+          '可先用长度剪枝提前返回。',
+        ],
+        callout:
+          '为什么可以用一个数字表示长度为 k 的二进制子串？二进制串的最高位权重最高，每次左移一位再加上新字符，相当于删掉旧最高位并在最低位加入新字符，用一个掩码保留低 k 位即可在常数时间内得到新编码。',
+      },
+      {
+        id: 'check-if-a-string-contains-all-binary-codes-of-size-k-solution',
+        title: '解法：滚动编码加布尔数组',
+        summary:
+          '先判断二进制子串的总数量是否足够覆盖所有编码，不够直接返回假。然后创建布尔数组、滑动编码变量和已见计数，遍历字符串边更新编码边统计，达到二的 k 次方就返回真。',
+        bullets: [
+          '计算总编码数。',
+          '计算子串数量是否足够。',
+          '不够直接返回假。',
+          '创建布尔数组标记编码。',
+          '初始化编码值为零。',
+          '初始化已见计数为零。',
+          '遍历字符串每个字符。',
+          '左移并加入当前位。',
+          '用掩码保留低 k 位。',
+          '窗口满 k 位后统计新编码。',
+          '新编码标记并计数。',
+          '返回是否覆盖全部编码。',
+        ],
+        code: `function hasAllCodes(s: string, k: number): boolean {
+  const needed = 1 << k
+  if (s.length - k + 1 < needed) return false
+
+  const seen = new Array<boolean>(needed).fill(false)
+  let value = 0
+  let count = 0
+
+  for (let i = 0; i < s.length; i++) {
+    value = ((value << 1) & (needed - 1)) | (s.charCodeAt(i) - 48)
+
+    if (i >= k - 1) {
+      if (!seen[value]) {
+        seen[value] = true
+        count++
+        if (count === needed) return true
+      }
+    }
+  }
+
+  return false
+}`,
+        callout:
+          '掩码用总编码数减一，也就是低 k 位全为一；这样左移后多余的高位会被自动清除，不需要额外判断字符串切片。',
+      },
+      {
+        id: 'check-if-a-string-contains-all-binary-codes-of-size-k-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在窗口长度、掩码和去重计数上。',
+        bullets: [
+          '易错点 1：窗口还没达到 k 位就开始统计编码。',
+          '易错点 2：掩码写错没有清除超出 k 位的高位。',
+          '易错点 3：重复出现的编码也计入已见数量。',
+          '易错点 4：总编码数计算成 k 的平方而不是二的 k 次方。',
+          '易错点 5：忘记检查字符串长度是否可能覆盖所有编码。',
+          '易错点 6：字符转数值时写成字符本身的编码值。',
+          '易错点 7：只检查长度为 k 的子串数量而不去重。',
+          '易错点 8：遍历末尾越界或漏掉最后一个窗口。',
+          '延伸方向：滚动哈希、位掩码滑动窗口与去重计数。',
+        ],
+      },
+    ],
+  },
 ];
