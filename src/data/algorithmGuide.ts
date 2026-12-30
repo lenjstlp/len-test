@@ -147869,4 +147869,114 @@ JOIN (
       },
     ],
   },
+  {
+    id: 'design-browser-history',
+    label: '1472. LeetCode 1472. 设计浏览器历史记录',
+    difficulty: '中等',
+    description:
+      '实现浏览器历史记录类，支持访问新页面、后退和前进。用数组加当前指针即可。',
+    outcome: '你能用数组和游标指针模拟浏览器前进后退历史栈。',
+    sections: [
+      {
+        id: 'design-browser-history-summary',
+        title: '题目在问什么',
+        summary:
+          '需要实现 BrowserHistory 类。初始化时给定主页地址。visit 方法访问新地址并清空当前页面前进方向的历史；back 方法后退指定步数，步数超过可用历史时停在最早页面并返回该页面；forward 方法前进指定步数，超过时停在最新页面并返回该页面。',
+        bullets: [
+          '初始化有主页地址。',
+          '访问新页面追加到历史。',
+          '新访问会截断前进历史。',
+          '后退返回移动后的页面。',
+          '后退步数不超过可用范围。',
+          '超过时停在最早页面。',
+          '前进返回移动后的页面。',
+          '前进超过时停在最新页面。',
+          '页面可以在历史间来回移动。',
+          '所有操作返回类型符合要求。',
+        ],
+      },
+      {
+        id: 'design-browser-history-model',
+        title: '数组加当前页面指针',
+        summary:
+          '用动态数组按顺序保存历史页面，用当前指针记录当前页面位置。访问新页面时删除指针之后的所有前进记录，把新页面追加到末尾并更新指针；后退时指针向前移动但不小于零；前进时向后移动但不超过数组末尾。',
+        bullets: [
+          '数组保存访问过的页面。',
+          '指针记录当前页面下标。',
+          '构造时放入主页。',
+          '访问时截断当前位置之后。',
+          '追加新地址到数组末尾。',
+          '指针更新为末尾下标。',
+          '后退时指针减步数。',
+          '结果不小于零。',
+          '前进时指针加步数。',
+          '结果不超过末尾下标。',
+          '返回指针所在页面。',
+        ],
+        callout:
+          '为什么访问新页面要截断后面的历史？浏览器在后退后访问一个新页面，原来的前进历史就失效了，后续不能再前进到那些旧页面。',
+      },
+      {
+        id: 'design-browser-history-solution',
+        title: '解法：数组与游标钳制',
+        summary:
+          '在类中维护历史数组和当前下标。构造函数保存主页；visit 截断数组到当前位置并追加新地址；back 和 forward 分别用边界钳制更新下标并返回当前页面。',
+        bullets: [
+          '定义历史数组字段。',
+          '定义当前下标字段。',
+          '构造保存主页。',
+          '访问方法截断历史。',
+          '截断范围到当前指针加一。',
+          '追加新地址并移到末尾。',
+          '后退方法减步数并钳制零。',
+          '前进方法加步数并钳制末尾。',
+          '两个移动方法返回当前页面。',
+          '类方法保持状态一致。',
+        ],
+        code: `class BrowserHistory {
+  private history: string[]
+  private current: number
+
+  constructor(homepage: string) {
+    this.history = [homepage]
+    this.current = 0
+  }
+
+  visit(url: string): void {
+    this.history = this.history.slice(0, this.current + 1)
+    this.history.push(url)
+    this.current = this.history.length - 1
+  }
+
+  back(steps: number): string {
+    this.current = Math.max(0, this.current - steps)
+    return this.history[this.current]
+  }
+
+  forward(steps: number): string {
+    this.current = Math.min(this.history.length - 1, this.current + steps)
+    return this.history[this.current]
+  }
+}`,
+        callout:
+          '访问新页面时用 slice 截取到当前下标加一，再追加新地址，可以同时处理当前位置在中间和末尾两种情况。',
+      },
+      {
+        id: 'design-browser-history-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在历史截断、边界钳制和方向判断上。',
+        bullets: [
+          '易错点 1：访问新页面时没有清空前进历史。',
+          '易错点 2：后退步数超过历史时下标变成负数。',
+          '易错点 3：前进步数超过最新页时下标越界。',
+          '易错点 4：后退或前进方向写反。',
+          '易错点 5：指针指向当前页面但返回了相邻页面。',
+          '易错点 6：构造时忘记保存主页。',
+          '易错点 7：访问后没有把指针移到新页面。',
+          '易错点 8：复制了数组但修改的不是类状态。',
+          '延伸方向：数据结构设计、游标维护与历史栈模拟。',
+        ],
+      },
+    ],
+  },
 ];
