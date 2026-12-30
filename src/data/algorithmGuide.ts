@@ -146777,4 +146777,112 @@ ORDER BY area DESC, p1 ASC, p2 ASC;`,
       },
     ],
   },
+  {
+    id: 'course-schedule-iv',
+    label: '1462. LeetCode 1462. 课程表 IV',
+    difficulty: '中等',
+    description:
+      '给定课程先修关系和查询，判断每对课程是否存在先修路径。用传递闭包或搜索求可达性即可。',
+    outcome: '你能用 Floyd 式可达性传播回答多组先修关系询问。',
+    sections: [
+      {
+        id: 'course-schedule-iv-summary',
+        title: '题目在问什么',
+        summary:
+          '给定课程数量 numCourses、先修课程对数组 prerequisites 和查询数组 queries。每个先修对表示一门课是另一门课的直接先修。对每个查询，判断第一门课是否是第二门课的先修课，可以是直接或间接关系。',
+        bullets: [
+          '课程编号从零开始。',
+          '先修关系是有向边。',
+          '查询包含两个课程编号。',
+          '需要判断是否存在路径。',
+          '直接先修也算满足。',
+          '间接先修经过多门课也算。',
+          '关系没有环。',
+          '需要返回布尔数组。',
+          '查询顺序与输出一致。',
+          '图是有向无环图。',
+        ],
+      },
+      {
+        id: 'course-schedule-iv-model',
+        title: '可达性矩阵做传递闭包',
+        summary:
+          '建立课程之间的布尔可达矩阵，先把直接先修边标为可达。然后用类似 Floyd 算法的三层循环传播可达性：如果从 i 能到 k 且从 k 能到 j，那么从 i 也能到 j。全部传播完后每个查询直接查矩阵即可。',
+        bullets: [
+          '创建二维布尔矩阵。',
+          '矩阵记录直接先修关系。',
+          '外层枚举中间课程 k。',
+          '枚举起点课程 i。',
+          '若 i 可达 k 继续。',
+          '枚举终点课程 j。',
+          '若 k 可达 j 则标记。',
+          '得到完整传递闭包。',
+          '遍历查询查表。',
+          '返回布尔数组。',
+        ],
+        callout:
+          '为什么需要传递闭包？查询问的是先修关系是否成立，可能经过任意多门中间课程，而输入只给了直接先修边，所以需要预先算出所有点对之间是否存在路径。',
+      },
+      {
+        id: 'course-schedule-iv-solution',
+        title: '解法：Floyd 式可达传播',
+        summary:
+          '初始化可达矩阵并按先修对填充，然后用三层循环做可达性传播，最后把每个查询映射成矩阵中的布尔值返回。',
+        bullets: [
+          '创建课程数大小的矩阵。',
+          '标记每条直接先修边。',
+          '枚举中间课程。',
+          '枚举可达起点。',
+          '跳过不可达起点的分支。',
+          '枚举可达终点。',
+          '传播可达标记。',
+          '处理所有查询。',
+          '按查询对查矩阵。',
+          '返回结果数组。',
+        ],
+        code: `function checkIfPrerequisite(
+  numCourses: number,
+  prerequisites: number[][],
+  queries: number[][],
+): boolean[] {
+  const reachable: boolean[][] = Array.from({ length: numCourses }, () =>
+    new Array<boolean>(numCourses).fill(false),
+  )
+
+  for (const [before, after] of prerequisites) {
+    reachable[before][after] = true
+  }
+
+  for (let k = 0; k < numCourses; k++) {
+    for (let i = 0; i < numCourses; i++) {
+      if (!reachable[i][k]) continue
+      for (let j = 0; j < numCourses; j++) {
+        if (reachable[k][j]) reachable[i][j] = true
+      }
+    }
+  }
+
+  return queries.map(([before, after]) => reachable[before][after])
+}`,
+        callout:
+          '传播时把中间课程放在最外层，保证使用前一阶段已经得到的可达关系；如果顺序写错，可能无法在一次遍历中传播完所有路径。',
+      },
+      {
+        id: 'course-schedule-iv-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在传递闭包、循环顺序和查询方向上。',
+        bullets: [
+          '易错点 1：只记录直接先修关系不传播间接关系。',
+          '易错点 2：传播循环顺序写错导致漏传递。',
+          '易错点 3：查询方向写反。',
+          '易错点 4：课程编号从一开始而不是零。',
+          '易错点 5：矩阵初始化为数值一而不是布尔值。',
+          '易错点 6：返回结果顺序与查询不一致。',
+          '易错点 7：把先修关系当成无向边双向标记。',
+          '易错点 8：循环边界写错漏掉某些课程。',
+          '延伸方向：传递闭包、图可达性与有向无环图。',
+        ],
+      },
+    ],
+  },
 ];
