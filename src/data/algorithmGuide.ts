@@ -146885,4 +146885,136 @@ ORDER BY area DESC, p1 ASC, p2 ASC;`,
       },
     ],
   },
+  {
+    id: 'cherry-pickup-ii',
+    label: '1463. LeetCode 1463. 摘樱桃 II',
+    difficulty: '困难',
+    description:
+      '两个机器人同时从第一行两端出发向下收集樱桃，求能收集的最大数量。按行做双列坐标 DP。',
+    outcome: '你能用同步状态 DP 处理两个机器人的协同路径。',
+    sections: [
+      {
+        id: 'cherry-pickup-ii-summary',
+        title: '题目在问什么',
+        summary:
+          '给定一个 rows 行 cols 列的整数网格，每个格子表示该位置樱桃数量。两个机器人分别从左上角和右上角出发，每一步都向下移动到下一行的左、中或右列，一直走到最后一行。机器人收集经过格子的樱桃，两个机器人如果同时到同一个格子只能收集一次。求两个机器人能收集的最大樱桃总数。',
+        bullets: [
+          '网格每个格子有樱桃数。',
+          '两个机器人同时出发。',
+          '机器人起点在第一行两端。',
+          '每步只能向下一行移动。',
+          '每次可走左下正下右下。',
+          '机器人一直走到最后一行。',
+          '同一格樱桃只能收一次。',
+          '求最大总收集数。',
+          '两个机器人路径互不限制。',
+          '网格列数至少为二。',
+        ],
+      },
+      {
+        id: 'cherry-pickup-ii-model',
+        title: '按行记录两个机器人列位置',
+        summary:
+          '两个机器人一定同时处于同一行，因为每步行数都加一。定义状态表示当前行两个机器人分别位于两列时能收集到的最大樱桃数。下一行的状态从上一行两个机器人各自相邻三列的位置转移而来，合并当前位置樱桃时如果列相同只加一次。',
+        bullets: [
+          '状态包含当前行和两列。',
+          '两个机器人同步向下。',
+          '九种列位置组合转移。',
+          '每个机器人列变化不超过一。',
+          '新位置樱桃收入累加。',
+          '同一列只计算一次樱桃。',
+          '上一行最优值加新收入。',
+          '逐行滚动更新状态。',
+          '最后一行状态取最大值。',
+          '无状态时用负无穷标记。',
+        ],
+        callout:
+          '为什么可以合并成一个行级 DP？两个机器人的步数始终相同，所以它们永远在同一行；只需知道当前这一行两人的列位置，之前行的路径只影响累计最大值，满足最优子结构。',
+      },
+      {
+        id: 'cherry-pickup-ii-solution',
+        title: '解法：滚动二维状态 DP',
+        summary:
+          '初始化第一行两个机器人分别在零列和最后一列的收入，然后逐行更新。对每个新状态枚举上一行两人的三种列偏移共九种组合，取可达状态最大值加上当前两格的樱桃收入，最后返回所有状态最大值。',
+        bullets: [
+          '初始化状态矩阵。',
+          '第一行两端收入初始。',
+          '从第二行开始遍历。',
+          '创建新状态矩阵填负无穷。',
+          '遍历当前机器人的两列。',
+          '枚举上一行第一列偏移。',
+          '枚举上一行第二列偏移。',
+          '跳过越界和不可达状态。',
+          '当前位置收入去重相加。',
+          '更新新状态最大值。',
+          '行结束后替换状态。',
+          '返回所有状态最大值。',
+        ],
+        code: `function cherryPickup(grid: number[][]): number {
+  const rows = grid.length
+  const cols = grid[0].length
+  const NEG = -Infinity
+  let dp: number[][] = Array.from({ length: cols }, () =>
+    new Array<number>(cols).fill(NEG),
+  )
+
+  dp[0][cols - 1] = grid[0][0] + (cols - 1 === 0 ? 0 : grid[0][cols - 1])
+
+  for (let row = 1; row < rows; row++) {
+    const next = Array.from({ length: cols }, () =>
+      new Array<number>(cols).fill(NEG),
+    )
+
+    for (let c1 = 0; c1 < cols; c1++) {
+      for (let c2 = 0; c2 < cols; c2++) {
+        let best = NEG
+
+        for (let pc1 = c1 - 1; pc1 <= c1 + 1; pc1++) {
+          if (pc1 < 0 || pc1 >= cols) continue
+          for (let pc2 = c2 - 1; pc2 <= c2 + 1; pc2++) {
+            if (pc2 < 0 || pc2 >= cols) continue
+            if (dp[pc1][pc2] > best) best = dp[pc1][pc2]
+          }
+        }
+
+        if (best === NEG) continue
+
+        const gain = grid[row][c1] + (c1 === c2 ? 0 : grid[row][c2])
+        next[c1][c2] = best + gain
+      }
+    }
+
+    dp = next
+  }
+
+  let answer = 0
+  for (let c1 = 0; c1 < cols; c1++) {
+    for (let c2 = 0; c2 < cols; c2++) {
+      answer = Math.max(answer, dp[c1][c2])
+    }
+  }
+
+  return answer
+}`,
+        callout:
+          '当两个机器人位于同一列时，当前格子的樱桃已经由其中一个收集，另一个不能重复计入；计算收入时要用条件判断避免重复加。',
+      },
+      {
+        id: 'cherry-pickup-ii-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在同格去重、偏移枚举和状态初始化上。',
+        bullets: [
+          '易错点 1：两个机器人到达同一格时重复计算樱桃。',
+          '易错点 2：只允许机器人向下走忽略斜向移动。',
+          '易错点 3：不同步更新两个机器人导致状态错乱。',
+          '易错点 4：转移时漏掉九种偏移组合中的某些。',
+          '易错点 5：越界列没有跳过。',
+          '易错点 6：把负无穷初始状态当成可达状态。',
+          '易错点 7：最后返回固定某个状态而不是最大值。',
+          '易错点 8：行数只有一行时没有返回初始收入。',
+          '延伸方向：多维动态规划、路径协同与滚动数组。',
+        ],
+      },
+    ],
+  },
 ];
