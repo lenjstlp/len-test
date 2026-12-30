@@ -147223,4 +147223,109 @@ ORDER BY area DESC, p1 ASC, p2 ASC;`,
       },
     ],
   },
+  {
+    id: 'reorder-routes-to-make-all-paths-lead-to-the-city-zero',
+    label: '1466. LeetCode 1466. 重新规划路线',
+    difficulty: '中等',
+    description:
+      '给有向道路重新定向使所有城市都能到城市零，求最少改向数量。从零开始 DFS 统计逆向边即可。',
+    outcome: '你能用邻接表带方向代价遍历树并统计需要反转的边。',
+    sections: [
+      {
+        id: 'reorder-routes-to-make-all-paths-lead-to-the-city-zero-summary',
+        title: '题目在问什么',
+        summary:
+          '给定城市数量 n 和若干条有向道路。所有城市和道路构成一棵以某个方向连通的树。需要重新调整部分道路方向，使每个城市都能沿道路到达城市零。求最少需要改变方向的路线数量。',
+        bullets: [
+          '城市编号从零到 n 减一。',
+          '道路是有向的。',
+          '无向视角下所有城市构成树。',
+          '目标是每个城市都能到达零。',
+          '可以反转部分道路方向。',
+          '求最少反转数量。',
+          '只在原有边里改向。',
+          '不需要新增道路。',
+          '树没有环。',
+          '返回整数数量。',
+        ],
+      },
+      {
+        id: 'reorder-routes-to-make-all-paths-lead-to-the-city-zero-model',
+        title: '从根零出发遍历并统计逆向边',
+        summary:
+          '把每条道路看作带方向代价的无向边。从城市零开始深度优先遍历：如果原边方向是从当前节点指向孩子，那么孩子要到当前节点必须把它反向，代价为一；如果原边方向本来就从孩子指向当前节点，代价为零。把所有需要反转的边代价累加即可。',
+        bullets: [
+          '把有向边建成无向邻接表。',
+          '每项记录邻居和方向代价。',
+          '从零节点开始遍历。',
+          '记录父节点避免回走。',
+          '访问每个邻居。',
+          '累加该边的方向代价。',
+          '递归继续访问邻居。',
+          '所有节点访问一次。',
+          '代价合计即最少反转数。',
+          '返回累计代价。',
+        ],
+        callout:
+          '为什么遍历方向就决定了是否要反转？目标是所有路径指向根节点零，所以父到子的方向必须反过来改为子到父，而原本子到父的边已经符合要求不用修改。',
+      },
+      {
+        id: 'reorder-routes-to-make-all-paths-lead-to-the-city-zero-solution',
+        title: '解法：带权邻接表深度优先',
+        summary:
+          '构建邻接表时对每条有向边从 a 到 b，在 a 的邻接表存代价一，在 b 的邻接表存代价零。然后从零节点深度优先遍历整棵树，累加所有遍历边的代价并返回。',
+        bullets: [
+          '创建邻接表。',
+          '遍历每条有向道路。',
+          '起点到终点存代价一。',
+          '终点到起点存代价零。',
+          '初始化反转计数为零。',
+          '从零节点开始深度优先。',
+          '跳过父节点。',
+          '累加当前边的代价。',
+          '递归访问邻居并传递父节点。',
+          '返回反转计数。',
+        ],
+        code: `function minReorder(n: number, connections: number[][]): number {
+  const graph: [number, number][][] = Array.from({ length: n }, () => [])
+
+  for (const [a, b] of connections) {
+    graph[a].push([b, 1])
+    graph[b].push([a, 0])
+  }
+
+  let changes = 0
+
+  const dfs = (node: number, parent: number): void => {
+    for (const [next, cost] of graph[node]) {
+      if (next === parent) continue
+      changes += cost
+      dfs(next, node)
+    }
+  }
+
+  dfs(0, -1)
+  return changes
+}`,
+        callout:
+          '邻接表中方向代价的记号要理解清楚：从当前节点走向孩子时，如果原边就是当前指向孩子，它背离根，需要反转，所以代价为一；反之代价为零。',
+      },
+      {
+        id: 'reorder-routes-to-make-all-paths-lead-to-the-city-zero-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在方向代价、遍历建图和父节点处理上。',
+        bullets: [
+          '易错点 1：把方向代价的一和零写反。',
+          '易错点 2：只建单向邻接表导致无法遍历全树。',
+          '易错点 3：没有跳过父节点导致重复访问。',
+          '易错点 4：把每条边都算成需要反转。',
+          '易错点 5：从任意城市出发而不是从零开始。',
+          '易错点 6：重复访问节点造成重复计数。',
+          '易错点 7：把无向树当成有向图无法到达某些节点。',
+          '易错点 8：返回布尔值或路径而不是数量。',
+          '延伸方向：图遍历、方向代价统计与树形结构。',
+        ],
+      },
+    ],
+  },
 ];
