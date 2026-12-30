@@ -147761,4 +147761,112 @@ JOIN (
       },
     ],
   },
+  {
+    id: 'the-k-strongest-values-in-an-array',
+    label: '1471. LeetCode 1471. 数组中的 k 个最强值',
+    difficulty: '中等',
+    description:
+      '按与中位数的距离排序取最强 k 个值，距离相同取较大值。排序后双指针贪心选取即可。',
+    outcome: '你能利用排序后两端距离比较来优先选取最强元素。',
+    sections: [
+      {
+        id: 'the-k-strongest-values-in-an-array-summary',
+        title: '题目在问什么',
+        summary:
+          '给定整数数组 arr 和整数 k。定义数组的中位数为排序后的第 (n-1)/2 个元素。元素 x 的强度是 x 与中位数之差的绝对值。要求返回强度最大的 k 个元素，强度相同时优先返回数值更大的元素。',
+        bullets: [
+          '输入是整数数组。',
+          '中位数按排序后中间偏左位置取。',
+          '元素的强度是与中位数距离。',
+          '距离越大越强。',
+          '强度相同数值大的优先。',
+          '需要返回恰好 k 个元素。',
+          '返回顺序不限。',
+          '元素可能重复。',
+          '数组长度至少为 k。',
+          '只需要返回元素值列表。',
+        ],
+      },
+      {
+        id: 'the-k-strongest-values-in-an-array-model',
+        title: '排序后比较两端距离',
+        summary:
+          '先把数组升序排序并取出中位数。排序后离中位数最远的元素一定出现在当前区间的左端或右端。用左右两个指针，每次比较两端元素到中位数的距离，距离更大的一端先取；距离相等时取数值更大的右端，重复 k 次即可。',
+        bullets: [
+          '排序数组副本。',
+          '计算中位数下标。',
+          '取出中位数值。',
+          '左右指针指向两端。',
+          '比较两端距离中位数。',
+          '右端距离不小于左端。',
+          '取右端并移动右指针。',
+          '否则取左端并移动左指针。',
+          '重复直到取满 k 个。',
+          '返回结果数组。',
+        ],
+        callout:
+          '为什么距离相等时取右端？数组已升序排列，右端元素值不小于左端，题目要求强度相同时优先数值更大的元素，所以相等时取右端一定正确。',
+      },
+      {
+        id: 'the-k-strongest-values-in-an-array-solution',
+        title: '解法：排序加双指针选取',
+        summary:
+          '复制并升序排序数组，确定中位数后设置左右指针，循环 k 次比较左右两端到中位数的距离，把更优的一端加入结果并移动对应指针。',
+        bullets: [
+          '复制并排序数组。',
+          '计算中位数下标。',
+          '得到中位数值。',
+          '初始化左右指针。',
+          '循环直到结果长度达到 k。',
+          '计算左端强度。',
+          '计算右端强度。',
+          '比较并选择更强一端。',
+          '距离相同时选择右端。',
+          '加入结果并移动指针。',
+          '返回结果数组。',
+        ],
+        code: `function getStrongest(arr: number[], k: number): number[] {
+  const sorted = [...arr].sort((a, b) => a - b)
+  const n = sorted.length
+  const median = sorted[Math.floor((n - 1) / 2)]
+  let left = 0
+  let right = n - 1
+  const result: number[] = []
+
+  while (result.length < k) {
+    const leftStrength = Math.abs(sorted[left] - median)
+    const rightStrength = Math.abs(sorted[right] - median)
+
+    if (left === right || rightStrength >= leftStrength) {
+      result.push(sorted[right])
+      right--
+    } else {
+      result.push(sorted[left])
+      left++
+    }
+  }
+
+  return result
+}`,
+        callout:
+          '排序后不能只从同一端取，因为强度取决于离中位数的距离，序列两端的距离都可能更大；必须用双指针每次比较两端。',
+      },
+      {
+        id: 'the-k-strongest-values-in-an-array-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在排序方向、中位数和距离并列处理上。',
+        bullets: [
+          '易错点 1：只按数值大小取最大的 k 个。',
+          '易错点 2：中位数下标写成 n 除以二向上取整。',
+          '易错点 3：距离相等时取了数值更小的左端。',
+          '易错点 4：排序后没有处理重复元素。',
+          '易错点 5：只从一个方向取满 k 个导致漏掉另一端。',
+          '易错点 6：修改原数组造成外部影响。',
+          '易错点 7：取满后没有停止继续取。',
+          '易错点 8：强度计算忘记取绝对值。',
+          '延伸方向：排序、双指针与自定义优先级选择。',
+        ],
+      },
+    ],
+  },
 ];
