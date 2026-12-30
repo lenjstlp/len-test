@@ -147115,4 +147115,112 @@ ORDER BY area DESC, p1 ASC, p2 ASC;`,
       },
     ],
   },
+  {
+    id: 'maximum-area-of-a-piece-of-cake-after-horizontal-and-vertical-cuts',
+    label: '1465. LeetCode 1465. 切割后面积最大的蛋糕',
+    difficulty: '中等',
+    description:
+      '在矩形蛋糕上按水平和垂直切线切分，求最大切块面积。分别求横纵最大间距再相乘取模。',
+    outcome: '你能用排序求相邻切点最大间距并用大整数处理取模。',
+    sections: [
+      {
+        id: 'maximum-area-of-a-piece-of-cake-after-horizontal-and-vertical-cuts-summary',
+        title: '题目在问什么',
+        summary:
+          '给定矩形蛋糕的高度 h、宽度 w，以及水平切割位置数组和垂直切割位置数组。沿所有切割线切开蛋糕后，求面积最大的一块蛋糕的面积，结果对 10 的 9 次方加 7 取模。',
+        bullets: [
+          '蛋糕是矩形。',
+          '高度和宽度为整数。',
+          '水平切割线有若干条。',
+          '垂直切割线有若干条。',
+          '切块是轴对齐矩形。',
+          '最大面积等于最大高度差乘最大宽度差。',
+          '切割位置在矩形内部。',
+          '边界也要作为切割点。',
+          '结果要对模数取余。',
+          '不需要输出方案。',
+        ],
+      },
+      {
+        id: 'maximum-area-of-a-piece-of-cake-after-horizontal-and-vertical-cuts-model',
+        title: '分别求横纵最大间距',
+        summary:
+          '切块的高度由相邻水平切线以及上下边界之间最大距离决定，宽度同理。把水平切线排序并补上零和高度，求相邻差最大值；垂直切线也这样做，最后把最大高度差和最大宽度差相乘并对模数取余。',
+        bullets: [
+          '水平切线排序。',
+          '加入零和高度边界。',
+          '计算相邻切线差。',
+          '取最大高度间距。',
+          '垂直切线排序。',
+          '加入零和宽度边界。',
+          '计算相邻切线差。',
+          '取最大宽度间距。',
+          '两者相乘得到最大面积。',
+          '对模数取余输出。',
+        ],
+        callout:
+          '为什么最大面积块就是最大高度差乘最大宽度差？所有水平切线贯穿整个蛋糕，所有垂直切线也贯穿整个蛋糕，任意一块的高度来自同一组水平区间，宽度来自同一组垂直区间，两个最大区间组合出的切块一定存在。',
+      },
+      {
+        id: 'maximum-area-of-a-piece-of-cake-after-horizontal-and-vertical-cuts-solution',
+        title: '解法：排序求最大间距再相乘',
+        summary:
+          '写一个辅助函数，给切割数组补上零和总尺寸边界、排序后扫描相邻差得到最大值。分别计算高度和宽度的最大间距，用 BigInt 相乘后对模数取余再转回数字。',
+        bullets: [
+          '复制水平切割数组。',
+          '添加零和高度。',
+          '排序所有水平位置。',
+          '遍历相邻高度差。',
+          '记录最大高度差。',
+          '复制垂直切割数组。',
+          '添加零和宽度边界。',
+          '排序并求最大宽度差。',
+          '用大整数相乘取模。',
+          '返回最终面积。',
+        ],
+        code: `function maxArea(
+  h: number,
+  w: number,
+  horizontalCuts: number[],
+  verticalCuts: number[],
+): number {
+  const MOD = 1_000_000_007
+
+  const maxGap = (size: number, cuts: number[]): number => {
+    const sorted = [...cuts, 0, size].sort((a, b) => a - b)
+    let max = 0
+
+    for (let i = 1; i < sorted.length; i++) {
+      max = Math.max(max, sorted[i] - sorted[i - 1])
+    }
+
+    return max
+  }
+
+  const height = maxGap(h, horizontalCuts)
+  const width = maxGap(w, verticalCuts)
+
+  return Number((BigInt(height) * BigInt(width)) % BigInt(MOD))
+}`,
+        callout:
+          '高度和宽度最大都接近十的九次方，直接相乘可能超过普通整数的安全范围，所以要用 BigInt 计算乘积再对模数取余。',
+      },
+      {
+        id: 'maximum-area-of-a-piece-of-cake-after-horizontal-and-vertical-cuts-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在边界间距、排序和大数取模上。',
+        bullets: [
+          '易错点 1：只比较切割线之间间距漏掉边界间距。',
+          '易错点 2：忘记对切割位置排序。',
+          '易错点 3：把最大高度和最大宽度直接相加。',
+          '易错点 4：相乘后忘记取模。',
+          '易错点 5：大数相乘丢失精度导致取模错误。',
+          '易错点 6：没有把零和总尺寸加入边界。',
+          '易错点 7：在求最大值时修改原切割数组。',
+          '易错点 8：把水平切割和垂直切割混在一起排序。',
+          '延伸方向：排序求最大间距、几何分割与大数取模。',
+        ],
+      },
+    ],
+  },
 ];
