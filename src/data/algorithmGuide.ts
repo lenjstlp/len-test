@@ -147328,4 +147328,144 @@ ORDER BY area DESC, p1 ASC, p2 ASC;`,
       },
     ],
   },
+  {
+    id: 'probability-of-a-two-boxes-having-the-same-number-of-distinct-balls',
+    label: '1467. LeetCode 1467. 两个盒子中球的颜色数相同的概率',
+    difficulty: '困难',
+    description:
+      '把所有球随机平分到两个盒子，求两盒不同颜色数相同的概率。按颜色做概率分布 DP 即可。',
+    outcome: '你能用按颜色选择的概率分布 DP 处理条件计数问题。',
+    sections: [
+      {
+        id: 'probability-of-a-two-boxes-having-the-same-number-of-distinct-balls-summary',
+        title: '题目在问什么',
+        summary:
+          '给定长度为 k 的数组 balls，balls[i] 表示第 i 种颜色球的数量，所有球总数为偶数。现在随机把所有球平均分到两个盒子中，求两个盒子中不同颜色数量相同的概率。',
+        bullets: [
+          '每个数组元素是一种颜色的球数。',
+          '球的总数为偶数。',
+          '每个盒子恰好一半球。',
+          '分配方式等概率。',
+          '统计每盒不同颜色种数。',
+          '要求两盒颜色种数相同。',
+          '求满足条件的概率。',
+          '颜色种数不超过八。',
+          '返回浮点数概率。',
+          '不需要输出分配方案。',
+        ],
+      },
+      {
+        id: 'probability-of-a-two-boxes-having-the-same-number-of-distinct-balls-model',
+        title: '按颜色选择放入第一盒的球数',
+        summary:
+          '假设每个球独立等概率选择进入第一盒或第二盒，再条件于第一盒恰好有总球数一半。对每种颜色单独考虑，若该颜色有 c 个球，放入第一盒 x 个的概率权重是组合数 C(c,x)。用 DP 记录第一盒已放球数和当前两盒不同颜色数量之差，最后取第一盒球数为一半且差为零的概率除以第一盒球数为一半的总概率。',
+        bullets: [
+          '把颜色逐种处理。',
+          '每种颜色选若干球进第一盒。',
+          '选零个则只有第二盒有该颜色。',
+          '选全部则只有第一盒有该颜色。',
+          '选中间数量则两盒都有该颜色。',
+          '用组合数作为选择权重。',
+          '记录第一盒已选球数。',
+          '记录两盒颜色数之差。',
+          '球数超过一半可剪枝。',
+          '最终取差为零的条件概率。',
+        ],
+        callout:
+          '为什么除以第一盒恰好一半的概率？先按独立随机分配计算，再在所有总球数为一半的分配中等概率选一个，正好等价于题目要求的随机平分，所以条件化即可得到答案。',
+      },
+      {
+        id: 'probability-of-a-two-boxes-having-the-same-number-of-distinct-balls-solution',
+        title: '解法：颜色分布加条件概率 DP',
+        summary:
+          '对每种颜色的球数计算归一化的二项分布权重，然后用二维状态数组滚动 DP，第一维是第一盒已放球数，第二维是两盒不同颜色数之差。同一颜色选零个差减一，选全部差加一，选中间差不变。最后返回差为零的概率除以球数为一半的总概率。',
+        bullets: [
+          '计算每种颜色的选择权重。',
+          '用对数组合数避免溢出。',
+          '初始化空状态概率为一。',
+          '逐种颜色更新状态。',
+          '枚举已使用球数。',
+          '枚举颜色数之差。',
+          '枚举当前颜色放入数量。',
+          '判断差值变化方向。',
+          '累计新状态概率。',
+          '最后取目标球数与零差值。',
+          '除以目标球数总概率。',
+        ],
+        code: `function getProbability(balls: number[]): number {
+  const k = balls.length
+  const total = balls.reduce((sum, count) => sum + count, 0)
+  const half = total / 2
+  const offset = k
+
+  const binomialProbabilities = (c: number): number[] => {
+    const logC = new Array<number>(c + 1).fill(0)
+    let maxLog = 0
+
+    for (let x = 1; x <= c; x++) {
+      logC[x] = logC[x - 1] + Math.log(c - x + 1) - Math.log(x)
+      if (logC[x] > maxLog) maxLog = logC[x]
+    }
+
+    const weights = logC.map((value) => Math.exp(value - maxLog))
+    const sum = weights.reduce((a, b) => a + b, 0)
+    return weights.map((weight) => weight / sum)
+  }
+
+  let dp = Array.from({ length: half + 1 }, () =>
+    new Array<number>(2 * k + 1).fill(0),
+  )
+  dp[0][offset] = 1
+
+  for (const count of balls) {
+    const probabilities = binomialProbabilities(count)
+    const next = Array.from({ length: half + 1 }, () =>
+      new Array<number>(2 * k + 1).fill(0),
+    )
+
+    for (let used = 0; used <= half; used++) {
+      for (let diff = 0; diff <= 2 * k; diff++) {
+        const current = dp[used][diff]
+        if (current === 0) continue
+
+        for (let take = 0; take <= count && used + take <= half; take++) {
+          const nextDiff =
+            take === 0 ? diff - 1 : take === count ? diff + 1 : diff
+          if (nextDiff < 0 || nextDiff > 2 * k) continue
+          next[used + take][nextDiff] += current * probabilities[take]
+        }
+      }
+    }
+
+    dp = next
+  }
+
+  let totalHalf = 0
+  for (let diff = 0; diff <= 2 * k; diff++) {
+    totalHalf += dp[half][diff]
+  }
+
+  return dp[half][offset] / totalHalf
+}`,
+        callout:
+          '颜色数之差用偏移量映射到非负下标；选零个会让第二盒独有该颜色，选全部让第一盒独有该颜色，只有取中间数量时两盒才同时拥有该颜色。',
+      },
+      {
+        id: 'probability-of-a-two-boxes-having-the-same-number-of-distinct-balls-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在概率权重、条件化和状态差值上。',
+        bullets: [
+          '易错点 1：把每种颜色的分配当作等概率而不是组合数权重。',
+          '易错点 2：没有除以第一盒恰好一半球的总概率。',
+          '易错点 3：颜色数差值更新方向写反。',
+          '易错点 4：选零个和选全部时差值变化判断错误。',
+          '易错点 5：直接计算组合数导致浮点溢出。',
+          '易错点 6：没有限制第一盒球数不超过一半。',
+          '易错点 7：把总球数当成奇数仍按一半处理。',
+          '易错点 8：最后取所有差值概率之和而不是差值为零。',
+          '延伸方向：条件概率、组合计数与高维动态规划。',
+        ],
+      },
+    ],
+  },
 ];
