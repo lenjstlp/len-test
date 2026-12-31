@@ -147979,4 +147979,143 @@ JOIN (
       },
     ],
   },
+  {
+    id: 'paint-house-iii',
+    label: '1473. LeetCode 1473. 粉刷房子 III',
+    difficulty: '困难',
+    description:
+      '把一排房子刷成恰好 target 个街区并最小化花费，部分房子颜色已固定。按房子顺序做颜色和街区数的动态规划。',
+    outcome: '你能用最后一栋颜色和街区数作为状态做滚动 DP。',
+    sections: [
+      {
+        id: 'paint-house-iii-summary',
+        title: '题目在问什么',
+        summary:
+          '给定 m 栋房子排成一列、n 种颜色和一个目标街区数量 target。houses 数组表示每栋房子当前颜色，零表示未粉刷，非零表示已刷成对应颜色且不能更改。cost 矩阵表示把第 i 栋房子刷成第 j 种颜色的花费。相邻房子颜色不同则属于不同街区。需要把所有未粉刷房子刷完，使最终恰好有 target 个街区，求最小总花费；无法做到返回负一。',
+        bullets: [
+          '房子排成一行。',
+          '每栋房子一种颜色。',
+          '未粉刷房屋值为零。',
+          '已粉刷房屋不能改色。',
+          '相邻同色属于同一街区。',
+          '相邻异色会开启新街区。',
+          '要求最终恰好 target 个街区。',
+          '求最小粉刷花费。',
+          '无法完成返回负一。',
+          '已粉刷房屋没有额外花费。',
+        ],
+      },
+      {
+        id: 'paint-house-iii-model',
+        title: '三维 DP 记录颜色和街区数',
+        summary:
+          '按房子顺序递推。状态记录当前最后一栋房子的颜色以及到目前为止形成的街区数量，值是满足这些状态的最小花费。刷下一栋房子时，如果颜色与前一栋相同街区数不变，不同则街区数加一，并加上当前房子的粉刷花费。',
+        bullets: [
+          '状态包含当前最后一栋颜色。',
+          '状态包含已形成街区数。',
+          '值为对应最小花费。',
+          '枚举下一栋颜色。',
+          '同色街区数不变。',
+          '异色街区数加一。',
+          '已刷房屋只允许原色。',
+          '未刷房屋加对应成本。',
+          '超出目标街区数剪枝。',
+          '最终取目标街区最小花费。',
+        ],
+        callout:
+          '为什么只需要记录最后一栋房子的颜色？判断下一栋房子是否开启新街区只取决于它和前一栋是否同色，更早的颜色已经通过街区数量总结完毕，因此状态可以压缩成当前颜色和街区数。',
+      },
+      {
+        id: 'paint-house-iii-solution',
+        title: '解法：滚动数组 DP',
+        summary:
+          '初始化第一栋房子的所有合法颜色和街区数为一的花费。之后逐栋更新新状态，对每个颜色、街区数和前一栋颜色做转移，最后在所有颜色中取街区数等于 target 的最小值。',
+        bullets: [
+          '初始化二维花费数组。',
+          '第一栋枚举合法颜色。',
+          '设为首个街区。',
+          '记录第一栋粉刷花费。',
+          '从第二栋开始逐栋处理。',
+          '新数组填无穷大。',
+          '枚举当前颜色。',
+          '枚举当前街区数。',
+          '枚举前一栋颜色。',
+          '计算新街区数。',
+          '累加花费取最小值。',
+          '最后取目标街区最小花费。',
+        ],
+        code: `function minCost(
+  houses: number[],
+  cost: number[][],
+  m: number,
+  n: number,
+  target: number,
+): number {
+  const INF = Infinity
+  let dp: number[][] = Array.from({ length: n }, () =>
+    new Array<number>(target + 1).fill(INF),
+  )
+
+  for (let color = 0; color < n; color++) {
+    if (houses[0] !== 0 && houses[0] !== color + 1) continue
+    const paintCost = houses[0] === 0 ? cost[0][color] : 0
+    dp[color][1] = paintCost
+  }
+
+  for (let house = 1; house < m; house++) {
+    const next: number[][] = Array.from({ length: n }, () =>
+      new Array<number>(target + 1).fill(INF),
+    )
+
+    for (let color = 0; color < n; color++) {
+      if (houses[house] !== 0 && houses[house] !== color + 1) continue
+      const paintCost = houses[house] === 0 ? cost[house][color] : 0
+
+      for (let groups = 1; groups <= target; groups++) {
+        for (let prevColor = 0; prevColor < n; prevColor++) {
+          const prevCost = dp[prevColor][groups]
+          if (prevCost === INF) continue
+
+          const nextGroups = groups + (prevColor === color ? 0 : 1)
+          if (nextGroups > target) continue
+
+          next[color][nextGroups] = Math.min(
+            next[color][nextGroups],
+            prevCost + paintCost,
+          )
+        }
+      }
+    }
+
+    dp = next
+  }
+
+  let answer = INF
+  for (let color = 0; color < n; color++) {
+    answer = Math.min(answer, dp[color][target])
+  }
+
+  return answer === INF ? -1 : answer
+}`,
+        callout:
+          '已粉刷房子要跳过不允许的颜色并且花费为零，未粉刷房子才需要加上对应颜色的成本；忘记区分会让已刷房屋被重复收费。',
+      },
+      {
+        id: 'paint-house-iii-mistakes',
+        title: '易错点和延伸方向',
+        summary: '易错点集中在固定颜色、成本累计和状态转移上。',
+        bullets: [
+          '易错点 1：已粉刷房子被允许刷成其他颜色。',
+          '易错点 2：已粉刷房子仍然加上成本。',
+          '易错点 3：相邻不同色时街区数没有加一。',
+          '易错点 4：相邻同色时错误增加街区。',
+          '易错点 5：状态没有区分前一栋颜色。',
+          '易错点 6：没有限制街区数不超过 target。',
+          '易错点 7：无解时返回零而不是负一。',
+          '易错点 8：初始化第一栋时未检查已刷颜色就允许全部颜色。',
+          '延伸方向：多维动态规划、滚动数组与分段状态计数。',
+        ],
+      },
+    ],
+  },
 ];
